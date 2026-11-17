@@ -1,0 +1,7 @@
+{
+    "name": "FrameWork.SceneDiagnostics.Tests",
+    "references": ["FrameWork.SceneDiagnostics.Editor", "FrameWork.Tools.Common.Editor"],
+    "includePlatforms": ["Editor"],
+    "optionalUnityReferences": ["TestAssemblies"],
+    "autoReferenced": false
+}

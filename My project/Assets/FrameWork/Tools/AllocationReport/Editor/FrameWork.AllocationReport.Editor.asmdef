@@ -1,0 +1,7 @@
+{
+    "name": "FrameWork.AllocationReport.Editor",
+    "rootNamespace": "FrameWork.Editor",
+    "references": [],
+    "includePlatforms": ["Editor"],
+    "autoReferenced": true
+}

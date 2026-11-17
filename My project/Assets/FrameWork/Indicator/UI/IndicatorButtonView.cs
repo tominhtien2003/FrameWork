@@ -1,0 +1,352 @@
+using System;
+using TMPro;
+using UnityEngine;
+using UnityEngine.EventSystems;
+using UnityEngine.UI;
+
+namespace FrameWork
+{
+    /// <summary>
+    /// Presents one action. Hold and automatic progress belong to this visible binding only.
+    /// </summary>
+    [DisallowMultipleComponent]
+    [RequireComponent(typeof(CanvasGroup))]
+    public class IndicatorButtonView : MonoBehaviour, IPointerDownHandler, IPointerUpHandler,
+        IPointerClickHandler, IPointerExitHandler
+    {
+        [Header("References")]
+        [SerializeField] private TMP_Text label;
+        [SerializeField] private Image icon;
+        [SerializeField] private Image holdFill;
+        [SerializeField] private Image autoFill;
+        [SerializeField] private GameObject badge;
+        [SerializeField] private Transform scaleRoot;
+        [SerializeField] private CanvasGroup canvasGroup;
+
+        [Header("Feedback")]
+        [SerializeField, Min(0f)] private float pressedScale = 1.12f;
+        [SerializeField, Min(0f)] private float scaleDuration = 0.12f;
+        [SerializeField, Range(0f, 1f)] private float unavailableAlpha = 0.5f;
+        [SerializeField] private bool useUnscaledTime = true;
+
+        private IndicatorAction action;
+        private Action requestClose;
+        private Action actionChanged;
+        private IndicatorContainerView closeOwner;
+        private IndicatorTarget closeTarget;
+        private int closeVersion;
+        private Transform cachedScaleRoot;
+        private Vector3 originalScale;
+        private bool visible;
+        private bool wasAvailable;
+        private bool pointerPressed;
+        private bool holdAtPress;
+        private bool pressConsumed;
+        private bool clickEligible;
+        private bool autoConsumed;
+        private bool activating;
+        private int pointerId;
+        private int releasedPointerId;
+        private int bindingVersion;
+        private int lastActivationFrame = -1;
+        private float holdElapsed;
+        private float autoElapsed;
+
+        public IndicatorAction Action => action;
+        public bool IsVisible => visible && isActiveAndEnabled;
+
+        protected virtual void Awake()
+        {
+            ResolveReferences();
+            Refresh();
+        }
+
+        protected virtual void OnEnable()
+        {
+            CancelProgress();
+            Refresh();
+        }
+
+        protected virtual void OnDisable()
+        {
+            CancelProgress();
+            ApplyInteraction(false);
+        }
+
+        protected virtual void OnDestroy()
+        {
+            Unsubscribe();
+            action = null;
+            requestClose = null;
+            closeOwner = null;
+            closeTarget = null;
+        }
+
+        public virtual void Bind(IndicatorAction value, Action closeCallback)
+        {
+            ResolveReferences();
+            Unsubscribe();
+            bindingVersion++;
+            action = value;
+            requestClose = closeCallback;
+            closeOwner = null;
+            closeTarget = null;
+            CancelProgress();
+            wasAvailable = false;
+
+            if (actionChanged == null) actionChanged = HandleActionChanged;
+            if (action != null) action.AddViewListener(actionChanged);
+
+            Refresh();
+            OnBound();
+        }
+
+        internal void BindTarget(IndicatorAction value, IndicatorContainerView owner, IndicatorTarget target, int version)
+        {
+            int expectedVersion = bindingVersion + 1;
+            Bind(value, null);
+            // OnBound overrides can rebind or clear this button.
+            if (bindingVersion != expectedVersion || action != value) return;
+            closeOwner = owner;
+            closeTarget = target;
+            closeVersion = version;
+        }
+
+        public virtual void Clear()
+        {
+            Unsubscribe();
+            bindingVersion++;
+            action = null;
+            requestClose = null;
+            closeOwner = null;
+            closeTarget = null;
+            visible = false;
+            wasAvailable = false;
+            CancelProgress();
+            Refresh();
+            OnCleared();
+        }
+
+        public virtual void SetVisible(bool value)
+        {
+            if (visible == value)
+            {
+                RefreshAvailability();
+                return;
+            }
+
+            visible = value;
+            CancelProgress();
+            Refresh();
+            OnVisibilityChanged(value);
+        }
+
+        /// <summary>Override to add presentation without changing the action itself.</summary>
+        public virtual void Refresh()
+        {
+            bool hasAction = action != null;
+            if (label != null) label.text = hasAction ? action.DisplayText : string.Empty;
+            if (icon != null)
+            {
+                icon.sprite = hasAction ? action.Icon : null;
+                icon.enabled = icon.sprite != null;
+            }
+
+            if (badge != null) badge.SetActive(hasAction && action.ShowBadge);
+            RefreshAvailability();
+        }
+
+        protected virtual void Update()
+        {
+            RefreshAvailability();
+            float deltaTime = useUnscaledTime ? Time.unscaledDeltaTime : Time.deltaTime;
+            UpdateScale(deltaTime);
+            if (!CanInteract || activating) return;
+
+            if (pointerPressed && holdAtPress != action.IsHold)
+            {
+                CancelProgress();
+                return;
+            }
+
+            // A hold wins when both timers complete in the same frame.
+            if (pointerPressed && holdAtPress && !pressConsumed)
+            {
+                holdElapsed += deltaTime;
+                float duration = Mathf.Max(0f, action.HoldDuration);
+                SetFill(holdFill, duration > 0f ? holdElapsed / duration : 1f);
+                if (holdElapsed >= duration)
+                {
+                    Activate();
+                    return;
+                }
+            }
+
+            if (!action.AutoPlay || autoConsumed) return;
+            autoElapsed += deltaTime;
+            float autoDuration = Mathf.Max(0f, action.AutoDuration);
+            SetFill(autoFill, autoDuration > 0f ? autoElapsed / autoDuration : 1f);
+            if (autoElapsed >= autoDuration) Activate();
+        }
+
+        public virtual void OnPointerDown(PointerEventData eventData)
+        {
+            if (eventData.button != PointerEventData.InputButton.Left || !CanInteract || pointerPressed) return;
+
+            pointerPressed = true;
+            pointerId = eventData.pointerId;
+            holdAtPress = action.IsHold;
+            pressConsumed = false;
+            clickEligible = false;
+            holdElapsed = 0f;
+            SetFill(holdFill, 0f);
+        }
+
+        public virtual void OnPointerUp(PointerEventData eventData)
+        {
+            if (eventData.button != PointerEventData.InputButton.Left || !pointerPressed ||
+                eventData.pointerId != pointerId) return;
+
+            clickEligible = CanInteract && !holdAtPress && !action.IsHold && !pressConsumed;
+            releasedPointerId = pointerId;
+            pointerPressed = false;
+            holdElapsed = 0f;
+            SetFill(holdFill, 0f);
+        }
+
+        public virtual void OnPointerClick(PointerEventData eventData)
+        {
+            if (eventData.button != PointerEventData.InputButton.Left ||
+                eventData.pointerId != releasedPointerId || !clickEligible) return;
+
+            clickEligible = false;
+            if (CanInteract && !action.IsHold) Activate();
+        }
+
+        public virtual void OnPointerExit(PointerEventData eventData)
+        {
+            if (pointerPressed ? eventData.pointerId != pointerId : eventData.pointerId != releasedPointerId) return;
+            pointerPressed = false;
+            clickEligible = false;
+            holdElapsed = 0f;
+            SetFill(holdFill, 0f);
+        }
+
+        protected virtual void OnBound() { }
+        protected virtual void OnCleared() { }
+        protected virtual void OnVisibilityChanged(bool value) { }
+        protected virtual void OnActivated(IndicatorAction activatedAction) { }
+
+        private bool CanInteract => visible && isActiveAndEnabled && action != null && action.IsAvailable;
+
+        private void Activate()
+        {
+            if (!CanInteract || activating || lastActivationFrame == Time.frameCount) return;
+
+            IndicatorAction activatedAction = action;
+            Action closeCallback = requestClose;
+            IndicatorContainerView owner = closeOwner;
+            IndicatorTarget target = closeTarget;
+            int targetVersion = closeVersion;
+            int version = bindingVersion;
+            bool hideOnActivate = activatedAction.HideOnActivate;
+
+            // Consume all activation paths before gameplay callbacks can refresh this view.
+            pressConsumed = true;
+            lastActivationFrame = Time.frameCount;
+            clickEligible = false;
+            autoConsumed = true;
+            holdElapsed = 0f;
+            autoElapsed = 0f;
+            SetFill(holdFill, 0f);
+            SetFill(autoFill, 0f);
+
+            bool succeeded;
+            activating = true;
+            try
+            {
+                succeeded = activatedAction.TryActivate();
+            }
+            finally
+            {
+                activating = false;
+            }
+
+            // A callback may destroy, hide, clear, or rebind this view.
+            if (this == null || !succeeded || bindingVersion != version || action != activatedAction) return;
+            OnActivated(activatedAction);
+            if (this == null || bindingVersion != version || action != activatedAction || !visible) return;
+            if (hideOnActivate)
+            {
+                if (owner != null) owner.RequestClose(target, targetVersion);
+                else closeCallback?.Invoke();
+            }
+        }
+
+        private void HandleActionChanged()
+        {
+            Refresh();
+        }
+
+        private void RefreshAvailability()
+        {
+            bool available = CanInteract;
+            if (wasAvailable != available)
+            {
+                CancelProgress();
+                wasAvailable = available;
+            }
+
+            ApplyInteraction(available);
+        }
+
+        private void ApplyInteraction(bool available)
+        {
+            if (canvasGroup == null) return;
+            canvasGroup.alpha = visible && action != null ? (available ? 1f : unavailableAlpha) : 0f;
+            canvasGroup.interactable = available;
+            canvasGroup.blocksRaycasts = available;
+        }
+
+        private void CancelProgress()
+        {
+            pointerPressed = false;
+            holdAtPress = false;
+            pressConsumed = false;
+            clickEligible = false;
+            autoConsumed = false;
+            holdElapsed = 0f;
+            autoElapsed = 0f;
+            SetFill(holdFill, 0f);
+            SetFill(autoFill, 0f);
+            if (cachedScaleRoot != null) cachedScaleRoot.localScale = originalScale;
+        }
+
+        private void ResolveReferences()
+        {
+            if (canvasGroup == null) canvasGroup = GetComponent<CanvasGroup>();
+            if (scaleRoot == null) scaleRoot = transform;
+            if (cachedScaleRoot == scaleRoot) return;
+            cachedScaleRoot = scaleRoot;
+            originalScale = scaleRoot.localScale;
+        }
+
+        private void UpdateScale(float deltaTime)
+        {
+            if (cachedScaleRoot == null) return;
+            Vector3 targetScale = originalScale * (pointerPressed && !pressConsumed ? pressedScale : 1f);
+            float progress = scaleDuration > 0f ? 1f - Mathf.Exp(-deltaTime / scaleDuration) : 1f;
+            cachedScaleRoot.localScale = Vector3.Lerp(cachedScaleRoot.localScale, targetScale, progress);
+        }
+
+        private void Unsubscribe()
+        {
+            if (!ReferenceEquals(action, null)) action.RemoveViewListener(actionChanged);
+        }
+
+        private static void SetFill(Image image, float value)
+        {
+            if (image != null) image.fillAmount = Mathf.Clamp01(value);
+        }
+    }
+}

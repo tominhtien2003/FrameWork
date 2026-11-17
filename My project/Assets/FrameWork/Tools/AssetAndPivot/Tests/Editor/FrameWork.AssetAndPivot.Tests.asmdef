@@ -1,0 +1,7 @@
+{
+    "name": "FrameWork.AssetAndPivot.Tests",
+    "references": ["FrameWork.AssetAndPivot.Editor"],
+    "includePlatforms": ["Editor"],
+    "optionalUnityReferences": ["TestAssemblies"],
+    "autoReferenced": false
+}

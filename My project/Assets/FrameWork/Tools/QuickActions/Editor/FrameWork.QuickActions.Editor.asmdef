@@ -1,0 +1,6 @@
+{
+    "name": "FrameWork.QuickActions.Editor",
+    "references": ["FrameWork.Tools.Common.Editor", "FrameWork.ReferenceFinder.Editor", "FrameWork.SceneDiagnostics.Editor", "FrameWork.AssetAndPivot.Editor"],
+    "includePlatforms": ["Editor"],
+    "autoReferenced": true
+}

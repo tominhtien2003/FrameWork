@@ -1,0 +1,7 @@
+{
+    "name": "FrameWork.ReferenceFinder.Editor",
+    "rootNamespace": "FrameWork.Editor",
+    "references": ["FrameWork.Tools.Common.Editor"],
+    "includePlatforms": ["Editor"],
+    "autoReferenced": true
+}

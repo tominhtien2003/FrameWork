@@ -1,0 +1,11 @@
+{
+    "name": "FrameWork",
+    "rootNamespace": "FrameWork",
+    "references": [
+        "PrimeTween.Runtime",
+        "Unity.TextMeshPro",
+        "UnityEngine.UI",
+        "UniTask"
+    ],
+    "autoReferenced": true
+}

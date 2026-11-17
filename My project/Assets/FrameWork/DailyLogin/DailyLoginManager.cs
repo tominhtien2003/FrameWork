@@ -1,0 +1,101 @@
+using System;
+using System.Collections.Generic;
+using FrameWork.Tasks;
+using UnityEngine;
+
+namespace FrameWork.DailyLogin
+{
+    public sealed class DailyLoginManager : MonoBehaviour
+    {
+        [SerializeField] private DailyLoginConfig config;
+        private static readonly Dictionary<string, DailyLoginManager> Owners = new Dictionary<string, DailyLoginManager>(StringComparer.Ordinal);
+        private DailyLoginService _service;
+        private string _saveKey;
+        private bool _claiming;
+        private float _nextDayCheck;
+        
+
+        public DailyLoginService Service { get { Initialize(); return _service; } }
+        public event Action Changed;
+        
+        /// <summary>
+        /// Một adapter của game cấp toàn bộ thưởng: index ngày (bắt đầu từ 0) và danh sách Key/Amount.
+        /// Callback đồng bộ, không ném exception. Trạng thái nhận đã ghi xuống PlayerPrefs trước khi gọi.
+        /// </summary>
+        public event Action<int, IReadOnlyList<TaskReward>> RewardsClaimed;
+
+        public void Initialize()
+        {
+            if (_service != null) return;
+            if (config == null || string.IsNullOrWhiteSpace(config.SaveKey))
+            {
+                throw new InvalidOperationException("Cần gán DailyLoginConfig với SaveKey riêng hợp lệ.");
+            }
+            if (Owners.TryGetValue(config.SaveKey, out var owner) && owner != null && owner != this)
+            {
+                throw new InvalidOperationException("Đã có DailyLoginManager dùng SaveKey này.");
+            }
+            DailyLoginState saved = null;
+            string json = PlayerPrefs.GetString(config.SaveKey, "");
+            if (!string.IsNullOrEmpty(json))
+            {
+                // Không tự xóa save lỗi vì có thể khiến phần thưởng đã nhận được nhận lại.
+                saved = JsonUtility.FromJson<DailyLoginState>(json);
+                if (saved == null) throw new InvalidOperationException("Dữ liệu Daily Login không hợp lệ.");
+            }
+            var service = new DailyLoginService(config.Days, saved);
+            _saveKey = config.SaveKey;
+            _service = service;
+            Owners[_saveKey] = this;
+            _service.Changed += HandleChanged;
+            Save();
+        }
+        
+        public bool Claim(int expectedDayIndex)
+        {
+            var deliver = RewardsClaimed;
+            if (_claiming || deliver == null) return false;
+            _claiming = true;
+            try
+            {
+                if (!_service.Claim(expectedDayIndex, out var rewards)) return false;
+                PlayerPrefs.Save();
+                deliver(expectedDayIndex, rewards);
+                return true;
+            }
+            finally { _claiming = false; }
+        }
+
+        public void Save()
+        {
+            if (_service != null) PlayerPrefs.SetString(_saveKey, JsonUtility.ToJson(_service.CaptureState()));
+        }
+
+        private void Awake() => Initialize();
+        private void Update()
+        {
+            if (_service == null || Time.unscaledTime < _nextDayCheck) return;
+            _nextDayCheck = Time.unscaledTime + 1f;
+            _service.RefreshDay();
+        }
+
+        private void HandleChanged() { Save(); Changed?.Invoke(); }
+        private void OnApplicationPause(bool paused)
+        {
+            if (_service == null) return;
+            if (!paused) _service.RefreshDay();
+            Save();
+            PlayerPrefs.Save();
+        }
+
+        private void OnApplicationQuit() { Save(); PlayerPrefs.Save(); }
+        private void OnDestroy()
+        {
+            if (_service == null) return;
+            _service.Changed -= HandleChanged;
+            Save();
+            PlayerPrefs.Save();
+            if (Owners.TryGetValue(_saveKey, out var owner) && owner == this) Owners.Remove(_saveKey);
+        }
+    }
+}

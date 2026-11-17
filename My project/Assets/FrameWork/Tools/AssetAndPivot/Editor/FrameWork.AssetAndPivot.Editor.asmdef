@@ -1,0 +1,7 @@
+{
+    "name": "FrameWork.AssetAndPivot.Editor",
+    "rootNamespace": "FrameWork.Editor",
+    "references": [],
+    "includePlatforms": ["Editor"],
+    "autoReferenced": true
+}

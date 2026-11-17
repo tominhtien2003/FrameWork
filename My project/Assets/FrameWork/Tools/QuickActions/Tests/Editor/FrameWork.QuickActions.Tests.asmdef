@@ -1,0 +1,7 @@
+{
+    "name": "FrameWork.QuickActions.Tests",
+    "references": ["FrameWork.QuickActions.Editor", "FrameWork.Tools.Common.Editor", "FrameWork.ReferenceFinder.Editor", "FrameWork.SceneDiagnostics.Editor", "FrameWork.AssetAndPivot.Editor"],
+    "includePlatforms": ["Editor"],
+    "optionalUnityReferences": ["TestAssemblies"],
+    "autoReferenced": false
+}

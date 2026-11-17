@@ -1,0 +1,7 @@
+{
+    "name": "FrameWork.ToolMaintenance.Tests",
+    "references": [],
+    "includePlatforms": ["Editor"],
+    "optionalUnityReferences": ["TestAssemblies"],
+    "autoReferenced": false
+}

@@ -1,0 +1,6 @@
+{
+    "name": "FrameWork.Tools.Common.Editor",
+    "references": [],
+    "includePlatforms": ["Editor"],
+    "autoReferenced": true
+}

@@ -1,0 +1,7 @@
+{
+    "name": "FrameWork.AllocationReport.Tests",
+    "references": ["FrameWork.AllocationReport.Editor"],
+    "includePlatforms": ["Editor"],
+    "optionalUnityReferences": ["TestAssemblies"],
+    "autoReferenced": false
+}

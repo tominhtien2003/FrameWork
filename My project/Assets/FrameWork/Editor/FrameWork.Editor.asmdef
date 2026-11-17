@@ -1,0 +1,13 @@
+{
+    "name": "FrameWork.Editor",
+    "rootNamespace": "FrameWork.Editor",
+    "references": [
+        "FrameWork",
+        "UnityEngine.UI",
+        "UnityEditor.UI"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "autoReferenced": true
+}
