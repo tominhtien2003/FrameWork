@@ -12,7 +12,7 @@ namespace FrameWork.Editor
             float height = EditorGUIUtility.singleLineHeight;
             foreach (string name in new[] { "Enabled", "Property", "Target", "FromCurrent", "Relative", "To", "Delay", "Duration", "Ease" })
                 height += FieldHeight(property, name) + EditorGUIUtility.standardVerticalSpacing;
-            if (property.FindPropertyRelative("Property").enumValueIndex != (int)TransformTweenProperty.Scale)
+            if (UsesLocalSpace(property))
                 height += FieldHeight(property, "LocalSpace") + EditorGUIUtility.standardVerticalSpacing;
             if (!property.FindPropertyRelative("FromCurrent").boolValue)
                 height += FieldHeight(property, "From") + EditorGUIUtility.standardVerticalSpacing;
@@ -34,7 +34,7 @@ namespace FrameWork.Editor
                 {
                     Draw(ref row, property, "Property");
                     Draw(ref row, property, "Target");
-                    if (property.FindPropertyRelative("Property").enumValueIndex != (int)TransformTweenProperty.Scale)
+                    if (UsesLocalSpace(property))
                         Draw(ref row, property, "LocalSpace");
                     DrawAxes(ref row, property);
                     Draw(ref row, property, "FromCurrent");
@@ -49,6 +49,12 @@ namespace FrameWork.Editor
                 EditorGUI.indentLevel--;
             }
             EditorGUI.EndProperty();
+        }
+
+        private static bool UsesLocalSpace(SerializedProperty property)
+        {
+            int value = property.FindPropertyRelative("Property").enumValueIndex;
+            return value == (int)TransformTweenProperty.Position || value == (int)TransformTweenProperty.Rotation;
         }
 
         private static void Draw(ref Rect row, SerializedProperty parent, string name)
@@ -135,6 +141,10 @@ namespace FrameWork.Editor
             Vector3 current;
             switch (property)
             {
+                case TransformTweenProperty.AnchoredPosition:
+                    if (!(target is RectTransform rect)) return;
+                    current = rect.anchoredPosition3D;
+                    break;
                 case TransformTweenProperty.Position: current = local ? target.localPosition : target.position; break;
                 case TransformTweenProperty.Rotation: current = local ? target.localEulerAngles : target.eulerAngles; break;
                 default: current = target.localScale; break;

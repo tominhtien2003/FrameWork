@@ -11,7 +11,6 @@ namespace FrameWork
         private Image image;
         private RectTransform rect;
         private RewardFlyManager manager;
-        private Canvas targetCanvas;
         private Vector2 origin;
         private Vector2 scatteredPosition;
         private float elapsed;
@@ -32,13 +31,12 @@ namespace FrameWork
             rect.pivot = new Vector2(0.5f, 0.5f);
         }
 
-        internal void Play(RewardFlyManager owner, RectTransform target, Canvas canvas, Sprite sprite,
+        internal void Play(RewardFlyManager owner, RectTransform target, Sprite sprite,
             Vector2 position, Vector2 scatterOffset, Vector2 size, float startDelay,
             float burstDuration, float flightDuration, float bend, float finalScale)
         {
             manager = owner;
             Target = target;
-            targetCanvas = canvas;
             origin = position;
             // Bỏ giai đoạn bung thì bay thẳng từ nguồn, tránh nhảy tức thời ra một điểm ngẫu nhiên.
             scatteredPosition = burstDuration > 0f ? position + scatterOffset : position;
@@ -60,8 +58,7 @@ namespace FrameWork
         /// <summary>Trả true chỉ khi thật sự đến đích; hủy giữa chừng trả false.</summary>
         internal bool Advance(float deltaTime)
         {
-            if (!isActiveAndEnabled || manager == null ||
-                !manager.TryGetTargetPosition(Target, targetCanvas, out Vector2 destination))
+            if (!manager.TryGetTargetPosition(Target, out Vector2 destination))
             {
                 ReturnToPool();
                 return false;
@@ -104,7 +101,6 @@ namespace FrameWork
             image.enabled = false;
             manager = null;
             Target = null;
-            targetCanvas = null;
             rect.localScale = Vector3.one;
         }
     }

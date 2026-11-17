@@ -6,7 +6,7 @@ using UnityEngine.Events;
 
 namespace FrameWork
 {
-    public enum TransformTweenProperty { Position, Rotation, Scale }
+    public enum TransformTweenProperty { Position, Rotation, Scale, AnchoredPosition }
     public enum TweenPlayTrigger { Manual, OnEnable, Start }
     public enum TweenReplayBehaviour { Restart, Ignore }
 
@@ -15,7 +15,7 @@ namespace FrameWork
     {
         [Tooltip("Bật để chạy track này. Tắt để bỏ qua mà không cần xóa cấu hình.")]
         public bool Enabled = true;
-        [Tooltip("Thuộc tính cần tạo animation: Position = vị trí, Rotation = góc xoay, Scale = tỷ lệ. Mỗi target chỉ được có một track cho mỗi thuộc tính.")]
+        [Tooltip("Thuộc tính cần tạo animation: Position = vị trí, Rotation = góc xoay, Scale = tỷ lệ, AnchoredPosition = vị trí UI theo anchors. Mỗi target chỉ được có một track cho mỗi thuộc tính; Position và AnchoredPosition không dùng chung target.")]
         public TransformTweenProperty Property;
         [Tooltip("Để trống để dùng Transform của TweenAnimator.")]
         public Transform Target;
@@ -79,6 +79,7 @@ namespace FrameWork
         private sealed class TrackState
         {
             public Transform Target;
+            public RectTransform Rect;
             public TransformTweenProperty Property;
             public bool Local;
             public bool AnimateX, AnimateY, AnimateZ;
@@ -154,12 +155,17 @@ namespace FrameWork
                     !Enum.IsDefined(typeof(TransformTweenProperty), track.Property) || !Enum.IsDefined(typeof(Ease), track.Ease) || track.Ease == Ease.Custom)
                     return Invalid("Track có giá trị không hợp lệ. Duration phải lớn hơn 0.");
                 Transform target = track.Target != null ? track.Target : transform;
+                RectTransform rect = target as RectTransform;
+                if (track.Property == TransformTweenProperty.AnchoredPosition && rect == null)
+                    return Invalid("AnchoredPosition yêu cầu target là RectTransform.");
                 // Reject all duplicate properties, including non-overlapping tracks: their From values are captured together.
                 foreach (var state in states)
-                    if (state.Target == target && state.Property == track.Property)
+                    if (state.Target == target && (state.Property == track.Property ||
+                        ((state.Property == TransformTweenProperty.Position || state.Property == TransformTweenProperty.AnchoredPosition) &&
+                         (track.Property == TransformTweenProperty.Position || track.Property == TransformTweenProperty.AnchoredPosition))))
                         return Invalid("Mỗi target chỉ được có một track cho mỗi thuộc tính.");
                 var next = new TrackState {
-                    Target = target, Property = track.Property, Local = track.LocalSpace,
+                    Target = target, Rect = rect, Property = track.Property, Local = track.LocalSpace,
                     AnimateX = track.AnimateX, AnimateY = track.AnimateY, AnimateZ = track.AnimateZ,
                     Delay = track.Delay, Duration = track.Duration,
                     Ease = track.Ease == Ease.Default ? Ease.OutQuad : track.Ease
@@ -211,6 +217,7 @@ namespace FrameWork
         {
             switch (state.Property)
             {
+                case TransformTweenProperty.AnchoredPosition: return state.Rect.anchoredPosition3D;
                 case TransformTweenProperty.Position: return state.Local ? state.Target.localPosition : state.Target.position;
                 case TransformTweenProperty.Rotation: return state.Local ? state.Target.localEulerAngles : state.Target.eulerAngles;
                 default: return state.Target.localScale;
@@ -229,6 +236,9 @@ namespace FrameWork
             }
             switch (state.Property)
             {
+                case TransformTweenProperty.AnchoredPosition:
+                    state.Rect.anchoredPosition3D = value;
+                    break;
                 case TransformTweenProperty.Position:
                     if (state.Local) state.Target.localPosition = value; else state.Target.position = value;
                     break;

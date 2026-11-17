@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -45,6 +46,9 @@ namespace FrameWork
         private int arrivalCount;
         private float frameDelta;
         private uint version;
+        private readonly Dictionary<RectTransform, Canvas> canvasCache = new Dictionary<RectTransform, Canvas>();
+        private readonly Dictionary<RectTransform, Vector2?> targetPositions = new Dictionary<RectTransform, Vector2?>();
+        private bool samplingTargets;
 
         /// <summary>
         /// Gọi một lần cho mỗi icon thật sự đến đích, sau khi icon đã trả về pool.
@@ -81,7 +85,23 @@ namespace FrameWork
             return true;
         }
 
-        private void RefreshCanvas() => canvas = FindCanvas(transform);
+        /// <summary>Gọi sau khi chuyển nguồn/đích sang Canvas khác. Cache cũng được xóa khi Clear.</summary>
+        public void RefreshCanvas()
+        {
+            canvasCache.Clear();
+            targetPositions.Clear();
+            canvas = FindCanvas(transform);
+        }
+
+        private Canvas GetCanvas(RectTransform rect)
+        {
+            if (!canvasCache.TryGetValue(rect, out Canvas cached) || cached == null)
+            {
+                cached = FindCanvas(rect);
+                canvasCache[rect] = cached;
+            }
+            return cached;
+        }
 
         internal static Canvas FindCanvas(Transform source)
         {
@@ -96,7 +116,7 @@ namespace FrameWork
         /// </summary>
         public int ShowUI(RectTransform source, RectTransform target, Sprite sprite = null, int count = 8)
         {
-            if (source == null || !TryGetScreenPoint(source, FindCanvas(source), out Vector2 screen)) return 0;
+            if (source == null || !TryGetScreenPoint(source, GetCanvas(source), out Vector2 screen)) return 0;
             return ShowScreen(screen, target, sprite, count);
         }
 
@@ -106,8 +126,7 @@ namespace FrameWork
             if (!isActiveAndEnabled || count <= 0 || target == null || !Initialize()) return 0;
             Sprite shownSprite = sprite != null ? sprite : defaultSprite;
             if (shownSprite == null || !TryScreenToLocal(screenPosition, out Vector2 origin)) return 0;
-            Canvas targetCanvas = FindCanvas(target);
-            if (!TryGetTargetPosition(target, targetCanvas, out _)) return 0;
+            if (!TryGetTargetPosition(target, out _)) return 0;
 
             int limit = Mathf.Min(count, Mathf.Max(1, maxIconsPerBurst));
             int spawned = 0;
@@ -117,7 +136,7 @@ namespace FrameWork
                 float angle = (float)random.NextDouble() * Mathf.PI * 2f;
                 float radius = Mathf.Sqrt((float)random.NextDouble()) * Mathf.Max(0f, scatterRadius);
                 Vector2 offset = new Vector2(Mathf.Cos(angle), Mathf.Sin(angle)) * radius;
-                view.Play(this, target, targetCanvas, shownSprite, origin, offset,
+                view.Play(this, target, shownSprite, origin, offset,
                     new Vector2(Mathf.Max(1f, iconSize.x), Mathf.Max(1f, iconSize.y)),
                     i * Mathf.Max(0f, stagger), Mathf.Max(0f, scatterDuration),
                     Mathf.Max(0.01f, flightDuration), curveHeight, Mathf.Clamp01(endScale));
@@ -135,10 +154,19 @@ namespace FrameWork
             return screen.z > 0f ? ShowScreen(screen, target, sprite, count) : 0;
         }
 
-        internal bool TryGetTargetPosition(RectTransform target, Canvas targetCanvas, out Vector2 position)
+        internal bool TryGetTargetPosition(RectTransform target, out Vector2 position)
         {
+            if (target == null) { position = default; return false; }
+            if (samplingTargets && targetPositions.TryGetValue(target, out Vector2? cached))
+            {
+                position = cached.GetValueOrDefault();
+                return cached.HasValue;
+            }
             position = default;
-            return TryGetScreenPoint(target, targetCanvas, out Vector2 screen) && TryScreenToLocal(screen, out position);
+            Canvas targetCanvas = GetCanvas(target);
+            bool valid = TryGetScreenPoint(target, targetCanvas, out Vector2 screen) && TryScreenToLocal(screen, out position);
+            if (samplingTargets) targetPositions[target] = valid ? position : (Vector2?)null;
+            return valid;
         }
 
         private bool TryScreenToLocal(Vector2 screen, out Vector2 position)
@@ -173,7 +201,10 @@ namespace FrameWork
         {
             if (pool == null || pool.CountActive == 0) return;
             frameDelta = useUnscaledTime ? Time.unscaledDeltaTime : Time.deltaTime;
-            pool.ForEachActive(advance);
+            targetPositions.Clear();
+            samplingTargets = true;
+            try { pool.ForEachActive(advance); }
+            finally { samplingTargets = false; }
 
             // Phát sự kiện sau khi duyệt xong pool, để callback có thể Show/Clear mà không làm hỏng vòng lặp.
             int count = arrivalCount;
@@ -206,6 +237,8 @@ namespace FrameWork
             pool?.ReturnAll();
             if (arrivals != null) Array.Clear(arrivals, 0, arrivals.Length);
             arrivalCount = 0;
+            canvasCache.Clear();
+            targetPositions.Clear();
         }
 
         private void OnDisable() => Clear();

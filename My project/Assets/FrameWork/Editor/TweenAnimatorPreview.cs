@@ -52,17 +52,17 @@ namespace FrameWork.Editor
         private static void RegisterTransform(Transform target)
         {
             var serialized = new SerializedObject(target);
-            foreach (string name in new[] { "m_LocalPosition", "m_LocalRotation", "m_LocalScale", "m_LocalEulerAnglesHint" })
+            foreach (string name in new[] { "m_LocalPosition", "m_LocalRotation", "m_LocalScale", "m_LocalEulerAnglesHint", "m_AnchoredPosition" })
             {
                 var property = serialized.FindProperty(name);
                 if (property == null) continue;
-                int count = name == "m_LocalRotation" ? 4 : 3;
+                int count = name == "m_AnchoredPosition" ? 2 : name == "m_LocalRotation" ? 4 : 3;
                 for (int axis = 0; axis < count; axis++)
                 {
                     string path = name + "." + "xyzw"[axis];
                     var value = serialized.FindProperty(path);
                     AnimationMode.AddPropertyModification(
-                        EditorCurveBinding.FloatCurve("", typeof(Transform), path),
+                        EditorCurveBinding.FloatCurve("", name == "m_AnchoredPosition" ? typeof(RectTransform) : typeof(Transform), path),
                         new PropertyModification {
                             target = target, propertyPath = path,
                             value = value.floatValue.ToString("R", System.Globalization.CultureInfo.InvariantCulture)
