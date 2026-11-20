@@ -72,16 +72,18 @@ namespace FrameWork
         }
         /// <summary>
         /// Hiện chữ tại tọa độ local của manager, lấy pivot của manager làm gốc.
-        /// color = null và fontSize = 0 dùng màu và cỡ chữ mặc định của prefab.
+        /// color = null, fontSize = 0 và size = null dùng mặc định của prefab.
+        /// size là kích thước khung (rộng, cao) theo đơn vị UI. scale là hệ số phóng đồng đều.
         /// Trả false nếu manager đang tắt, nội dung rỗng, thiếu prefab hoặc pool đã đầy.
         /// </summary>
-        public bool ShowLocal(string content, Vector2 position, Color? color = null, int fontSize = 0)
+        public bool ShowLocal(string content, Vector2 position, Color? color = null, int fontSize = 0,
+            Vector2? size = null, float scale = 1f)
         {
             if (!isActiveAndEnabled || string.IsNullOrEmpty(content)) return false;
             // Lấy chữ rảnh từ pool; không Instantiate trực tiếp ở đây.
             if (!Initialize() || !pool.TryGet(out FloatingTextView view)) return false;
             view.Play(content, position, color, fontSize, movement,
-                Mathf.Max(0.01f, duration), Mathf.Clamp(fadeStart, 0f, 0.99f));
+                Mathf.Max(0.01f, duration), Mathf.Clamp(fadeStart, 0f, 0.99f), size, scale);
             return true;
         }
         
@@ -89,7 +91,8 @@ namespace FrameWork
         /// Hiện chữ tại tọa độ màn hình tính bằng pixel, ví dụ vị trí chuột hoặc điểm chạm.
         /// Hàm chuyển tọa độ màn hình về tọa độ local trước khi gọi ShowLocal.
         /// </summary>
-        public bool ShowScreen(string content, Vector2 screenPosition, Color? color = null, int fontSize = 0)
+        public bool ShowScreen(string content, Vector2 screenPosition, Color? color = null, int fontSize = 0,
+            Vector2? size = null, float scale = 1f)
         {
             if (!isActiveAndEnabled || !Initialize() || canvas == null) return false;
             // Canvas Overlay không cần camera; các chế độ còn lại dùng World Camera của Canvas.
@@ -97,20 +100,21 @@ namespace FrameWork
             if (canvas.renderMode != RenderMode.ScreenSpaceOverlay && uiCamera == null) return false;
             if (!RectTransformUtility.ScreenPointToLocalPointInRectangle(
                 container, screenPosition, uiCamera, out Vector2 position)) return false;
-            return ShowLocal(content, position, color, fontSize);
+            return ShowLocal(content, position, color, fontSize, size, scale);
         }
         
         /// <summary>
         /// Hiện chữ từ vị trí trong thế giới game, dùng camera gameplay để chiếu ra màn hình.
         /// Chỉ lấy vị trí tại lúc gọi; chữ không bám theo vật thể hoặc camera sau đó.
         /// </summary>
-        public bool ShowWorld(string content, Vector3 worldPosition, Camera worldCamera, Color? color = null, int fontSize = 0)
+        public bool ShowWorld(string content, Vector3 worldPosition, Camera worldCamera, Color? color = null, int fontSize = 0,
+            Vector2? size = null, float scale = 1f)
         {
             if (worldCamera == null) return false;
             Vector3 screen = worldCamera.WorldToScreenPoint(worldPosition);
             // Không hiện chữ nếu vị trí nằm phía sau camera.
             if (screen.z <= 0f) return false;
-            return ShowScreen(content, screen, color, fontSize);
+            return ShowScreen(content, screen, color, fontSize, size, scale);
         }
 
         private void Update()

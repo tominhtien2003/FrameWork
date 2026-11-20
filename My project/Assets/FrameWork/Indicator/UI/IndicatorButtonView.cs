@@ -129,11 +129,7 @@ namespace FrameWork
 
         public virtual void SetVisible(bool value)
         {
-            if (visible == value)
-            {
-                RefreshAvailability();
-                return;
-            }
+            if (visible == value) return;
 
             visible = value;
             CancelProgress();
@@ -145,23 +141,26 @@ namespace FrameWork
         public virtual void Refresh()
         {
             bool hasAction = action != null;
-            if (label != null) label.text = hasAction ? action.DisplayText : string.Empty;
+            string text = hasAction ? action.DisplayText ?? string.Empty : string.Empty;
+            if (label != null && label.text != text) label.text = text;
             if (icon != null)
             {
                 icon.sprite = hasAction ? action.Icon : null;
                 icon.enabled = icon.sprite != null;
             }
 
-            if (badge != null) badge.SetActive(hasAction && action.ShowBadge);
-            RefreshAvailability();
+            bool showBadge = hasAction && action.ShowBadge;
+            if (badge != null && badge.activeSelf != showBadge) badge.SetActive(showBadge);
+            RefreshAvailability(true);
         }
 
         protected virtual void Update()
         {
-            RefreshAvailability();
+            if (!visible || action == null) return;
+            bool available = RefreshAvailability();
             float deltaTime = useUnscaledTime ? Time.unscaledDeltaTime : Time.deltaTime;
             UpdateScale(deltaTime);
-            if (!CanInteract || activating) return;
+            if (!available || activating) return;
 
             if (pointerPressed && holdAtPress != action.IsHold)
             {
@@ -173,8 +172,8 @@ namespace FrameWork
             if (pointerPressed && holdAtPress && !pressConsumed)
             {
                 holdElapsed += deltaTime;
-                float duration = Mathf.Max(0f, action.HoldDuration);
-                SetFill(holdFill, duration > 0f ? holdElapsed / duration : 1f);
+                float duration = action.HoldDuration;
+                SetFill(holdFill, holdElapsed / duration);
                 if (holdElapsed >= duration)
                 {
                     Activate();
@@ -184,8 +183,8 @@ namespace FrameWork
 
             if (!action.AutoPlay || autoConsumed) return;
             autoElapsed += deltaTime;
-            float autoDuration = Mathf.Max(0f, action.AutoDuration);
-            SetFill(autoFill, autoDuration > 0f ? autoElapsed / autoDuration : 1f);
+            float autoDuration = action.AutoDuration;
+            SetFill(autoFill, autoElapsed / autoDuration);
             if (autoElapsed >= autoDuration) Activate();
         }
 
@@ -288,16 +287,18 @@ namespace FrameWork
             Refresh();
         }
 
-        private void RefreshAvailability()
+        private bool RefreshAvailability(bool force = false)
         {
             bool available = CanInteract;
             if (wasAvailable != available)
             {
                 CancelProgress();
                 wasAvailable = available;
+                force = true;
             }
 
-            ApplyInteraction(available);
+            if (force) ApplyInteraction(available);
+            return available;
         }
 
         private void ApplyInteraction(bool available)
@@ -333,10 +334,13 @@ namespace FrameWork
 
         private void UpdateScale(float deltaTime)
         {
-            if (cachedScaleRoot == null) return;
+            if (cachedScaleRoot == null || (scaleDuration > 0f && deltaTime <= 0f)) return;
             Vector3 targetScale = originalScale * (pointerPressed && !pressConsumed ? pressedScale : 1f);
+            Vector3 currentScale = cachedScaleRoot.localScale;
+            if (currentScale.Equals(targetScale)) return;
             float progress = scaleDuration > 0f ? 1f - Mathf.Exp(-deltaTime / scaleDuration) : 1f;
-            cachedScaleRoot.localScale = Vector3.Lerp(cachedScaleRoot.localScale, targetScale, progress);
+            Vector3 nextScale = Vector3.Lerp(currentScale, targetScale, progress);
+            cachedScaleRoot.localScale = nextScale == targetScale ? targetScale : nextScale;
         }
 
         private void Unsubscribe()

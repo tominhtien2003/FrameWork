@@ -1,9 +1,8 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
-using FrameWork.Tasks;
 
-namespace FrameWork.DailyLogin
+namespace FrameWork
 {
     public sealed class DailyLoginService
     {

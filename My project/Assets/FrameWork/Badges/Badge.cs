@@ -1,7 +1,7 @@
 using System;
 using UnityEngine;
 
-namespace FrameWork.Badges
+namespace FrameWork
 {
     /// <summary>API gọi nhanh cho service dùng chung. Service riêng vẫn có thể kiểm thử độc lập.</summary>
     public static class Badge

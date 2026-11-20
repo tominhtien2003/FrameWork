@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Globalization;
 using UnityEngine;
 
-namespace FrameWork.Tasks
+namespace FrameWork
 {
     /// <summary>Logic nhiệm vụ ngày, chạy trên luồng chính. Tiến độ cộng dồn theo ProgressKey trong cả ngày.</summary>
     public sealed class DailyTaskService

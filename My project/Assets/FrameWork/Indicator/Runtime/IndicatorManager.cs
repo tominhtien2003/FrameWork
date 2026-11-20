@@ -37,8 +37,9 @@ namespace FrameWork
         private IndicatorTarget pendingSelection;
         private IndicatorTarget switchCandidate;
         private float switchCandidateSince;
-        private readonly RaycastHit[] sightHits = new RaycastHit[64];
-        private readonly RaycastHit2D[] sightHits2D = new RaycastHit2D[64];
+        private const int SightHitCapacity = 64;
+        private RaycastHit[] sightHits;
+        private RaycastHit2D[] sightHits2D;
 
         public Transform Observer { get => observer; set { observer = value; nextSelectionTime = 0f; switchCandidate = null; } }
         public Camera WorldCamera { get => worldCamera; set => worldCamera = value; }
@@ -147,6 +148,7 @@ namespace FrameWork
             Vector3 destination = target.WorldPosition;
             if (usePhysics2D)
             {
+                sightHits2D ??= new RaycastHit2D[SightHitCapacity];
                 var filter = new ContactFilter2D { useTriggers = false };
                 filter.SetLayerMask(obstacleLayers);
                 int count = Physics2D.Linecast(origin, destination, filter, sightHits2D);
@@ -157,6 +159,7 @@ namespace FrameWork
             Vector3 delta = destination - origin;
             float distance = delta.magnitude;
             if (distance < 0.0001f) return true;
+            sightHits ??= new RaycastHit[SightHitCapacity];
             int hits = Physics.RaycastNonAlloc(origin, delta / distance, sightHits, distance, obstacleLayers, QueryTriggerInteraction.Ignore);
             for (int index = 0; index < hits; index++)
                 if (BlocksSight(sightHits[index].transform, target)) return false;
@@ -264,11 +267,17 @@ namespace FrameWork
             }
             bool visible = view.isActiveAndEnabled && currentTarget != null &&
                 currentTarget.isActiveAndEnabled && !currentTarget.IsDismissed && HasLineOfSight(currentTarget);
+            if (!visible)
+            {
+                view.SetVisible(false);
+                return;
+            }
+
             Camera camera = worldCamera != null ? worldCamera : Camera.main;
-            RectTransform rect = view.transform as RectTransform;
+            RectTransform rect = view.RectTransform;
             Canvas canvas = view.ParentCanvas;
-            RectTransform parent = rect != null ? rect.parent as RectTransform : null;
-            if (!visible || camera == null || canvas == null || !canvas.isActiveAndEnabled || parent == null ||
+            RectTransform parent = rect.parent as RectTransform;
+            if (camera == null || canvas == null || !canvas.isActiveAndEnabled || parent == null ||
                 canvas.renderMode == RenderMode.WorldSpace)
             {
                 view.SetVisible(false);
@@ -296,7 +305,7 @@ namespace FrameWork
 
             if (RectTransformUtility.ScreenPointToWorldPointInRectangle(parent, screen, uiCamera, out Vector3 position))
             {
-                rect.position = position;
+                if (!rect.position.Equals(position)) rect.position = position;
                 view.SetVisible(true);
             }
             else

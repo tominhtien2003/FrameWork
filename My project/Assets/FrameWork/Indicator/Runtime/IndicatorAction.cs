@@ -32,7 +32,7 @@ namespace FrameWork
         public UnityEvent OnActivated => onActivated;
 
         public event Action Changed;
-        private readonly IndicatorChangeListeners viewListeners = new IndicatorChangeListeners();
+        private IndicatorChangeListeners viewListeners;
         internal void AddViewListener(Action listener) => viewListeners.Add(listener);
         internal void RemoveViewListener(Action listener) => viewListeners.Remove(listener);
         public event Action<IndicatorAction> Activated;

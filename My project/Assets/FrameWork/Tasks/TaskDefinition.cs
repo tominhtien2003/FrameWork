@@ -1,10 +1,12 @@
+using UnityEngine.Scripting.APIUpdating;
 using System;
 using System.Collections.Generic;
 using UnityEngine;
 
-namespace FrameWork.Tasks
+namespace FrameWork
 {
     [Serializable]
+    [MovedFrom("FrameWork.Tasks")]
     public sealed class TaskDefinition
     {
         public string Id; 
@@ -52,6 +54,7 @@ namespace FrameWork.Tasks
     }
     
     [Serializable]
+    [MovedFrom("FrameWork.Tasks")]
     public sealed class TaskReward
     {
         public string Key;
@@ -61,6 +64,7 @@ namespace FrameWork.Tasks
     }
 
     [Serializable]
+    [MovedFrom("FrameWork.Tasks")]
     public sealed class TaskProgress
     {
         public string Key;
@@ -69,6 +73,7 @@ namespace FrameWork.Tasks
 
     /// <summary>Tiến độ quảng cáo riêng theo Id nhiệm vụ, không chia sẻ theo ProgressKey.</summary>
     [Serializable]
+    [MovedFrom("FrameWork.Tasks")]
     public sealed class TaskAdProgress
     {
         public string TaskId;
@@ -78,6 +83,7 @@ namespace FrameWork.Tasks
 
     // Lưu trạng thái nhiệm vụ hàng ngày. Game tự lưu vào PlayerPrefs theo key của DailyTaskConfig. Nếu đổi key thì dữ liệu cũ sẽ không đọc được nữa.
     [Serializable]
+    [MovedFrom("FrameWork.Tasks")]
     public sealed class DailyTaskState
     {
         [Tooltip("Phiên bản dữ liệu. Nếu đổi cấu trúc lưu thì tăng số này để game tự tạo lại dữ liệu mới.")]

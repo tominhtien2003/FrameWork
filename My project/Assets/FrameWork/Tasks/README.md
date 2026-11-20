@@ -1,6 +1,6 @@
 # Daily Tasks
 
-Module doc lap trong namespace `FrameWork.Tasks`. Khong phu thuoc KM, wallet, ads SDK hay UI. Khong thay the hoac thay doi `KM_TaskManager`.
+Module trong namespace `FrameWork`. Khong phu thuoc KM, wallet, ads SDK hay UI. Khong thay the hoac thay doi `KM_TaskManager`.
 
 ## Dung trong Unity
 
@@ -11,7 +11,7 @@ Module doc lap trong namespace `FrameWork.Tasks`. Khong phu thuoc KM, wallet, ad
 5. Dang ky Changed de refresh UI, RewardClaimed de cong thuong vao wallet. Huy dang ky khi UI/game adapter bi disable.
 
 ```csharp
-using FrameWork.Tasks;
+using FrameWork;
 
 // manager la reference DailyTaskManager duoc inject/SerializeField trong game.
 manager.Service.AddProgress("enemy.kill", 1);
@@ -76,7 +76,7 @@ void GrantTaskRewards(string taskId, IReadOnlyList<TaskReward> rewards)
 }
 ```
 
-Ví dụ cần `using System.Collections.Generic;` và `using FrameWork.Tasks;`.
+Ví dụ cần `using System.Collections.Generic;` và `using FrameWork;`.
 Nếu task có Rewards nhưng chưa có callback cấp thưởng, `ClaimTask` trả false và không đánh dấu đã nhận.
 Chỉ đăng ký một nơi thực sự cấp thưởng; các callback khác chỉ dùng để hiển thị nếu cần.
 

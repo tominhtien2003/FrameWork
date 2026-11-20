@@ -13,6 +13,7 @@ namespace FrameWork
         [SerializeField] private IndicatorButtonView buttonPrefab;
         [SerializeField] private RectTransform content;
         [SerializeField] private CanvasGroup canvasGroup;
+        [SerializeField, Min(0)] private int prewarmButtons;
 
         private readonly List<IndicatorButtonView> buttons = new List<IndicatorButtonView>();
         private readonly List<int> buttonBindingVersions = new List<int>();
@@ -47,6 +48,23 @@ namespace FrameWork
         {
             ResolveReferences();
             ApplyCanvasVisibility();
+            Prewarm(prewarmButtons);
+        }
+
+        /// <summary>Tạo sẵn số nút tối đa dự kiến trên một target. Gọi khi loading nếu cần.</summary>
+        public void Prewarm(int count)
+        {
+            if (buttonPrefab == null || count <= buttons.Count) return;
+            ResolveReferences();
+            if (buttons.Capacity < count) buttons.Capacity = count;
+            if (buttonBindingVersions.Capacity < count) buttonBindingVersions.Capacity = count;
+            if (actionSnapshots.Count == 0) actionSnapshots.Add(new List<IndicatorAction>(count));
+            else if (actionSnapshots[0].Capacity < count) actionSnapshots[0].Capacity = count;
+            for (int i = buttons.Count; i < count; i++)
+            {
+                IndicatorButtonView button = GetOrCreateButton(i);
+                if (i >= activeButtonCount) button.gameObject.SetActive(false);
+            }
         }
 
         protected virtual void OnDisable()
@@ -84,21 +102,22 @@ namespace FrameWork
         public virtual void SetVisible(bool visible)
         {
             visible = visible && CanDisplay;
-            bool changed = IsVisible != visible;
+            if (IsVisible == visible) return;
             IsVisible = visible;
             ResolveReferences();
             ApplyCanvasVisibility();
 
             int version = bindingVersion;
-            int count = buttons.Count;
+            int count = activeButtonCount;
             for (int i = 0; i < count; i++)
             {
-                if (this == null || version != bindingVersion) return;
+                if (this == null || version != bindingVersion || IsVisible != visible || i >= activeButtonCount) return;
                 IndicatorButtonView button = buttons[i];
-                if (button != null) button.SetVisible(visible && i < activeButtonCount);
+                if (button != null) button.SetVisible(visible);
             }
 
-            if (changed) OnVisibilityChanged(visible);
+            if (this != null && version == bindingVersion && IsVisible == visible)
+                OnVisibilityChanged(visible);
         }
 
         public virtual void Clear()
@@ -209,7 +228,6 @@ namespace FrameWork
             if (buttons[index] != null) return buttons[index];
 
             IndicatorButtonView button = Instantiate(buttonPrefab, content, false);
-            button.name = buttonPrefab.name + " (" + index + ")";
             button.SetVisible(false);
             buttons[index] = button;
             return button;

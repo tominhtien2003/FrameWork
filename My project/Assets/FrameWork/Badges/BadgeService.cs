@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 
-namespace FrameWork.Badges
+namespace FrameWork
 {
     /// <summary>
     /// Cây badge chạy trên luồng chính. Gán số lượng tuyệt đối ở node lá; node cha tự tổng hợp.

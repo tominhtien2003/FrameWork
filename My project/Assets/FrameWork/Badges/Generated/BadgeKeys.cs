@@ -1,5 +1,5 @@
 // Generated from the default BadgeCatalog. Use Generate Keys in its Inspector.
-namespace FrameWork.Badges
+namespace FrameWork
 {
     public static class BadgeKeys
     {

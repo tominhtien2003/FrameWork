@@ -16,8 +16,10 @@ namespace FrameWork
         private float elapsed;
         private float delay;
         private float scatterDuration;
+        private float inverseScatterDuration;
         private float inverseFlightDuration;
         private float curveHeight;
+        private float startScale;
         private float endScale;
 
         internal RectTransform Target { get; private set; }
@@ -32,7 +34,7 @@ namespace FrameWork
         }
 
         internal void Play(RewardFlyManager owner, RectTransform target, Sprite sprite,
-            Vector2 position, Vector2 scatterOffset, Vector2 size, float startDelay,
+            Vector2 position, Vector2 scatterOffset, Vector2 size, float initialScale, float startDelay,
             float burstDuration, float flightDuration, float bend, float finalScale)
         {
             manager = owner;
@@ -43,13 +45,15 @@ namespace FrameWork
             elapsed = 0f;
             delay = startDelay;
             scatterDuration = burstDuration;
+            inverseScatterDuration = burstDuration > 0f ? 1f / burstDuration : 0f;
             inverseFlightDuration = 1f / flightDuration;
             curveHeight = bend;
-            endScale = finalScale;
+            startScale = initialScale;
+            endScale = initialScale * finalScale;
             rect.anchorMin = rect.anchorMax = ((RectTransform)rect.parent).pivot;
             rect.anchoredPosition3D = new Vector3(position.x, position.y, 0f);
             rect.sizeDelta = size;
-            rect.localScale = Vector3.one;
+            rect.localScale = Vector3.one * startScale;
             rect.localRotation = Quaternion.identity;
             image.sprite = sprite;
             image.enabled = delay <= 0f;
@@ -58,7 +62,7 @@ namespace FrameWork
         /// <summary>Trả true chỉ khi thật sự đến đích; hủy giữa chừng trả false.</summary>
         internal bool Advance(float deltaTime)
         {
-            if (!manager.TryGetTargetPosition(Target, out Vector2 destination))
+            if (!gameObject.activeInHierarchy || !manager.TryGetTargetPosition(Target, out Vector2 destination))
             {
                 ReturnToPool();
                 return false;
@@ -67,10 +71,10 @@ namespace FrameWork
             elapsed += deltaTime;
             float time = elapsed - delay;
             if (time < 0f) return false;
-            image.enabled = true;
-            if (scatterDuration > 0f && time < scatterDuration)
+            if (!image.enabled) image.enabled = true;
+            if (time < scatterDuration)
             {
-                float progress = time / scatterDuration;
+                float progress = time * inverseScatterDuration;
                 float remaining = 1f - progress;
                 rect.anchoredPosition = Vector2.LerpUnclamped(origin, scatteredPosition, 1f - remaining * remaining);
                 return false;
@@ -86,11 +90,10 @@ namespace FrameWork
 
             // Đường Bezier bậc hai; tính lại đích mỗi frame để đuổi theo icon ví đang di chuyển.
             float eased = flightProgress * flightProgress;
-            float inverse = 1f - eased;
-            Vector2 control = (scatteredPosition + destination) * 0.5f + Vector2.up * curveHeight;
-            rect.anchoredPosition = inverse * inverse * scatteredPosition +
-                2f * inverse * eased * control + eased * eased * destination;
-            rect.localScale = Vector3.one * Mathf.LerpUnclamped(1f, endScale, eased);
+            Vector2 position = Vector2.LerpUnclamped(scatteredPosition, destination, eased);
+            position.y += 2f * (1f - eased) * eased * curveHeight;
+            rect.anchoredPosition = position;
+            rect.localScale = Vector3.one * Mathf.LerpUnclamped(startScale, endScale, eased);
             return false;
         }
 

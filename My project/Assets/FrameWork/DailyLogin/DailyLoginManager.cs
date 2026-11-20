@@ -1,10 +1,11 @@
+using UnityEngine.Scripting.APIUpdating;
 using System;
 using System.Collections.Generic;
-using FrameWork.Tasks;
 using UnityEngine;
 
-namespace FrameWork.DailyLogin
+namespace FrameWork
 {
+    [MovedFrom("FrameWork.DailyLogin")]
     public sealed class DailyLoginManager : MonoBehaviour
     {
         [SerializeField] private DailyLoginConfig config;

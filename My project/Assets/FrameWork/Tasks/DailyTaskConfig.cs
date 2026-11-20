@@ -1,8 +1,10 @@
+using UnityEngine.Scripting.APIUpdating;
 using System.Collections.Generic;
 using UnityEngine;
 
-namespace FrameWork.Tasks
+namespace FrameWork
 {
+    [MovedFrom("FrameWork.Tasks")]
     public enum TaskBoardMode
     {
         Rotating = 0, // Nhận xong thay task; mỗi ProgressKey chỉ hiện một task chưa nhận.
@@ -10,6 +12,7 @@ namespace FrameWork.Tasks
     }
 
     [CreateAssetMenu(fileName = "DailyTaskConfig", menuName = "FrameWork/Tasks/Daily Task Config")]
+    [MovedFrom("FrameWork.Tasks")]
     public sealed class DailyTaskConfig : ScriptableObject
     {
         //SaveKey là khóa lưu dữ liệu nhiệm vụ; game tự lưu vào PlayerPrefs theo key này. Nếu đổi key thì dữ liệu cũ sẽ không đọc được nữa.

@@ -1,4 +1,4 @@
-namespace FrameWork.Badges
+namespace FrameWork
 {
     /// <summary>Trạng thái badge tại thời điểm đọc. TotalCount bao gồm tất cả node con.</summary>
     public readonly struct BadgeState

@@ -1,14 +1,15 @@
+using UnityEngine.Scripting.APIUpdating;
 using System;
-using FrameWork.Tasks;
 using UnityEngine;
 
-namespace FrameWork.Badges
+namespace FrameWork
 {
     /// <summary>
     /// Cập nhật số nhiệm vụ đang hiển thị có thưởng chưa nhận. Gắn component lên object gameplay luôn
     /// hoạt động, không gắn lên panel thường đóng. Tắt component sẽ dừng cập nhật nhưng không xóa số đếm.
     /// </summary>
     [DisallowMultipleComponent, AddComponentMenu("FrameWork/Badges/Daily Task Badge")]
+    [MovedFrom("FrameWork.Badges")]
     public sealed class DailyTaskBadge : MonoBehaviour
     {
         [SerializeField, Tooltip("Bảng nhiệm vụ cần theo dõi. Để trống để tự tìm DailyTaskManager trên cùng object.")]

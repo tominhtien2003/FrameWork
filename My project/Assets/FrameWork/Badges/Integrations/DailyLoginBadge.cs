@@ -1,14 +1,15 @@
+using UnityEngine.Scripting.APIUpdating;
 using System;
-using FrameWork.DailyLogin;
 using UnityEngine;
 
-namespace FrameWork.Badges
+namespace FrameWork
 {
     /// <summary>
     /// Nối trạng thái thưởng đăng nhập với BadgeService. Gắn lên object gameplay luôn hoạt động,
     /// không gắn lên panel thường đóng. Tắt component dừng theo dõi nhưng không xóa badge toàn cục.
     /// </summary>
     [DisallowMultipleComponent, AddComponentMenu("FrameWork/Badges/Daily Login Badge")]
+    [MovedFrom("FrameWork.Badges")]
     public sealed class DailyLoginBadge : MonoBehaviour
     {
         [SerializeField, Tooltip("Manager đăng nhập cần theo dõi. Để trống để tự tìm DailyLoginManager trên cùng object.")]

@@ -4,39 +4,68 @@ using System.Collections.Generic;
 namespace FrameWork
 {
     /// <summary>Reusable internal view subscriptions, independent of public gameplay delegates.</summary>
-    internal sealed class IndicatorChangeListeners
+    internal struct IndicatorChangeListeners
     {
-        private readonly List<Action> listeners = new List<Action>();
+        private Action first;
+        private List<Action> additional;
         private int dispatchDepth;
 
         public void Add(Action listener)
         {
-            if (!listeners.Contains(listener)) listeners.Add(listener);
+            if (listener == null || first == listener) return;
+            if (first == null && dispatchDepth == 0)
+            {
+                first = listener;
+                return;
+            }
+
+            additional ??= new List<Action>();
+            if (!additional.Contains(listener)) additional.Add(listener);
         }
 
         public void Remove(Action listener)
         {
-            int index = listeners.IndexOf(listener);
+            if (listener == null) return;
+            if (first == listener)
+            {
+                first = null;
+                if (dispatchDepth == 0) Compact();
+                return;
+            }
+
+            if (additional == null) return;
+            int index = additional.IndexOf(listener);
             if (index < 0) return;
-            if (dispatchDepth == 0) listeners.RemoveAt(index);
-            else listeners[index] = null;
+            if (dispatchDepth == 0) additional.RemoveAt(index);
+            else additional[index] = null;
         }
 
         public void Invoke()
         {
-            int count = listeners.Count;
+            int count = additional?.Count ?? 0;
+            if (first == null && count == 0) return;
             dispatchDepth++;
             try
             {
                 // Removed listeners stop immediately; additions wait for the next notification.
-                for (int i = 0; i < count; i++) listeners[i]?.Invoke();
+                first?.Invoke();
+                for (int i = 0; i < count; i++) additional[i]?.Invoke();
             }
             finally
             {
-                if (--dispatchDepth == 0)
-                    for (int i = listeners.Count - 1; i >= 0; i--)
-                        if (listeners[i] == null) listeners.RemoveAt(i);
+                if (--dispatchDepth == 0) Compact();
             }
+        }
+
+        private void Compact()
+        {
+            if (additional == null) return;
+            for (int i = additional.Count - 1; i >= 0; i--)
+                if (additional[i] == null) additional.RemoveAt(i);
+
+            if (first != null || additional.Count == 0) return;
+            first = additional[0];
+            additional.RemoveAt(0);
         }
     }
 }

@@ -81,6 +81,7 @@ namespace FrameWork.Editor
             EditorGUILayout.PropertyField(serializedObject.FindProperty("applyEffectType"));
             EditorGUILayout.PropertyField(serializedObject.FindProperty("hasSound"));
             EditorGUILayout.PropertyField(serializedObject.FindProperty("hasEffect"));
+            EditorGUILayout.PropertyField(serializedObject.FindProperty("hasVibravite"));
             EditorGUILayout.PropertyField(serializedObject.FindProperty("onEnter"));
             EditorGUILayout.PropertyField(serializedObject.FindProperty("onDown"));
             EditorGUILayout.PropertyField(serializedObject.FindProperty("onExit"));

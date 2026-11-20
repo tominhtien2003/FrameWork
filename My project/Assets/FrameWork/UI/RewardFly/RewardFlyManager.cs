@@ -46,8 +46,7 @@ namespace FrameWork
         private int arrivalCount;
         private float frameDelta;
         private uint version;
-        private readonly Dictionary<RectTransform, Canvas> canvasCache = new Dictionary<RectTransform, Canvas>();
-        private readonly Dictionary<RectTransform, Vector2?> targetPositions = new Dictionary<RectTransform, Vector2?>();
+        private Dictionary<RectTransform, Vector2?> targetPositions;
         private bool samplingTargets;
 
         /// <summary>
@@ -81,26 +80,16 @@ namespace FrameWork
             advance = AdvanceView;
             int size = Mathf.Max(1, capacity);
             arrivals = new RectTransform[size];
+            targetPositions = new Dictionary<RectTransform, Vector2?>(size);
             pool = new ComponentPool<RewardFlyView>(prefab, container, size, size);
             return true;
         }
 
-        /// <summary>Gọi sau khi chuyển nguồn/đích sang Canvas khác. Cache cũng được xóa khi Clear.</summary>
+        /// <summary>Cập nhật Canvas của manager và xóa vị trí đích đã lấy trong frame.</summary>
         public void RefreshCanvas()
         {
-            canvasCache.Clear();
-            targetPositions.Clear();
+            targetPositions?.Clear();
             canvas = FindCanvas(transform);
-        }
-
-        private Canvas GetCanvas(RectTransform rect)
-        {
-            if (!canvasCache.TryGetValue(rect, out Canvas cached) || cached == null)
-            {
-                cached = FindCanvas(rect);
-                canvasCache[rect] = cached;
-            }
-            return cached;
         }
 
         internal static Canvas FindCanvas(Transform source)
@@ -114,14 +103,21 @@ namespace FrameWork
         /// Chụp vị trí nguồn lúc gọi; UI nguồn có thể đóng ngay sau đó. Trả số icon thực sự được tạo.
         /// sprite = null dùng sprite của prefab; nếu cả hai trống thì trả 0, không hiện ô trắng.
         /// </summary>
-        public int ShowUI(RectTransform source, RectTransform target, Sprite sprite = null, int count = 8)
+        public int ShowUI(RectTransform source, RectTransform target, Sprite sprite = null, int count = 8,
+            Vector2? size = null, float scale = 1f)
         {
-            if (source == null || !TryGetScreenPoint(source, GetCanvas(source), out Vector2 screen)) return 0;
-            return ShowScreen(screen, target, sprite, count);
+            if (!isActiveAndEnabled || count <= 0 || source == null || target == null) return 0;
+            if (!TryGetScreenPoint(source, FindCanvas(source), out Vector2 screen)) return 0;
+            return ShowScreen(screen, target, sprite, count, size, scale);
         }
 
-        /// <summary>Bay từ tọa độ màn hình tính bằng pixel đến icon UI. Trả số icon thực sự được tạo.</summary>
-        public int ShowScreen(Vector2 screenPosition, RectTransform target, Sprite sprite = null, int count = 8)
+        /// <summary>
+        /// Bay từ tọa độ màn hình tính bằng pixel đến icon UI. Trả số icon thực sự được tạo.
+        /// size là khung (rộng, cao) theo đơn vị UI; null dùng iconSize của manager.
+        /// scale là hệ số phóng ban đầu. endScale vẫn tính theo tỷ lệ của scale này.
+        /// </summary>
+        public int ShowScreen(Vector2 screenPosition, RectTransform target, Sprite sprite = null, int count = 8,
+            Vector2? size = null, float scale = 1f)
         {
             if (!isActiveAndEnabled || count <= 0 || target == null || !Initialize()) return 0;
             Sprite shownSprite = sprite != null ? sprite : defaultSprite;
@@ -129,17 +125,26 @@ namespace FrameWork
             if (!TryGetTargetPosition(target, out _)) return 0;
 
             int limit = Mathf.Min(count, Mathf.Max(1, maxIconsPerBurst));
+            Vector2 bounds = Vector2.Max(Vector2.one, size ?? iconSize);
+            float initialScale = Mathf.Max(0f, scale);
+            float burstDuration = Mathf.Max(0f, scatterDuration);
+            float radiusLimit = burstDuration > 0f ? Mathf.Max(0f, scatterRadius) : 0f;
+            float delayBetweenIcons = Mathf.Max(0f, stagger);
+            float travelDuration = Mathf.Max(0.01f, flightDuration);
+            float finalScale = Mathf.Clamp01(endScale);
             int spawned = 0;
             for (int i = 0; i < limit && pool.TryGet(out RewardFlyView view); i++)
             {
                 // Bộ random riêng tránh làm đổi chuỗi Random của gameplay chỉ vì chạy VFX.
-                float angle = (float)random.NextDouble() * Mathf.PI * 2f;
-                float radius = Mathf.Sqrt((float)random.NextDouble()) * Mathf.Max(0f, scatterRadius);
-                Vector2 offset = new Vector2(Mathf.Cos(angle), Mathf.Sin(angle)) * radius;
-                view.Play(this, target, shownSprite, origin, offset,
-                    new Vector2(Mathf.Max(1f, iconSize.x), Mathf.Max(1f, iconSize.y)),
-                    i * Mathf.Max(0f, stagger), Mathf.Max(0f, scatterDuration),
-                    Mathf.Max(0.01f, flightDuration), curveHeight, Mathf.Clamp01(endScale));
+                Vector2 offset = Vector2.zero;
+                if (radiusLimit > 0f)
+                {
+                    float angle = (float)random.NextDouble() * Mathf.PI * 2f;
+                    float radius = Mathf.Sqrt((float)random.NextDouble()) * radiusLimit;
+                    offset = new Vector2(Mathf.Cos(angle), Mathf.Sin(angle)) * radius;
+                }
+                view.Play(this, target, shownSprite, origin, offset, bounds, initialScale,
+                    i * delayBetweenIcons, burstDuration, travelDuration, curveHeight, finalScale);
                 spawned++;
             }
             return spawned;
@@ -147,11 +152,12 @@ namespace FrameWork
 
         /// <summary>Chụp vị trí world qua camera gameplay rồi cho icon bay trên Canvas về đích UI.</summary>
         public int ShowWorld(Vector3 worldPosition, Camera worldCamera, RectTransform target,
-            Sprite sprite = null, int count = 8)
+            Sprite sprite = null, int count = 8,
+            Vector2? size = null, float scale = 1f)
         {
             if (worldCamera == null) return 0;
             Vector3 screen = worldCamera.WorldToScreenPoint(worldPosition);
-            return screen.z > 0f ? ShowScreen(screen, target, sprite, count) : 0;
+            return screen.z > 0f ? ShowScreen(screen, target, sprite, count, size, scale) : 0;
         }
 
         internal bool TryGetTargetPosition(RectTransform target, out Vector2 position)
@@ -163,7 +169,7 @@ namespace FrameWork
                 return cached.HasValue;
             }
             position = default;
-            Canvas targetCanvas = GetCanvas(target);
+            Canvas targetCanvas = FindCanvas(target);
             bool valid = TryGetScreenPoint(target, targetCanvas, out Vector2 screen) && TryScreenToLocal(screen, out position);
             if (samplingTargets) targetPositions[target] = valid ? position : (Vector2?)null;
             return valid;
@@ -197,14 +203,17 @@ namespace FrameWork
             return true;
         }
 
-        private void Update()
+        private void LateUpdate()
         {
             if (pool == null || pool.CountActive == 0) return;
             frameDelta = useUnscaledTime ? Time.unscaledDeltaTime : Time.deltaTime;
-            targetPositions.Clear();
             samplingTargets = true;
             try { pool.ForEachActive(advance); }
-            finally { samplingTargets = false; }
+            finally
+            {
+                samplingTargets = false;
+                targetPositions.Clear();
+            }
 
             // Phát sự kiện sau khi duyệt xong pool, để callback có thể Show/Clear mà không làm hỏng vòng lặp.
             int count = arrivalCount;
@@ -237,8 +246,7 @@ namespace FrameWork
             pool?.ReturnAll();
             if (arrivals != null) Array.Clear(arrivals, 0, arrivals.Length);
             arrivalCount = 0;
-            canvasCache.Clear();
-            targetPositions.Clear();
+            targetPositions?.Clear();
         }
 
         private void OnDisable() => Clear();

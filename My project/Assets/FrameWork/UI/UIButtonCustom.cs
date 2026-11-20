@@ -22,6 +22,13 @@ namespace FrameWork
         
         [SerializeField] private bool hasSound = true;
         [SerializeField] private bool hasEffect = true;
+        [SerializeField] private bool hasVibravite;
+
+        public bool HasVibravite
+        {
+            get => hasVibravite;
+            set => hasVibravite = value;
+        }
         
         public UnityEvent onEnter = new UnityEvent(), 
             onDown = new UnityEvent(),
@@ -55,6 +62,7 @@ namespace FrameWork
             pressedPointer = eventData.pointerId;
             var audioManager = global::FrameWork.AudioManager.Instance;
             if (hasSound && audioManager != null) audioManager.PlayButtonSound();
+            if (hasVibravite) HapticManager.Light();
 
             PlayScaleEffect(initScale * 1.1f);
             onDown.Invoke();

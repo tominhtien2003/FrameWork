@@ -1,0 +1,7 @@
+{
+    "name": "FrameWork.Localization.Editor",
+    "rootNamespace": "FrameWork.Editor",
+    "references": ["FrameWork"],
+    "includePlatforms": ["Editor"],
+    "autoReferenced": true
+}

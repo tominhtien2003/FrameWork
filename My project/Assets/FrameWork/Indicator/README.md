@@ -17,7 +17,7 @@ Các prefab hoàn chỉnh nằm trong `Prefabs`:
 | `IndicatorSystem` | Manager, Canvas và Container đã nối sẵn |
 | `IndicatorTarget` | Một target có action mặc định và điểm neo cao 1.5 đơn vị |
 | `IndicatorContainer` | View riêng để dùng với Canvas có sẵn của game |
-| `IndicatorButton` | Giao diện nút dùng chung, có font, icon, badge và hai progress fill |
+| `IndicatorButton` | Giao diện nút dùng chung, có label TMP, icon, badge và hai progress fill |
 
 1. Kéo IndicatorSystem.prefab vào scene và thêm EventSystem phù hợp với Input System đang sử dụng.
 2. Gán `Observer` trên `IndicatorManager` bằng transform nhân vật.
@@ -26,14 +26,15 @@ Các prefab hoàn chỉnh nằm trong `Prefabs`:
    tượng cần tương tác. Chỉnh `Anchor`, `Range`, `Display Text` và `On Activated`.
 4. Play để thử. `Is Hold` bật thao tác giữ; `Auto Play` bật tự kích hoạt sau thời gian đặt.
 
-Có thể kéo `IndicatorSystem.prefab` vào scene trực tiếp. Khi dùng cách này, scene
-cần có EventSystem phù hợp với Input System đang sử dụng.
 Chỉ thêm một system cho luồng tương tác này. Không cần thêm camera hoặc nhân vật mẫu.
 
 Prefab đã có CanvasScaler theo độ phân giải tham chiếu 1920×1080. Sửa
 `IndicatorButton.prefab` để thay màu sắc, font và bố cục chung cho mọi target.
 `IndicatorSystem` dùng container lồng; container tham chiếu button asset nên không
 cần nối lại từng nút trong mỗi scene.
+Label là `TextMeshProUGUI` của Unity, dùng font TMP chuẩn của project. Prefab mẫu
+dùng cỡ chữ cố định và dấu ba chấm khi text dài. Chỉnh trực tiếp component TMP
+nếu cần thêm font fallback, đổi cỡ chữ hoặc bật lại Auto Size.
 
 ## Setup nhanh và lựa chọn ổn định
 
@@ -63,7 +64,7 @@ Container cache Canvas cha và làm mới cache khi đổi parent/cấu trúc Ca
 | --- | --- |
 | `IndicatorAction` | Text, icon, mode tương tác, điều kiện và callback hành động |
 | `IndicatorTarget` | Điểm neo, bán kính, danh sách action và đăng ký vòng đời |
-| `IndicatorManager` | Chọn target gần observer nhất, cập nhật vị trí UI |
+| `IndicatorManager` | Chọn target theo priority và khoảng cách, cập nhật vị trí UI |
 | `IndicatorContainerView` | Tạo và tái sử dụng đủ button cho các action của target |
 | `IndicatorButtonView` | Hiển thị dữ liệu, nhận click/hold, cập nhật progress |
 
@@ -79,7 +80,7 @@ Container cache Canvas cha và làm mới cache khi đổi parent/cấu trúc Ca
    dùng Image Type **Filled**. Badge, icon và các progress Image là tùy chọn.
    Scene cần EventSystem và Canvas cần GraphicRaycaster để nhận thao tác.
 5. Trên đối tượng world, thêm một hoặc nhiều `IndicatorAction` và một
-   `IndicatorTarget`. Gán action vào danh sách của target hoặc dùng context menu
+   `IndicatorTarget`. Gán action vào danh sách của target hoặc dùng nút
    **Collect Actions** để lấy các action trên cùng GameObject.
 6. Đặt `Range` theo đơn vị world, ví dụ `3` là bán kính ba đơn vị. `Anchor` và
    `World Offset` chỉ thay đổi vị trí hiển thị, không đổi tâm đo khoảng cách.
@@ -156,17 +157,14 @@ Khi export, mang theo toàn bộ FrameWork và các dependency PrimeTween, TextM
 Script game không có `.asmdef` riêng có thể dùng `[FrameWork.Button]` để tránh trùng tên attribute của thư viện khác.
 Inspector vẽ nút là fallback: nếu có custom editor thông thường phù hợp, Unity ưu tiên editor đó; muốn giữ nút thì cần tích hợp phần vẽ nút vào editor riêng.
 Assembly riêng của game cần thêm reference `FrameWork`.
-Giữ cả `Prefabs` và `Resources` để mang theo font, atlas, material, shader và license.
 Project nhận cần có uGUI, TextMeshPro và **TMP Essential Resources**. Import tài
 nguyên TMP một lần qua **Window > TextMeshPro > Import TMP Essential Resources**
-nếu project chưa có. Font riêng của prefab không thay thế thiết lập TMP toàn project.
-Module không đóng gói một `TMP Settings.asset` toàn cục để tránh đè cấu hình game.
-Test và công cụ kiểm chứng được giữ trong project cô lập, không đóng gói vào player của game.
-50/50 test đã qua, gồm đăng ký, chọn target, vòng đời action, prefab, raycast, click, hold và rebind lồng nhau.
+nếu project chưa có. Nếu dự án đích dùng font khác, đổi Font Asset trên label của
+`IndicatorButton`.
 
 ## GC và hiệu năng
 
-Đổi target và refresh UI đã được đo lại bằng Unity GC.Alloc trong Windows Mono Player.
-Sau warmup, không ghi nhận allocation ở 9 tình huống đã kiểm tra, gồm 10.000 target
-và đổi target khi có subscriber gameplay. Xem [PERFORMANCE.md](PERFORMANCE.md) để biết
-số liệu trước/sau, phương pháp đo, đối chứng và giới hạn áp dụng.
+Prefab tạo sẵn một nút mặc định. Đặt **Prewarm Buttons** bằng số action tối đa
+trên một target, hoặc gọi `view.Prewarm(count)` trong loading. Các nút được dùng
+lại khi đổi target. Raycast chỉ cấp phát bộ đệm cho loại physics thực sự dùng.
+TMP vẫn có thể cấp phát khi lần đầu gặp đoạn text dài hoặc glyph từ font fallback.

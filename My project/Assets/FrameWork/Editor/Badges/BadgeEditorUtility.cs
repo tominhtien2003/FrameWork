@@ -2,7 +2,6 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Text;
-using FrameWork.Badges;
 using UnityEditor;
 using UnityEngine;
 
@@ -87,7 +86,7 @@ namespace FrameWork.Editor.Badges
             }
 
             return "// Generated from the default BadgeCatalog. Use Generate Keys in its Inspector.\n" +
-                   "namespace FrameWork.Badges\n{\n    public static class BadgeKeys\n    {\n" + body + "    }\n}\n";
+                   "namespace FrameWork\n{\n    public static class BadgeKeys\n    {\n" + body + "    }\n}\n";
         }
 
         internal static void GenerateKeys(BadgeCatalog catalog)

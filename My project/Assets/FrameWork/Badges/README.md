@@ -1,6 +1,6 @@
 # Notification Badge System
 
-Module `FrameWork.Badges` quản lý chấm đỏ và số lượng thông báo theo cây. Logic game xác định điều kiện nhận thưởng; `BadgeService` quản lý số đếm và thông báo thay đổi; `BadgeView` hiển thị UI.
+Module Badges trong namespace `FrameWork` quản lý chấm đỏ và số lượng thông báo theo cây. Logic game xác định điều kiện nhận thưởng; `BadgeService` quản lý số đếm và thông báo thay đổi; `BadgeView` hiển thị UI.
 
 ## Setup nhanh
 
@@ -12,7 +12,7 @@ Module `FrameWork.Badges` quản lý chấm đỏ và số lượng thông báo 
 Không cần đặt Manager badge vào scene. Service mặc định khởi tạo khi được sử dụng lần đầu.
 
 ```csharp
-using FrameWork.Badges;
+using FrameWork;
 
 // Task hoàn thành và chưa nhận thưởng.
 Badge.Service.SetCount(BadgeKeys.TaskDaily, claimableTaskCount);
@@ -39,7 +39,7 @@ Mỗi key lá nên có **một nguồn chịu trách nhiệm ghi**. Nếu nhiề
 Component tùy chọn `DailyTaskBadge` giúp nối bảng nhiệm vụ hiện có mà không cần viết updater riêng:
 
 1. Gắn **FrameWork > Badges > Daily Task Badge** lên object gameplay luôn hoạt động.
-2. Gán **Manager** là `FrameWork.Tasks.DailyTaskManager`. Nếu ở cùng object, component tự tìm manager.
+2. Gán **Manager** là `DailyTaskManager`. Nếu ở cùng object, component tự tìm manager.
 3. Chọn **Key**, mặc định `Task/Daily`. `BadgeView` trên button Task có thể chọn key cha `Task`.
 
 Adapter nghe `DailyTaskManager.Changed`, đếm các slot hiện có mà `CanClaim(slot, task.Id)` trả về `true`, rồi cập nhật service. Khi bật component, adapter khởi tạo service của manager nếu cần và đồng bộ ngay. Bảng Daily hoặc bảng online dùng `DailyTaskManager` đều có thể chọn key phù hợp.
@@ -78,7 +78,7 @@ Code có thể giữ hoặc nhận `BadgeService` qua constructor thay vì phụ
 
 ```csharp
 using System;
-using FrameWork.Badges;
+using FrameWork;
 
 var service = new BadgeService(new[] { "Task/Daily", "Task/Weekly" });
 IDisposable subscription = service.Subscribe("Task", state =>

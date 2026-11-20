@@ -1,11 +1,12 @@
+using UnityEngine.Scripting.APIUpdating;
 using System;
 using System.Collections.Generic;
-using FrameWork.Tasks;
 using UnityEngine;
 
-namespace FrameWork.DailyLogin
+namespace FrameWork
 {
     [Serializable]
+    [MovedFrom("FrameWork.DailyLogin")]
     public sealed class DailyLoginDay
     {
         public string Title;
@@ -24,6 +25,7 @@ namespace FrameWork.DailyLogin
     }
 
     [CreateAssetMenu(fileName = "DailyLoginConfig", menuName = "FrameWork/Daily Login/Config")]
+    [MovedFrom("FrameWork.DailyLogin")]
     public sealed class DailyLoginConfig : ScriptableObject
     {
         public string SaveKey = "framework.daily_login.v1";

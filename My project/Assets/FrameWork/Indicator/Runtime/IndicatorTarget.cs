@@ -30,7 +30,7 @@ namespace FrameWork
         public bool IsSelected { get; private set; }
         public bool IsDismissed { get; private set; }
         public event Action Changed;
-        private readonly IndicatorChangeListeners viewListeners = new IndicatorChangeListeners();
+        private IndicatorChangeListeners viewListeners;
         internal void AddViewListener(Action listener) => viewListeners.Add(listener);
         internal void RemoveViewListener(Action listener) => viewListeners.Remove(listener);
 
@@ -161,10 +161,15 @@ namespace FrameWork
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         private static void ResetRegistry() => RegisteredTargets.Clear();
 
+#if UNITY_EDITOR
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         private static void RestoreRegistry()
         {
             // Also supports Enter Play Mode with both Domain Reload and Scene Reload disabled.
+            if (!UnityEditor.EditorSettings.enterPlayModeOptionsEnabled ||
+                (UnityEditor.EditorSettings.enterPlayModeOptions & UnityEditor.EnterPlayModeOptions.DisableSceneReload) == 0)
+                return;
+
             foreach (IndicatorTarget target in FindObjectsOfType<IndicatorTarget>())
             {
                 target.IsSelected = false;
@@ -175,6 +180,7 @@ namespace FrameWork
                 }
             }
         }
+#endif
 
         protected virtual void OnDrawGizmosSelected()
         {

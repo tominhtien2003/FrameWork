@@ -1,11 +1,13 @@
+using UnityEngine.Scripting.APIUpdating;
 using System;
 using System.Collections.Generic;
 using UnityEngine;
 
-namespace FrameWork.Badges
+namespace FrameWork
 {
     /// <summary>Khai báo đường dẫn node lá; hệ thống tự thêm node cha. Asset này không lưu số đếm.</summary>
     [CreateAssetMenu(menuName = "FrameWork/Badges/Badge Catalog", fileName = "BadgeCatalog")]
+    [MovedFrom("FrameWork.Badges")]
     public sealed class BadgeCatalog : ScriptableObject
     {
         public const string ResourcePath = "BadgeCatalog";

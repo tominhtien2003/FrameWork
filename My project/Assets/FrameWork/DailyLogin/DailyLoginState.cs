@@ -1,7 +1,9 @@
+using UnityEngine.Scripting.APIUpdating;
 using System;
 
-namespace FrameWork.DailyLogin
+namespace FrameWork
 {
+    [MovedFrom("FrameWork.DailyLogin")]
     public enum DailyLoginDayStatus
     {
         Locked = 0,
@@ -10,6 +12,7 @@ namespace FrameWork.DailyLogin
     }
 
     [Serializable]
+    [MovedFrom("FrameWork.DailyLogin")]
     public sealed class DailyLoginState
     {
         public int Version = 1;

@@ -1,10 +1,12 @@
+using UnityEngine.Scripting.APIUpdating;
 using System;
 using System.Globalization;
 using TMPro;
 using UnityEngine;
 
-namespace FrameWork.Badges
+namespace FrameWork
 {
+    [MovedFrom("FrameWork.Badges")]
     public enum BadgeDisplayMode { Dot, Number, DotAndNumber }
 
     /// <summary>
@@ -12,6 +14,7 @@ namespace FrameWork.Badges
     /// Gọi Bind khi tái sử dụng item. Tắt component hoặc gọi Unbind để hủy đăng ký.
     /// </summary>
     [DisallowMultipleComponent, AddComponentMenu("FrameWork/UI/Badge View")]
+    [MovedFrom("FrameWork.Badges")]
     public sealed class BadgeView : MonoBehaviour
     {
         [SerializeField, BadgeKey, Tooltip("Key cần theo dõi. Chọn key cha như Task để tổng hợp các key con.")] private string key;

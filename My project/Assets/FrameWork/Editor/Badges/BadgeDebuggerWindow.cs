@@ -1,4 +1,3 @@
-using FrameWork.Badges;
 using UnityEditor;
 using UnityEngine;
 

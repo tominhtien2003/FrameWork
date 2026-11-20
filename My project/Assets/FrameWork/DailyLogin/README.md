@@ -1,6 +1,6 @@
 # Daily Login
 
-Module trong namespace `FrameWork.DailyLogin`, không có singleton Instance. Dùng lại `FrameWork.Tasks.TaskReward` để mỗi ngày có nhiều phần thưởng.
+Module trong namespace `FrameWork`, không có singleton Instance. Dùng lại `TaskReward` để mỗi ngày có nhiều phần thưởng.
 
 ## Quy tắc
 
@@ -24,8 +24,7 @@ Module trong namespace `FrameWork.DailyLogin`, không có singleton Instance. D�
 
 ```csharp
 using System.Collections.Generic;
-using FrameWork.DailyLogin;
-using FrameWork.Tasks;
+using FrameWork;
 using UnityEngine;
 
 public class LoginRewardBridge : MonoBehaviour

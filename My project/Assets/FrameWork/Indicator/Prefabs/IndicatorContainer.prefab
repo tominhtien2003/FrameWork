@@ -147,3 +147,4 @@ MonoBehaviour:
     type: 3}
   content: {fileID: 5018808153688496205}
   canvasGroup: {fileID: 64323666231008547}
+  prewarmButtons: 1

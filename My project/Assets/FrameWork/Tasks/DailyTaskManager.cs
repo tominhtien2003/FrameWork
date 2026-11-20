@@ -1,9 +1,11 @@
+using UnityEngine.Scripting.APIUpdating;
 using System;
 using System.Collections.Generic;
 using UnityEngine;
 
-namespace FrameWork.Tasks
+namespace FrameWork
 {
+    [MovedFrom("FrameWork.Tasks")]
     public sealed class DailyTaskManager : MonoBehaviour
     {
         // Cho phép nhiều bảng độc lập, nhưng chỉ một manager được ghi mỗi khóa lưu.
