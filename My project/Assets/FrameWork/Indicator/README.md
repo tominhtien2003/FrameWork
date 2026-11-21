@@ -10,6 +10,20 @@ Visual Scripting, PrimeTween, AudioManager hoặc một singleton của game.
 
 ## Thử nhanh
 
+Mở `Examples/Indicator Playground.unity` trong Unity, bấm **Play** và chọn
+tình huống trong cửa sổ **Game**. Mỗi mục có hướng dẫn và hiển thị target đang
+được chọn, số lần kích hoạt và action gần nhất. Bấm **Reset case** để thử lại.
+
+- **Click / Hold / Auto**: thử nhấn, giữ đủ thời gian, nhả sớm, chạy tự động,
+  `Hide On Activate` và `Reopen()`.
+- **Runtime actions**: đổi text, icon và badge, bật/tắt action hoặc target,
+  thêm/xóa action và gọi `TryActivate()` từ code.
+- **Range / Priority**: kéo Observer qua hai target để thử khoảng cách, priority
+  và độ ổn định khi đổi target.
+- **Line of sight 3D / 2D**: bật vật cản và chuyển giữa collider thường và trigger.
+- **Manual / Camera**: thử `Display()`, `Hide()`, trở lại chọn tự động và đưa
+  target ra khỏi khung hình hoặc ra sau camera.
+
 Các prefab hoàn chỉnh nằm trong `Prefabs`:
 
 | Prefab | Cách dùng |

@@ -1,0 +1,5 @@
+{
+    "name": "FrameWork.SpineAnimation",
+    "rootNamespace": "FrameWork",
+    "defineConstraints": ["FRAMEWORK_SPINE"]
+}

@@ -1,0 +1,7 @@
+{
+    "name": "FrameWork.ObjectPlacement.Tests",
+    "references": ["FrameWork"],
+    "includePlatforms": ["Editor"],
+    "optionalUnityReferences": ["TestAssemblies"],
+    "autoReferenced": false
+}
