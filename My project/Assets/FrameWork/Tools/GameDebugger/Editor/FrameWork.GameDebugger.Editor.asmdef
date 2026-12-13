@@ -1,7 +1,0 @@
-{
-    "name": "FrameWork.GameDebugger.Editor",
-    "rootNamespace": "FrameWork.Debugging.Editor",
-    "references": ["FrameWork.GameDebugger"],
-    "includePlatforms": ["Editor"],
-    "autoReferenced": true
-}

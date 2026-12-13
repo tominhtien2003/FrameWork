@@ -6,18 +6,28 @@ using UnityEngine;
 namespace FrameWork
 {
     [MovedFrom("FrameWork.Tasks")]
-    public sealed class DailyTaskManager : MonoBehaviour
+    public sealed class DailyTaskManager : MonoBehaviour, IRewardSource
     {
         // Cho phép nhiều bảng độc lập, nhưng chỉ một manager được ghi mỗi khóa lưu.
         private static readonly Dictionary<string, DailyTaskManager> Boards = new Dictionary<string, DailyTaskManager>(StringComparer.Ordinal);
         private string _registeredKey;
         [SerializeField] private DailyTaskConfig config;
         private DailyTaskService _service;
+        private readonly DailyTaskState _saveBuffer = new DailyTaskState();
         
         // Kiểm tra mỗi giây để refresh ngày, Tránh trường hợp treo Game qua ngày mà không làm gì cả
         private float _nextDayCheck;
         
         private string _saveKey;
+        private RewardJournal journal;
+        public bool CanRecover => !_claimingTask && !_claimingReward;
+        public string SaveKey => _saveKey ?? config?.SaveKey;
+        public PendingReward Pending { get { Initialize(); return journal.Read(); } }
+        public bool Acknowledge(int id)
+        {
+            Initialize();
+            return !_claimingTask && !_claimingReward && journal.Acknowledge(id);
+        }
         private int _rewardCost;
         private string _rewardKey;
         private int _rewardAmount;
@@ -57,15 +67,18 @@ namespace FrameWork
                 return;
             }
             Initialize();
-            Boards[config.SaveKey] = this;
-            _registeredKey = config.SaveKey;
         }
         
         public void Initialize()
         {
             if (_service != null) return;
             
+            if (config == null || string.IsNullOrWhiteSpace(config.SaveKey))
+                throw new InvalidOperationException("Cần gán DailyTaskConfig với SaveKey hợp lệ.");
+            if (Boards.TryGetValue(config.SaveKey, out var owner) && owner != null && owner != this)
+                throw new InvalidOperationException("Đã có DailyTaskManager dùng SaveKey này.");
             _saveKey = config.SaveKey;
+            journal = new RewardJournal(_saveKey);
             _rewardCost = config.RewardStarCost;
             _rewardKey = config.RewardKey;
             _rewardAmount = config.RewardAmount;
@@ -75,9 +88,17 @@ namespace FrameWork
             if (!string.IsNullOrEmpty(json))
             {
                 try { saved = JsonUtility.FromJson<DailyTaskState>(json); }
-                catch (ArgumentException) { Debug.LogWarning("Invalid daily task JSON; starting a new board.", this); }
+                catch (ArgumentException error)
+                {
+                    throw new InvalidOperationException("Invalid daily task JSON. Original save preserved.", error);
+                }
+                if (saved == null || !DateTime.TryParseExact(saved.Day, "yyyyMMdd",
+                    System.Globalization.CultureInfo.InvariantCulture, System.Globalization.DateTimeStyles.None, out _))
+                    throw new InvalidOperationException("Invalid daily task date. Original save preserved.");
             }
             _service = new DailyTaskService(config.Tasks, config.SlotCount, saved, mode: config.Mode);
+            Boards[_saveKey] = this;
+            _registeredKey = _saveKey;
             _service.Changed += HandleChanged;
             Save();
         }
@@ -89,20 +110,31 @@ namespace FrameWork
         public bool ClaimTask(int slot, string expectedId)
         {
             Initialize();
-            if (_claimingTask) return false;
+            if (_claimingTask || _claimingReward || journal.HasPending) return false;
             var task = _service.GetTask(slot);
             var deliver = TaskRewardsClaimed;
             // Có thưởng ngoài sao mà chưa nối nơi cấp thì giữ nguyên nhiệm vụ để người chơi nhận sau.
-            if (task == null || task.Id != expectedId || (task.Rewards.Count > 0 && deliver == null)) return false;
+            if (task == null || task.Id != expectedId || (task.Rewards.Count > 0 && !RewardJournal.HasSingleReceiver(deliver))) return false;
             _claimingTask = true;
+            _service.DeferChanges();
             try
             {
                 if (!_service.Claim(slot, expectedId, out var rewards)) return false;
-                PlayerPrefs.Save();
-                if (rewards.Count > 0) deliver(expectedId, rewards);
+                Save();
+                if (rewards.Count == 0) PlayerPrefs.Save();
+                else
+                {
+                    int id = journal.Begin(PendingReward.Encode(expectedId, slot, rewards));
+                    deliver(expectedId, rewards);
+                    journal.Acknowledge(id);
+                }
                 return true;
             }
-            finally { _claimingTask = false; }
+            finally
+            {
+                try { _service.PublishChanges(); }
+                finally { _claimingTask = false; }
+            }
         }
 
         /// <summary>Đổi sao theo cấu hình. Game tự cấp tiền/vật phẩm qua RewardClaimed.</summary>
@@ -111,17 +143,25 @@ namespace FrameWork
             Initialize();
             // Chưa có nơi xử lý cấp thưởng thì không trừ sao của người chơi.
             var deliver = RewardClaimed;
-            if (_claimingReward || deliver == null) return false;
+            if (_claimingTask || _claimingReward || journal.HasPending || !RewardJournal.HasSingleReceiver(deliver)) return false;
             // Chặn callback gọi lồng lại ClaimReward trong lúc đang xử lý lượt hiện tại.
             _claimingReward = true;
+            _service.DeferChanges();
             try
             {
                 if (!_service.TrySpendStars(_rewardCost)) return false;
-                PlayerPrefs.Save();
+                Save();
+                var items = new[] { new TaskReward { Key = _rewardKey, Amount = _rewardAmount } };
+                int id = journal.Begin(PendingReward.Encode("stars", -1, items));
                 deliver(_rewardKey, _rewardAmount);
+                journal.Acknowledge(id);
                 return true;
             }
-            finally { _claimingReward = false; }
+            finally
+            {
+                try { _service.PublishChanges(); }
+                finally { _claimingReward = false; }
+            }
         }
 
         #endregion
@@ -133,15 +173,30 @@ namespace FrameWork
             _service.RefreshDay();
         }
 
+        private bool dirty;
+        private void LateUpdate()
+        {
+            if (dirty) Save();
+        }
+
+        private void OnDisable()
+        {
+            if (dirty) Save();
+        }
+
         private void HandleChanged()
         {
-            Save();
-            Changed?.Invoke();
+            dirty = true;
+            if (!isActiveAndEnabled) Save();
+            RewardJournal.Notify(Changed);
         }
         
         public void Save()
         {
-            if (_service != null) PlayerPrefs.SetString(_saveKey, JsonUtility.ToJson(_service.CaptureState()));
+            if (_service == null) return;
+            _service.CopyStateTo(_saveBuffer);
+            PlayerPrefs.SetString(_saveKey, JsonUtility.ToJson(_saveBuffer));
+            dirty = false;
         }
         
 

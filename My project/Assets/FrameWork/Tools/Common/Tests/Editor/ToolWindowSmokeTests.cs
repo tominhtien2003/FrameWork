@@ -14,8 +14,8 @@ public sealed class ToolWindowSmokeTests
         var existing = new HashSet<int>(Resources.FindObjectsOfTypeAll<EditorWindow>().Select(window => window.GetInstanceID()));
         try
         {
-            foreach (string name in new[] { "Game Debugger", "Reference Finder", "Missing Reference Scanner", "Collider Viewer",
-                "Asset Size Viewer", "Pivot Preview & Wrapper", "Allocation Callsite Report", "UI Tools", "Quick Actions" })
+            foreach (string name in new[] { "Reference Finder", "Missing Reference Scanner", "Collider Viewer",
+                "Asset Size Viewer", "Pivot Preview & Wrapper", "Allocation Callsite Report", "Replace Font", "Quick Actions" })
             {
                 Assert.IsTrue(EditorApplication.ExecuteMenuItem("Tools/FrameWork/" + name), "Không mở được menu: " + name);
                 yield return null;

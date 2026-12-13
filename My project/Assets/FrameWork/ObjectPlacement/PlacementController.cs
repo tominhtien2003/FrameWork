@@ -100,6 +100,7 @@ namespace FrameWork
         public bool TryPlace(out PlacementObject placed)
         {
             placed = null;
+            if (placedParent != null && !placedParent.gameObject.activeInHierarchy) return false;
             if (prefab == null || !TryReserveCurrent(out var reservation, out var pose))
                 return false;
 

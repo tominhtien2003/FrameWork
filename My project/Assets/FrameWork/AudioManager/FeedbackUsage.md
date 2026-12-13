@@ -63,3 +63,8 @@ tránh đổi pitch của âm đang phát trên cùng nguồn. Tăng số Sound 
 - Phát nhiều âm cùng lúc; kiểm tra nguồn chỉ bị dùng lại khi pool hết nguồn rảnh.
 - Phát âm thường sau âm ngẫu nhiên để kiểm tra pitch trở về 1.
 - Kiểm tra tắt SFX vẫn áp dụng cho các API mới.
+
+
+## Feedback Preset và preview
+
+Tạo asset qua Create > FrameWork > Feedback Preset. Gán Feedback.Preset để dùng chung Entries thay danh sách cục bộ. Xóa tham chiếu để dùng lại Entries cũ. Mỗi component giữ lịch chạy độc lập. Asset nên dùng clip hoặc prefab. Dùng Entries cục bộ cho tham chiếu scene. Inspector hiển thị mốc Delay, nút Preview Tween và preview asset audio hoặc prefab VFX khi Editor hỗ trợ. Không chạy UnityEvent hay rung trong Edit Mode.

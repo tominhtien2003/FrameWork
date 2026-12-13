@@ -170,7 +170,7 @@ namespace FrameWork
                 (UnityEditor.EditorSettings.enterPlayModeOptions & UnityEditor.EnterPlayModeOptions.DisableSceneReload) == 0)
                 return;
 
-            foreach (IndicatorTarget target in FindObjectsOfType<IndicatorTarget>())
+            foreach (IndicatorTarget target in FindObjectsByType<IndicatorTarget>(FindObjectsSortMode.InstanceID))
             {
                 target.IsSelected = false;
                 target.IsDismissed = false;

@@ -81,6 +81,20 @@ namespace FrameWork
             return true;
         }
 
+        internal PlacementBoard Copy()
+        {
+            var result = new PlacementBoard(Width, Height);
+            Array.Copy(cells, result.cells, cells.Length);
+            result.nextId = nextId;
+            return result;
+        }
+
+        internal void Commit(PlacementBoard staged)
+        {
+            Array.Copy(staged.cells, cells, cells.Length);
+            nextId = staged.nextId;
+        }
+
         internal bool Release(Vector2Int origin, Vector2Int size, int id)
         {
             // Ô góc phải còn đúng chủ cũ. Nếu vùng đã được giải phóng và dùng lại,
@@ -127,6 +141,8 @@ namespace FrameWork
         }
 
         /// <summary>Trả ô cho lưới. Trả false nếu reservation rỗng hoặc đã được giải phóng.</summary>
+        internal bool ReleaseFrom(PlacementBoard copy) => copy.Release(Origin, Size, id);
+        internal PlacementReservation Rebind(PlacementBoard target) => new PlacementReservation(target, Origin, Size, id);
         public bool Release() => board != null && board.Release(Origin, Size, id);
     }
 }

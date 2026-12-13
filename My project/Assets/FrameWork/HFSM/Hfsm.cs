@@ -15,6 +15,39 @@ namespace FrameWork
         private bool dispatching;
         private bool stopping;
 
+        public readonly struct Transition
+        {
+            public readonly HfsmState<TContext> From, To;
+            public readonly string Reason;
+
+            internal Transition(HfsmState<TContext> from, HfsmState<TContext> to, string reason)
+            {
+                From = from;
+                To = to;
+                Reason = reason;
+            }
+        }
+
+        private Transition[] history;
+        private int nextHistory;
+        public int HistoryCount { get; private set; }
+
+        public void EnableHistory(int capacity = 32)
+        {
+            if (capacity < 0) throw new ArgumentOutOfRangeException(nameof(capacity));
+            history = capacity == 0 ? null : new Transition[capacity];
+            HistoryCount = nextHistory = 0;
+#if UNITY_EDITOR
+            HfsmMonitor.Track(this, capacity > 0);
+#endif
+        }
+
+        public Transition GetHistory(int newestFirst)
+        {
+            if ((uint)newestFirst >= (uint)HistoryCount) throw new ArgumentOutOfRangeException(nameof(newestFirst));
+            return history[(nextHistory + history.Length - 1 - newestFirst) % history.Length];
+        }
+
         public Hfsm(TContext context) => Context = context;
 
         public TContext Context { get; }
@@ -182,6 +215,12 @@ namespace FrameWork
 
                 PreviousState = previous;
                 LastTransitionReason = reason;
+                if (history != null)
+                {
+                    history[nextHistory] = new Transition(previous, target, reason);
+                    nextHistory = (nextHistory + 1) % history.Length;
+                    if (HistoryCount < history.Length) HistoryCount++;
+                }
                 Transitioned?.Invoke(previous, target, reason);
             }
             finally

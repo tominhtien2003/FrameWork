@@ -54,6 +54,23 @@ namespace FrameWork.Editor
         public override void OnInspectorGUI()
         {
             DrawDefaultInspector();
+            using (new EditorGUI.DisabledScope(Application.isPlaying))
+            {
+                if (GUILayout.Button("Import CSV (thay bảng dịch)"))
+                {
+                    string path = EditorUtility.OpenFilePanel("Localization CSV", "", "csv");
+                    if (!string.IsNullOrEmpty(path))
+                    {
+                        try
+                        {
+                            LocalizationCsv.Import((LocalizationTable)target, System.IO.File.ReadAllText(path));
+                            serializedObject.Update();
+                            Validate((LocalizationTable)target);
+                        }
+                        catch (Exception error) { Debug.LogError(error.Message, target); }
+                    }
+                }
+            }
             if (GUILayout.Button("Kiểm tra bảng dịch")) Validate((LocalizationTable)target);
         }
 

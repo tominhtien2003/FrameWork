@@ -1,4 +1,5 @@
 using System;
+using PrimeTween;
 using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -17,6 +18,12 @@ namespace FrameWork
         [Header("References")]
         [SerializeField] private TMP_Text label;
         [SerializeField] private Image icon;
+        [SerializeField, Tooltip("Icon dùng khi action chưa có icon riêng.")]
+        private Sprite defaultIcon;
+        [SerializeField, Tooltip("Nhãn phụ báo thao tác giữ hoặc tự kích hoạt.")]
+        private TMP_Text modeHint;
+        [SerializeField] private GameObject holdTrack;
+        [SerializeField] private GameObject autoTrack;
         [SerializeField] private Image holdFill;
         [SerializeField] private Image autoFill;
         [SerializeField] private GameObject badge;
@@ -26,6 +33,9 @@ namespace FrameWork
         [Header("Feedback")]
         [SerializeField, Min(0f)] private float pressedScale = 1.12f;
         [SerializeField, Min(0f)] private float scaleDuration = 0.12f;
+        [SerializeField] private bool _tweenPressScale;
+        [SerializeField] private bool _easeProgress;
+        [SerializeField, Min(0f)] private float _holdReleaseDuration;
         [SerializeField, Range(0f, 1f)] private float unavailableAlpha = 0.5f;
         [SerializeField] private bool useUnscaledTime = true;
 
@@ -37,6 +47,9 @@ namespace FrameWork
         private int closeVersion;
         private Transform cachedScaleRoot;
         private Vector3 originalScale;
+        private Vector3 _scaleTweenTarget;
+        private Tween _scaleTween;
+        private Tween _holdReleaseTween;
         private bool visible;
         private bool wasAvailable;
         private bool pointerPressed;
@@ -145,7 +158,8 @@ namespace FrameWork
             if (label != null && label.text != text) label.text = text;
             if (icon != null)
             {
-                icon.sprite = hasAction ? action.Icon : null;
+                Sprite actionIcon = hasAction ? action.Icon : null;
+                icon.sprite = hasAction && actionIcon == null ? defaultIcon : actionIcon;
                 icon.enabled = icon.sprite != null;
             }
 
@@ -173,7 +187,7 @@ namespace FrameWork
             {
                 holdElapsed += deltaTime;
                 float duration = action.HoldDuration;
-                SetFill(holdFill, holdElapsed / duration);
+                SetTimedFill(holdFill, holdElapsed / duration);
                 if (holdElapsed >= duration)
                 {
                     Activate();
@@ -184,7 +198,7 @@ namespace FrameWork
             if (!action.AutoPlay || autoConsumed) return;
             autoElapsed += deltaTime;
             float autoDuration = action.AutoDuration;
-            SetFill(autoFill, autoElapsed / autoDuration);
+            SetTimedFill(autoFill, autoElapsed / autoDuration);
             if (autoElapsed >= autoDuration) Activate();
         }
 
@@ -198,7 +212,7 @@ namespace FrameWork
             pressConsumed = false;
             clickEligible = false;
             holdElapsed = 0f;
-            SetFill(holdFill, 0f);
+            ResetHoldFill();
         }
 
         public virtual void OnPointerUp(PointerEventData eventData)
@@ -210,7 +224,7 @@ namespace FrameWork
             releasedPointerId = pointerId;
             pointerPressed = false;
             holdElapsed = 0f;
-            SetFill(holdFill, 0f);
+            ReleaseHoldFill();
         }
 
         public virtual void OnPointerClick(PointerEventData eventData)
@@ -225,10 +239,10 @@ namespace FrameWork
         public virtual void OnPointerExit(PointerEventData eventData)
         {
             if (pointerPressed ? eventData.pointerId != pointerId : eventData.pointerId != releasedPointerId) return;
+            if (pointerPressed) ReleaseHoldFill();
             pointerPressed = false;
             clickEligible = false;
             holdElapsed = 0f;
-            SetFill(holdFill, 0f);
         }
 
         protected virtual void OnBound() { }
@@ -257,7 +271,7 @@ namespace FrameWork
             autoConsumed = true;
             holdElapsed = 0f;
             autoElapsed = 0f;
-            SetFill(holdFill, 0f);
+            ResetHoldFill();
             SetFill(autoFill, 0f);
 
             bool succeeded;
@@ -272,7 +286,9 @@ namespace FrameWork
             }
 
             // A callback may destroy, hide, clear, or rebind this view.
-            if (this == null || !succeeded || bindingVersion != version || action != activatedAction) return;
+            if (this == null || bindingVersion != version || action != activatedAction) return;
+            RefreshModePresentation(CanInteract);
+            if (!succeeded || this == null || bindingVersion != version || action != activatedAction) return;
             OnActivated(activatedAction);
             if (this == null || bindingVersion != version || action != activatedAction || !visible) return;
             if (hideOnActivate)
@@ -297,8 +313,25 @@ namespace FrameWork
                 force = true;
             }
 
-            if (force) ApplyInteraction(available);
+            if (force)
+            {
+                ApplyInteraction(available);
+                RefreshModePresentation(available);
+            }
             return available;
+        }
+
+        private void RefreshModePresentation(bool available)
+        {
+            bool showHold = available && action.IsHold;
+            bool showAuto = available && action.AutoPlay && !autoConsumed;
+            if (holdTrack != null && holdTrack.activeSelf != showHold) holdTrack.SetActive(showHold);
+            if (autoTrack != null && autoTrack.activeSelf != showAuto) autoTrack.SetActive(showAuto);
+
+            if (modeHint == null) return;
+            string hint = showHold ? (showAuto ? "Hold / Auto" : "Hold") : (showAuto ? "Auto" : string.Empty);
+            if (modeHint.text != hint) modeHint.text = hint;
+            modeHint.enabled = hint.Length > 0;
         }
 
         private void ApplyInteraction(bool available)
@@ -318,8 +351,10 @@ namespace FrameWork
             autoConsumed = false;
             holdElapsed = 0f;
             autoElapsed = 0f;
-            SetFill(holdFill, 0f);
+            ResetHoldFill();
             SetFill(autoFill, 0f);
+            if (_scaleTween.isAlive) _scaleTween.Stop();
+            _scaleTweenTarget = originalScale;
             if (cachedScaleRoot != null) cachedScaleRoot.localScale = originalScale;
         }
 
@@ -337,6 +372,16 @@ namespace FrameWork
             if (cachedScaleRoot == null || (scaleDuration > 0f && deltaTime <= 0f)) return;
             Vector3 targetScale = originalScale * (pointerPressed && !pressConsumed ? pressedScale : 1f);
             Vector3 currentScale = cachedScaleRoot.localScale;
+            if (_tweenPressScale && scaleDuration > 0f)
+            {
+                if (_scaleTweenTarget.Equals(targetScale)) return;
+                if (_scaleTween.isAlive) _scaleTween.Stop();
+                _scaleTweenTarget = targetScale;
+                if (!currentScale.Equals(targetScale))
+                    _scaleTween = Tween.Scale(cachedScaleRoot, targetScale, scaleDuration, Ease.OutQuad,
+                        useUnscaledTime: useUnscaledTime);
+                return;
+            }
             if (currentScale.Equals(targetScale)) return;
             float progress = scaleDuration > 0f ? 1f - Mathf.Exp(-deltaTime / scaleDuration) : 1f;
             Vector3 nextScale = Vector3.Lerp(currentScale, targetScale, progress);
@@ -346,6 +391,31 @@ namespace FrameWork
         private void Unsubscribe()
         {
             if (!ReferenceEquals(action, null)) action.RemoveViewListener(actionChanged);
+        }
+
+        private void ResetHoldFill()
+        {
+            if (_holdReleaseTween.isAlive) _holdReleaseTween.Stop();
+            SetFill(holdFill, 0f);
+        }
+
+        private void ReleaseHoldFill()
+        {
+            if (holdFill == null || holdFill.fillAmount <= 0f) return;
+            if (_holdReleaseDuration <= 0f)
+            {
+                ResetHoldFill();
+                return;
+            }
+            _holdReleaseTween = Tween.UIFillAmount(holdFill, 0f, _holdReleaseDuration, Ease.OutQuad,
+                useUnscaledTime: useUnscaledTime);
+        }
+
+        private void SetTimedFill(Image image, float progress)
+        {
+            if (image == null) return;
+            float normalized = Mathf.Clamp01(progress);
+            image.fillAmount = _easeProgress ? Easing.Evaluate(normalized, Ease.OutQuad) : normalized;
         }
 
         private static void SetFill(Image image, float value)

@@ -24,6 +24,7 @@ namespace FrameWork
         internal sealed class Language
         {
             public SystemLanguage language;
+            public TMPro.TMP_FontAsset font;
             public Entry[] entries = Array.Empty<Entry>();
         }
 

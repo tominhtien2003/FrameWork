@@ -1,6 +1,10 @@
 using UnityEngine.Scripting.APIUpdating;
 using System;
+#if ZSTRING && !FRAMEWORK_DISABLE_ZSTRING
+using Cysharp.Text;
+#else
 using System.Globalization;
+#endif
 using TMPro;
 using UnityEngine;
 
@@ -127,6 +131,25 @@ namespace FrameWork
             return candidate != null && candidate != gameObject && candidate.transform.IsChildOf(transform);
         }
 
+#if !ZSTRING || FRAMEWORK_DISABLE_ZSTRING
+        // Int32 including sign plus an optional trailing +.
+        private char[] countBuffer;
+#endif
+
+        private void RenderCount(int count)
+        {
+            bool capped = count > maxCount;
+            int value = capped ? maxCount : count;
+#if ZSTRING && !FRAMEWORK_DISABLE_ZSTRING
+            countLabel.SetTextFormat(capped ? "{0}+" : "{0}", value);
+#else
+            countBuffer ??= new char[12];
+            value.TryFormat(countBuffer, out int length, provider: CultureInfo.InvariantCulture);
+            if (capped) countBuffer[length++] = '+';
+            countLabel.SetCharArray(countBuffer, 0, length);
+#endif
+        }
+
         private void Render(BadgeState state)
         {
             if (!IsValidVisual(visualRoot)) return;
@@ -136,12 +159,7 @@ namespace FrameWork
             {
                 bool showCount = displayMode != BadgeDisplayMode.Dot;
                 countLabel.enabled = showCount;
-                if (showCount)
-                {
-                    countLabel.text = state.TotalCount > maxCount
-                        ? maxCount.ToString(CultureInfo.InvariantCulture) + "+"
-                        : state.TotalCount.ToString(CultureInfo.InvariantCulture);
-                }
+                if (showCount) RenderCount(state.TotalCount);
             }
             visualRoot.SetActive(state.IsActive);
         }

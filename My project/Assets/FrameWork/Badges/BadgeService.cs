@@ -51,6 +51,7 @@ namespace FrameWork
         private readonly Dictionary<string, Node> nodes = new Dictionary<string, Node>(StringComparer.Ordinal);
         private readonly IReadOnlyList<string> keys;
         private readonly Queue<Node> pending = new Queue<Node>();
+        private readonly List<Subscription> listeners = new List<Subscription>();
         private bool dispatching, disposed;
 
         public IEnumerable<string> Keys => keys;
@@ -172,7 +173,8 @@ namespace FrameWork
                     node.Pending = false;
                     if (node.Listeners.Count == 0) continue;
                     // Bản sao danh sách cho phép hủy đăng ký hoặc cập nhật cây ngay trong callback.
-                    Subscription[] listeners = node.Listeners.ToArray();
+                    listeners.Clear();
+                    listeners.AddRange(node.Listeners);
                     foreach (Subscription listener in listeners)
                     {
                         if (disposed) break;
@@ -180,7 +182,7 @@ namespace FrameWork
                     }
                 }
             }
-            finally { dispatching = false; }
+            finally { listeners.Clear(); dispatching = false; }
         }
     }
 }

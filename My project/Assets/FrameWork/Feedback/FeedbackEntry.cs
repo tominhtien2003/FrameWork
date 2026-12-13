@@ -66,6 +66,32 @@ namespace FrameWork
         [Tooltip("Hành động riêng của game. Chạy một lần khi tới Delay. Stop không hoàn tác hành động đã gọi.")]
         public UnityEvent Action = new UnityEvent();
 
-        internal FeedbackEntry Snapshot() => (FeedbackEntry)MemberwiseClone();
+        // Preserve delayed playback when the caller changes the original entry.
+        internal void CopyFrom(FeedbackEntry source)
+        {
+            Label = source.Label;
+            Enabled = source.Enabled;
+            Type = source.Type;
+            Delay = source.Delay;
+            Clip = source.Clip;
+            Volume = source.Volume;
+            Pitch = source.Pitch;
+            Tween = source.Tween;
+            VfxMode = source.VfxMode;
+            Prefab = source.Prefab;
+            Pool = source.Pool;
+            PlacedMode = source.PlacedMode;
+            PlacedVfx = source.PlacedVfx;
+            PlacedObject = source.PlacedObject;
+            Anchor = source.Anchor;
+            PositionOffset = source.PositionOffset;
+            RotationOffset = source.RotationOffset;
+            FollowAnchor = source.FollowAnchor;
+            EndMode = source.EndMode;
+            Duration = source.Duration;
+            MaxLifetime = source.MaxLifetime;
+            Haptic = source.Haptic;
+            Action = source.Action;
+        }
     }
 }

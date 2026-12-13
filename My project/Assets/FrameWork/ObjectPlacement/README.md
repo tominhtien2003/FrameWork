@@ -39,3 +39,10 @@ Gọi `Begin(footprint)` rồi dùng `TryReserveCurrent(out reservation, out pos
 - Board cấp phát một mảng ô khi tạo. `Check()`, giữ ô và giải phóng chỉ duyệt footprint, không cấp phát collection tạm.
 - Preview dùng lại một renderer và một MaterialPropertyBlock. Chỉ ghi transform hoặc màu khi thay đổi. Tạo board và bật preview trong lúc setup để đo steady state.
 - Khi đo cả luồng trong Unity Profiler, tập trung vào `PlacementController.Aim` và `PlacementPreview.Show`. Scene demo dùng IMGUI và tạo prefab theo click, nên chi phí demo và Instantiate cần đo riêng.
+
+
+## Bố cục có lịch sử
+
+Tạo PlacementLayout(grid, parent, prefabs) với dictionary ánh xạ khóa ổn định sang PlacementObject. Gọi TryPlace("bench", origin, new Vector2Int(2, 1), 0), TryMove(index, origin, turns), TryRemove(index), Undo(), Redo(). Dùng GetObject(index) để đọc, mọi thao tác thay đổi phải đi qua layout. Parent phải active. Layout quản lý riêng các object do nó tạo, không tự thu thập object của controller.
+
+SaveJson() trả chuỗi phiên bản 1, game tự chọn nơi lưu. LoadJson(json) kiểm tra prefab, kích thước, biên, ô cấm, chồng lấn và reservation ngoài trước khi thay thế. Hỗ trợ 64 bước Undo. Snapshot lưu bố cục, không lưu state riêng của component. Các lệnh chỉnh bố cục sao chép board và tạo mảng, chỉ dùng khi xác nhận thao tác. Dùng AimCell khi kéo preview.

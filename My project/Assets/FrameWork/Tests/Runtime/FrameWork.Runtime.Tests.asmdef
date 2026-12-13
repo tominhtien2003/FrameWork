@@ -1,0 +1,6 @@
+{
+    "name": "FrameWork.Runtime.Tests",
+    "references": ["FrameWork", "UnityEngine.UI", "UniTask", "Unity.TextMeshPro"],
+    "optionalUnityReferences": ["TestAssemblies"],
+    "autoReferenced": false
+}

@@ -12,7 +12,7 @@ namespace FrameWork
         //USER
         public static int UserMoney
     	{
-    		get => _userMoney;
+            get => Instance == null ? PrefData.UserMoney : _userMoney;
     		set
     		{
     			_userMoney = value;
@@ -22,7 +22,7 @@ namespace FrameWork
 	
     	public static int UserLevel
     	{
-    		get => _userLevel;
+            get => Instance == null ? PrefData.UserLevel : _userLevel;
     		set
     		{
     			_userLevel = value;
@@ -36,7 +36,7 @@ namespace FrameWork
 
     	public static bool Setting_Music
     	{
-    		get => _settingMusic;
+            get => Instance == null ? PrefData.SettingMusic : _settingMusic;
     		set
     		{
     			_settingMusic = value;
@@ -46,7 +46,7 @@ namespace FrameWork
 	
     	public static bool Setting_SFX
     	{
-    		get => _settingSFX;
+            get => Instance == null ? PrefData.SettingSFX : _settingSFX;
     		set
     		{
     			_settingSFX = value;
@@ -80,7 +80,7 @@ namespace FrameWork
 
     	public static bool Setting_Vibrate
     	{
-    		get => _settingVibrate;
+            get => Instance == null ? PrefData.SettingVibrate : _settingVibrate;
     		set
     		{
     			_settingVibrate = value;

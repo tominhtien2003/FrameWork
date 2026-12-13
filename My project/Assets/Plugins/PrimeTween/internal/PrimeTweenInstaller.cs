@@ -31,7 +31,7 @@ namespace PrimeTween {
     internal class InstallerInspector : Editor {
         internal const string pluginName = "PrimeTween";
         internal const string pluginPackageId = "com.kyrylokuzyk.primetween";
-        internal const string tgzPath = "Assets/Plugins/PrimeTween/internal/com.kyrylokuzyk.primetween.tgz";
+        internal const string tgzPath = "LocalPackages/com.kyrylokuzyk.primetween.tgz";
         internal const string newTgzPath = "Assets/Plugins/PrimeTween/internal/com.kyrylokuzyk.primetween-" + version + ".tgz";
         const string documentationUrl = "https://github.com/KyryloKuzyk/PrimeTween";
         bool isInstalled;
@@ -180,6 +180,7 @@ namespace PrimeTween {
         internal static void MoveAndRenameTgzArchive() {
             Assert.IsTrue(File.Exists(newTgzPath));
             Assert.IsTrue(File.Exists(newTgzPath + ".meta"));
+            Directory.CreateDirectory(Path.GetDirectoryName(tgzPath));
             File.Delete(tgzPath);
             File.Delete(tgzPath + ".meta");
             File.Move(newTgzPath, tgzPath);

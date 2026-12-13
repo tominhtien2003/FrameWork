@@ -20,7 +20,12 @@ namespace FrameWork
         private bool numberMode;
         private bool appliedNumberMode;
 
-        private void Awake() => label = GetComponent<TextMeshProUGUI>();
+        private TMP_FontAsset originalFont;
+        private void Awake()
+        {
+            label = GetComponent<TextMeshProUGUI>();
+            originalFont = label.font;
+        }
 
         private void OnEnable()
         {
@@ -64,6 +69,9 @@ namespace FrameWork
 
         internal void Refresh()
         {
+            var font = LocalizationManager.CurrentFont;
+            if (font == null || string.IsNullOrEmpty(key)) font = originalFont;
+            if (font != null && label.font != font) label.font = font;
             // Key trống cho phép giữ nội dung thiết kế trên prefab.
             if (string.IsNullOrEmpty(key))
             {

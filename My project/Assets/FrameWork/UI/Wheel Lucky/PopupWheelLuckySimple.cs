@@ -6,7 +6,7 @@ using UnityEngine.UI;
 
 namespace FrameWork
 {
-    public class PopupWheelLuckySimple : UIPopup
+    public class PopupWheelLuckySimple : UIPopup, IRewardSource
     {
         [Tooltip("Config chứa danh sách ô, phần thưởng, trọng số, số lượt miễn phí và tùy chọn Ads.")]
         [SerializeField] private LuckyWheelConfig config;
@@ -16,7 +16,7 @@ namespace FrameWork
         [SerializeField] private RectTransform wheelRoot;
         [Tooltip("Mốc kim cố định. Đặt pivot tại đầu kim, không đặt trùng tâm vòng quay.")]
         [SerializeField] private RectTransform pointerRoot;
-        [Tooltip("Nút quay. Tự dùng lượt miễn phí trước, sau đó yêu cầu Ads nếu được phép. Khóa trong lúc đang quay. Lượt Ads hiện chỉ ghi log trong Editor rồi quay ngay.")]
+        [Tooltip("Nút quay. Tự dùng lượt miễn phí trước, sau đó yêu cầu Ads nếu được phép. Khóa trong lúc đang quay. Cần xác nhận Ads thành công qua ResolveAd.")]
         [SerializeField] private Button spinButton;
         [Tooltip("Text trên nút quay, tự hiện lượt miễn phí còn lại hoặc yêu cầu xem Ads. Có thể để trống nếu game tự quản lý chữ trên nút.")]
         [SerializeField] private TMP_Text spinLabel;
@@ -27,10 +27,12 @@ namespace FrameWork
         [Tooltip("Số vòng tròn đầy đủ trước khi dừng vào ô thưởng. Tổng góc quay còn cộng thêm phần góc cần căn tới ô đích.")]
         [SerializeField, Min(1)] private int fullTurns = 5;
 
+        private int displayedFree;
+        private float nextDayCheck;
         private bool dataReady;
-        private double totalWeight;
-        private string usedKey;
-        private string dayKey;
+        private LuckyWheelService service;
+        private int adRequestId;
+        private bool waitingForAd;
         private bool controlsReady;
         private bool completing;
         private bool busy;
@@ -39,15 +41,14 @@ namespace FrameWork
         private float startAngle;
         private float endAngle;
         private Action<int, IReadOnlyList<TaskReward>> deliver;
-        private List<TaskReward> rewards;
-        private string resultTitle;
+        private WheelRewardHandler deliverSpan;
         private ComponentPool<ItemWheelLuckyView> slotPool;
         private RectTransform slotPoolRoot;
         private ItemWheelLuckyView pooledPrefab;
 
         #region Public API
 
-        public bool IsBusy => busy;
+        public bool IsBusy => busy || waitingForAd;
         public LuckyWheelConfig Config => config;
         public int GetCurrentSlotIndex()
         {
@@ -55,27 +56,53 @@ namespace FrameWork
             Vector3 point = wheelRoot.InverseTransformPoint(pointerRoot.position);
             return config.GetSlotIndex(Mathf.Atan2(point.x, point.y) * Mathf.Rad2Deg);
         }
-        public int RemainingFreeSpins
-        {
-            get
-            {
-                if (!dataReady) return 0;
-                RefreshDay();
-                return Mathf.Max(0, config.FreeSpins - PlayerPrefs.GetInt(usedKey, 0));
-            }
-        }
+        public int RemainingFreeSpins => dataReady ? service.Remaining : 0;
         
         // Sau khi quay xong, sẽ gọi sự kiện này với index ô trúng thưởng và danh sách phần thưởng.
         // Nếu không có phần thưởng thì danh sách rỗng. Nếu có lỗi trong callback thì vẫn hoàn tất quay và log lỗi ra console.
-        public event Action<int, IReadOnlyList<TaskReward>> RewardsClaimed;
+        public event Action<int, IReadOnlyList<TaskReward>> RewardsClaimed
+        {
+            add { legacyHandler += value; RefreshReceivers(); }
+            remove { legacyHandler -= value; RefreshReceivers(); }
+        }
 
-        public bool CanStartSpin => !busy && isActiveAndEnabled && dataReady && (RemainingFreeSpins > 0 || config.HasAds);
+        /// <summary>Use instead of RewardsClaimed for a read-only snapshot valid during the callback.</summary>
+        public event WheelRewardHandler RewardsReady
+        {
+            add { spanHandler += value; RefreshReceivers(); }
+            remove { spanHandler -= value; RefreshReceivers(); }
+        }
+        public event Action<int> AdRequested;
+        private Action<int, IReadOnlyList<TaskReward>> legacyHandler;
+        private WheelRewardHandler spanHandler;
+        private int receiverCount;
+
+        private void RefreshReceivers()
+        {
+            receiverCount = (legacyHandler?.GetInvocationList().Length ?? 0) + (spanHandler?.GetInvocationList().Length ?? 0);
+            if (dataReady) RefreshUI();
+        }
+
+        private bool AdsAvailable => config.HasAds && AdRequested != null;
+        public bool CanRecover => !IsBusy && dataReady;
+        public string SaveKey => service?.SaveKey;
+        public PendingReward Pending => service?.Journal.Read();
+        public bool Acknowledge(int id)
+        {
+            if (IsBusy || service == null || !service.Journal.Acknowledge(id)) return false;
+            RefreshUI();
+            return true;
+        }
+
+        private bool CanDeliver => dataReady && !service.Journal.HasPending &&
+            (receiverCount == 1 || receiverCount == 0 && !service.HasRewards);
+        public bool CanStartSpin => !IsBusy && isActiveAndEnabled && CanDeliver && (RemainingFreeSpins > 0 || AdsAvailable);
         public bool RequiresAds => dataReady && RemainingFreeSpins == 0 && config.HasAds;
         public int LastResultIndex => resultIndex;
         
         public void RebuildSlots()
         {
-            if (busy) return;
+            if (IsBusy) return;
             dataReady = ValidateConfiguration();
             slotPool?.ReturnAll();
             if (slotPoolRoot != null && (slotPrefab != pooledPrefab || wheelRoot != slotPoolRoot.parent ||
@@ -115,28 +142,48 @@ namespace FrameWork
         public void Spin()
         {
             if (!CanStartSpin) return;
-            bool free = RemainingFreeSpins > 0;
-            busy = true;
+            if (RemainingFreeSpins > 0)
+            {
+                StartSpin(true);
+                return;
+            }
+            if (!AdsAvailable) return;
+            waitingForAd = true;
+            int id = ++adRequestId;
             RefreshUI();
-            BeginSpin(free);
+            try { AdRequested.Invoke(id); }
+            catch (Exception error)
+            {
+                ResolveAd(id, false);
+                Debug.LogException(error, this);
+            }
+        }
+
+        /// <summary>Call on the Unity main thread for success, cancellation or failure.</summary>
+        public void ResolveAd(int id, bool rewarded)
+        {
+            if (!waitingForAd || id != adRequestId) return;
+            waitingForAd = false;
+            if (rewarded && isActiveAndEnabled && CanDeliver && config.HasAds) StartSpin(false);
+            else RefreshUI();
         }
 
         public void RefreshUI()
         {
-            int free = RemainingFreeSpins;
+            int free = displayedFree = RemainingFreeSpins;
             if (spinButton != null)
             {
-                spinButton.interactable = !busy && dataReady && (free > 0 || config.HasAds);
+                spinButton.interactable = !IsBusy && CanDeliver && (free > 0 || AdsAvailable);
             }
 
             if (iconAdsButtonGacha != null)
             {
-                iconAdsButtonGacha.gameObject.SetActive(RequiresAds);
+                iconAdsButtonGacha.gameObject.SetActive(dataReady && free == 0 && AdsAvailable);
             }
 
             if (spinLabel != null)
             {
-                spinLabel.text = busy ? "Spinning..." : free > 0 ? "Gacha" : dataReady && config.HasAds ? "Watch Ads" : "No Spins Left";
+                spinLabel.text = busy ? "Spinning..." : free > 0 ? "Gacha" : dataReady && AdsAvailable ? "Watch Ads" : "No Spins Left";
             }
         }
 
@@ -171,21 +218,9 @@ namespace FrameWork
         }
 
 
-        private void RefreshDay()
-        {
-            if (!config.ResetFreeSpinsDaily) return;
-            DateTime now = DateTime.Now;
-            int today = now.Year * 10000 + now.Month * 100 + now.Day;
-            string key = dayKey;
-            if (today <= PlayerPrefs.GetInt(key, 0)) return;
-            PlayerPrefs.SetInt(key, today);
-            PlayerPrefs.SetInt(usedKey, 0);
-            PlayerPrefs.Save();
-        }
-
         private bool ValidateConfiguration()
         {
-            totalWeight = 0;
+            bool hasWeight = false;
             if (config == null || 
                 string.IsNullOrWhiteSpace(config.SaveKey) || 
                 config.SlotCount == 0 || 
@@ -203,11 +238,10 @@ namespace FrameWork
                 foreach (var reward in slot.Rewards)
                     if (reward == null || string.IsNullOrWhiteSpace(reward.Key) || reward.Amount <= 0)
                         return InvalidConfiguration();
-                totalWeight += slot.Weight;
+                hasWeight |= slot.Weight > 0;
             }
-            if (totalWeight <= 0) return InvalidConfiguration();
-            usedKey = config.SaveKey + ".used";
-            dayKey = config.SaveKey + ".day";
+            if (!hasWeight) return InvalidConfiguration();
+            service = new LuckyWheelService(config);
             return true;
         }
 
@@ -219,22 +253,12 @@ namespace FrameWork
             return false;
         }
 
-        private void BeginSpin(bool free)
+        private void StartSpin(bool free)
         {
-            double pick = UnityEngine.Random.value * totalWeight;
-            resultIndex = -1;
-            for (int i = 0; i < config.SlotCount; i++)
-            {
-                if (config.Slots[i].Weight <= 0) continue;
-                resultIndex = i;
-                pick -= config.Slots[i].Weight;
-                if (pick < 0) break;
-            }
-            var selected = config.Slots[resultIndex];
-            rewards = new List<TaskReward>();
-            foreach (var reward in selected.Rewards) rewards.Add(reward.Copy());
-            deliver = RewardsClaimed;
-            resultTitle = selected.Title;
+            resultIndex = service.Spin(free);
+            busy = true;
+            deliver = legacyHandler;
+            deliverSpan = spanHandler;
             Vector2 range = config.GetAngleRange(resultIndex);
             float target = (range.x + range.y) * 0.5f;
             Vector3 localPointer = wheelRoot.InverseTransformPoint(pointerRoot.position);
@@ -242,16 +266,16 @@ namespace FrameWork
             startAngle = wheelRoot.localEulerAngles.z;
             endAngle = startAngle - Mathf.Max(1, fullTurns) * 360f - Mathf.Repeat(current - target, 360f);
             elapsed = 0f;
-            if (free)
-            {
-                string key = usedKey;
-                PlayerPrefs.SetInt(key, PlayerPrefs.GetInt(key, 0) + 1);
-                PlayerPrefs.Save();
-            }
+            RefreshUI();
         }
 
         private void Update()
         {
+            if (!busy && dataReady && config.ResetFreeSpinsDaily && Time.unscaledTime >= nextDayCheck)
+            {
+                nextDayCheck = Time.unscaledTime + 1f;
+                if (RemainingFreeSpins != displayedFree) RefreshUI();
+            }
             if (!busy || completing) return;
             elapsed += Time.unscaledDeltaTime;
             float t = Mathf.Clamp01(elapsed / Mathf.Max(0.1f, duration));
@@ -271,20 +295,24 @@ namespace FrameWork
             if (!busy || completing) return;
             SetWheelAngle(endAngle);
             var callback = deliver;
-            var granted = rewards;
+            var spanCallback = deliverSpan;
             int index = resultIndex;
             deliver = null;
-            rewards = null;
+            deliverSpan = null;
             completing = true;
             try
             {
-#if UNITY_EDITOR
-                Debug.LogError($"Wheel Lucky Result: Slot {index}, Title: {resultTitle}", this);
-                if (granted != null)
-                    for (int i = 0; i < granted.Count; i++)
-                        Debug.LogError($"Wheel Lucky Reward: {granted[i].Key} x{granted[i].Amount}", this);
-#endif
-                callback?.Invoke(index, granted);
+                spanCallback?.Invoke(index, service.Rewards);
+                if (callback != null)
+                {
+                    // Legacy subscribers may retain and mutate their own copy.
+                    var rewards = service.Rewards;
+                    var granted = new TaskReward[rewards.Length];
+                    for (int i = 0; i < granted.Length; i++)
+                        granted[i] = new TaskReward { Key = rewards[i].Key, Amount = rewards[i].Amount };
+                    callback(index, granted);
+                }
+                service.Journal.Acknowledge(service.TransactionId);
             }
             catch (Exception exception)
             {
@@ -300,20 +328,25 @@ namespace FrameWork
 
         protected override void OnBeforeHide()
         {
+            waitingForAd = false;
             if (busy) CompleteSpin();
             base.OnBeforeHide();
         }
 
         private void OnDisable()
         {
+            waitingForAd = false;
             if (busy) CompleteSpin();
         }
 
         protected override void OnDestroy()
         {
+            waitingForAd = false;
             if (busy) CompleteSpin();
             if (spinButton != null) spinButton.onClick.RemoveListener(Spin);
-            RewardsClaimed = null;
+            legacyHandler = null;
+            spanHandler = null;
+            AdRequested = null;
             base.OnDestroy();
         }
     }

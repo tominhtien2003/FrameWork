@@ -39,3 +39,8 @@ Bộ đệm vật lý và bộ lọc mục tiêu trùng được cấp sẵn ở
 
 Gọi scanner theo lịch gameplay hoặc lượt bot. Tái dùng buffer và predicate. Lambda bắt biến tạo mới ở nơi gọi có thể cấp phát.
 
+
+
+## Chọn theo điểm
+
+Dùng scanner.TryFindBest(TargetScanner.LowestHealth, out var hit) để chọn tỷ lệ máu thấp nhất. Game cập nhật ScanTarget.HealthFraction trong khoảng 0 đến 1. Mục tiêu không có marker bị bỏ qua khi chọn theo máu. HighestPriority dùng Priority, mặc định 0 khi thiếu marker. Có thể truyền hàm chấm điểm riêng. Điểm hữu hạn cao nhất thắng, hòa thì lấy gần hơn. Hàm không ghi CurrentTarget. Kiểm tra PhysicsBufferFull nếu nhiều collider.

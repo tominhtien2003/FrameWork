@@ -17,6 +17,7 @@ namespace FrameWork
         private readonly LinkedList<BotBrain> queue = new LinkedList<BotBrain>();
         private ulong dispatch;
 
+        internal static event Action DefaultAvailable;
         public static BotTickManager Default { get; private set; }
         public int BotCount => queue.Count;
         public int LastFrameTickCount { get; private set; }
@@ -25,7 +26,11 @@ namespace FrameWork
 
         private void OnEnable()
         {
-            if (Default == null) Default = this;
+            if (Default != null) return;
+            Default = this;
+            var waiting = DefaultAvailable;
+            DefaultAvailable = null;
+            waiting?.Invoke();
         }
 
         private void OnDisable()

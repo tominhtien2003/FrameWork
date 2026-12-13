@@ -18,6 +18,10 @@ namespace FrameWork
 
         private Camera targetCamera;
         private bool hasOriginalProjection;
+        private float lastAspect, lastReference, lastProjection;
+        private Vector2 lastResolution;
+        private FitMode lastMode;
+        private bool lastOrthographic;
         private float originalFieldOfView;
         private float originalOrthographicSize;
 
@@ -62,11 +66,21 @@ namespace FrameWork
                 hasOriginalProjection = true;
             }
 
+            bool ortho = targetCamera.orthographic;
+            float reference = ortho ? referenceOrthographicSize : referenceFieldOfView;
+            float current = ortho ? targetCamera.orthographicSize : targetCamera.fieldOfView;
+            if (aspect == lastAspect && mode == lastMode && referenceResolution.Equals(lastResolution)
+                && ortho == lastOrthographic && reference == lastReference && current == lastProjection) return;
+            lastAspect = aspect;
+            lastResolution = referenceResolution;
+            lastMode = mode;
+            lastOrthographic = ortho;
+            lastReference = reference;
             float scale = CalculateScale(referenceResolution, aspect, mode);
-            if (targetCamera.orthographic)
-                targetCamera.orthographicSize = Mathf.Max(0.001f, referenceOrthographicSize * scale);
+            if (ortho)
+                targetCamera.orthographicSize = lastProjection = Mathf.Max(0.001f, referenceOrthographicSize * scale);
             else
-                targetCamera.fieldOfView = Mathf.Clamp(2f * Mathf.Atan(
+                targetCamera.fieldOfView = lastProjection = Mathf.Clamp(2f * Mathf.Atan(
                     Mathf.Tan(referenceFieldOfView * Mathf.Deg2Rad * 0.5f) * scale) * Mathf.Rad2Deg, 1f, 179f);
         }
 

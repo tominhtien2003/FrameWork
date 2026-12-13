@@ -41,3 +41,8 @@ Movement không chạy `Update()` riêng. NavMesh tính đường trong engine v
 
 Để đi theo danh sách điểm có thời gian chờ, dùng [Waypoint Route và Route Follower](Waypoints/README.md).
 
+
+
+## Tạm dừng và tốc độ
+
+MovementController.Pause() giữ đích hiện tại, Resume() tiếp tục. IsPaused tách khỏi Status. RouteFollower dừng đếm thời gian khi controller pause. SpeedMultiplier nhận số hữu hạn lớn hơn 0, mặc định 1. Đổi multiplier khi pause vẫn giữ pause. NavMesh khôi phục tốc độ gốc khi Stop. Tween dùng timeScale, kể cả MoveToOver. SetSystem dừng lệnh cũ và giữ thiết lập tốc độ, pause. Backend tùy chỉnh cần override ApplyPlayback để áp dụng Paused và SpeedScale.

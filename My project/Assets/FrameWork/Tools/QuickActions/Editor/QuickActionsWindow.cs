@@ -109,7 +109,6 @@ namespace FrameWork.Editor
             otherTools = EditorGUILayout.Foldout(otherTools, "Other Tools", true);
             if (otherTools)
             {
-                if (GUILayout.Button("Game Debugger")) EditorApplication.ExecuteMenuItem("Tools/FrameWork/Game Debugger");
                 if (GUILayout.Button("Allocation Callsite Report")) EditorApplication.ExecuteMenuItem("Tools/FrameWork/Allocation Callsite Report");
                 if (GUILayout.Button("Missing Reference Scanner")) MissingReferenceScannerWindow.Open();
                 if (GUILayout.Button("Refresh Context")) Invalidate();

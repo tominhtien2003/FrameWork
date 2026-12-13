@@ -22,11 +22,11 @@ namespace FrameWork
     {
         [Tooltip("Khóa lưu số lượt đã dùng trong PlayerPrefs. Mỗi vòng quay dùng khóa riêng; đổi khóa sẽ bắt đầu dữ liệu lượt mới.")]
         public string SaveKey = "framework.lucky_wheel.v1";
-        [Tooltip("Số lượt quay miễn phí được cấp. Đặt 0 để chỉ quay bằng Ads nếu HasAds bật. Hiện lượt Ads chỉ ghi log trong Editor rồi quay ngay.")]
+        [Tooltip("Số lượt quay miễn phí được cấp. Đặt 0 để chỉ quay bằng Ads nếu HasAds bật.")]
         [Min(0)] public int FreeSpins = 3;
         [Tooltip("Bật: cấp lại đủ FreeSpins mỗi ngày lịch theo giờ máy, không cộng dồn lượt thừa. Tắt: chỉ cấp một lần, lưu số lượt đã dùng qua các lần mở game.")]
         public bool ResetFreeSpinsDaily;
-        [Tooltip("Bật: hết lượt miễn phí vẫn được quay lượt Ads. Hiện chỉ ghi log trong Editor rồi quay ngay, chưa tích hợp SDK quảng cáo. Tắt: hết lượt miễn phí thì khóa quay.")]
+        [Tooltip("Bật: hết lượt miễn phí vẫn được quay lượt Ads. Cần xử lý AdRequested và gọi ResolveAd khi SDK trả kết quả. Tắt: hết lượt miễn phí thì khóa quay.")]
         public bool HasAds = true;
         [Tooltip("Size của danh sách là số ô. Các ô có góc bằng nhau, xếp theo chiều kim đồng hồ. Ví dụ 8 ô thì mỗi ô 45°. Hình nền vòng quay cần khớp số ô này.")]
         public List<LuckyWheelSlot> Slots = new List<LuckyWheelSlot>();

@@ -19,6 +19,17 @@ namespace FrameWork
         private bool hasControl = true;
 
         protected bool CanMove => hasControl && isActiveAndEnabled;
+        protected bool Paused { get; private set; }
+        protected float SpeedScale { get; private set; } = 1f;
+
+        internal void SetPlayback(bool paused, float scale)
+        {
+            Paused = paused;
+            SpeedScale = scale;
+            ApplyPlayback();
+        }
+
+        protected virtual void ApplyPlayback() { }
         public abstract MovementStatus Status { get; }
 
         public bool MoveTo(Vector3 destination) => CanMove && IsFinite(destination) && TryMoveTo(destination);

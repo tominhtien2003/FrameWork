@@ -5,7 +5,15 @@
         "PrimeTween.Runtime",
         "Unity.TextMeshPro",
         "UnityEngine.UI",
-        "UniTask"
+        "UniTask",
+        "ZString"
+    ],
+    "versionDefines": [
+        {
+            "name": "com.cysharp.zstring",
+            "expression": "",
+            "define": "ZSTRING"
+        }
     ],
     "autoReferenced": true
 }

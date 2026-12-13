@@ -24,8 +24,15 @@ namespace FrameWork
         [Tooltip("Gọi sau khi mọi entry và hiệu ứng của lượt này kết thúc. Không gọi khi Stop/disable/Restart. UnityEvent đã chạy không được hoàn tác.")]
         [SerializeField] private UnityEvent onComplete = new UnityEvent();
 
+        [Tooltip("Khi được gán, preset thay thế danh sách Entries cục bộ cho lượt Play tiếp theo.")]
+        [SerializeField] private FeedbackPreset preset;
+        public FeedbackPreset Preset { get => preset; set => preset = value; }
+        public IReadOnlyList<FeedbackEntry> EffectiveEntries => preset != null ? preset.Entries : entries;
+
         private readonly List<PendingEntry> pending = new List<PendingEntry>();
-        private readonly List<OwnedEffect> active = new List<OwnedEffect>();
+        private readonly List<PendingEntry> slots = new List<PendingEntry>();
+        private List<OwnedEffect> releasing = new List<OwnedEffect>();
+        private List<OwnedEffect> active = new List<OwnedEffect>();
         private bool running, dispatching, stopping, unscaled;
         private double started, lastAccepted = double.NegativeInfinity;
         private uint version;
@@ -33,13 +40,14 @@ namespace FrameWork
         // Shared scene objects cannot be controlled by two Feedback instances at the same time.
         private static readonly Dictionary<Object, OwnedEffect> leases = new Dictionary<Object, OwnedEffect>();
         public bool IsPlaying => running;
-        public int PendingCount => pending.Count;
+        private int nextPending;
+        public int PendingCount => pending.Count - nextPending;
         public int ActiveCount => active.Count;
 
         private sealed class PendingEntry
         {
-            public FeedbackEntry Data;
-            public int Order;
+            public readonly FeedbackEntry Data = new FeedbackEntry();
+            public OwnedEffect Effect;
         }
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
@@ -63,7 +71,7 @@ namespace FrameWork
         {
             if (!Application.isPlaying || !isActiveAndEnabled || stopping || dispatching) return false;
             double now = Time.unscaledTimeAsDouble;
-            if (!Finite(cooldown) || cooldown < 0 || !Enum.IsDefined(typeof(FeedbackReplay), replayBehaviour))
+            if (!Finite(cooldown) || cooldown < 0 || (uint)replayBehaviour > (uint)FeedbackReplay.Restart)
             {
                 Warn(null, "Cooldown hoặc Replay Behaviour không hợp lệ.");
                 return false;
@@ -73,20 +81,23 @@ namespace FrameWork
             // Releasing an old placed object may invoke user code that disables or destroys this owner.
             if (this == null || !Application.isPlaying || !isActiveAndEnabled) return false;
             unscaled = useUnscaledTime;
-            if (entries != null)
-                foreach (var entry in entries)
+            var source = preset != null ? preset.Entries : entries;
+            if (source != null)
+                foreach (var entry in source)
                 {
                     if (entry == null || !entry.Enabled) continue;
                     string error = Validate(entry);
                     if (error != null) { Warn(entry, error); continue; }
-                    pending.Add(new PendingEntry { Data = entry.Snapshot(), Order = pending.Count });
+                    // Stop has released all effects before we reuse their slots.
+                    if (pending.Count == slots.Count) slots.Add(new PendingEntry());
+                    var slot = slots[pending.Count];
+                    if (slot.Data.Type != entry.Type) slot.Effect = null;
+                    slot.Data.CopyFrom(entry);
+                    int index = pending.Count;
+                    while (index > 0 && pending[index - 1].Data.Delay > entry.Delay) index--;
+                    pending.Insert(index, slot);
                 }
             if (pending.Count == 0) return false;
-            pending.Sort((left, right) =>
-            {
-                int delayOrder = left.Data.Delay.CompareTo(right.Data.Delay);
-                return delayOrder != 0 ? delayOrder : left.Order.CompareTo(right.Order);
-            });
             started = Now;
             lastAccepted = now;
             running = true;
@@ -101,16 +112,16 @@ namespace FrameWork
             version = unchecked(version + 1);
             running = false;
             pending.Clear();
+            nextPending = 0;
             if (active.Count == 0) return;
             // Detach before callbacks: disabling a placed object may invoke Feedback.Stop again.
-            var previous = active.ToArray();
-            active.Clear();
+            (active, releasing) = (releasing, active);
             stopping = true;
             try
             {
-                foreach (var effect in previous) Release(effect);
+                foreach (var effect in releasing) Release(effect);
             }
-            finally { stopping = false; }
+            finally { releasing.Clear(); stopping = false; }
         }
 
         private double Now => unscaled ? Time.unscaledTimeAsDouble : Time.timeAsDouble;
@@ -127,15 +138,16 @@ namespace FrameWork
             dispatching = true;
             try
             {
-                for (int i = 0; i < pending.Count && request == version && running;)
+                while (PendingCount > 0 && request == version && running)
                 {
-                    var entry = pending[i].Data;
-                    if (elapsed < entry.Delay) { i++; continue; }
-                    pending.RemoveAt(i);
+                    var slot = pending[nextPending];
+                    var entry = slot.Data;
+                    if (elapsed < entry.Delay) break;
+                    nextPending++;
                     OwnedEffect effect = null;
                     try
                     {
-                        effect = CreateEffect(entry);
+                        effect = slot.Effect ??= CreateEffect(entry);
                         if (effect != null && !effect.Begin(this, entry, Now))
                         {
                             Release(effect);
@@ -164,7 +176,7 @@ namespace FrameWork
                     active.RemoveAt(i);
                     Release(effect);
                 }
-                if (request == version && running && pending.Count == 0 && active.Count == 0)
+                if (request == version && running && PendingCount == 0 && active.Count == 0)
                 {
                     running = false;
                     onComplete?.Invoke();
@@ -201,7 +213,7 @@ namespace FrameWork
 
         private string Validate(FeedbackEntry entry)
         {
-            if (!Finite(entry.Delay) || entry.Delay < 0 || !Enum.IsDefined(typeof(FeedbackType), entry.Type))
+            if (!Finite(entry.Delay) || entry.Delay < 0 || (uint)entry.Type > (uint)FeedbackType.Event)
                 return "Type hoặc Delay không hợp lệ.";
             switch (entry.Type)
             {
@@ -213,11 +225,11 @@ namespace FrameWork
                     if (entry.Tween == null) return "Chưa gán TweenAnimator.";
                     break;
                 case FeedbackType.Haptic:
-                    if (!Enum.IsDefined(typeof(FeedbackHaptic), entry.Haptic)) return "Mức rung không hợp lệ.";
+                    if ((uint)entry.Haptic > (uint)FeedbackHaptic.Heavy) return "Mức rung không hợp lệ.";
                     break;
                 case FeedbackType.Vfx:
-                    if (!Enum.IsDefined(typeof(FeedbackVfxMode), entry.VfxMode) || !Enum.IsDefined(typeof(FeedbackVfxEnd), entry.EndMode) ||
-                        !Enum.IsDefined(typeof(FeedbackPlacedMode), entry.PlacedMode)) return "Chế độ VFX không hợp lệ.";
+                    if ((uint)entry.VfxMode > (uint)FeedbackVfxMode.Placed || (uint)entry.EndMode > (uint)FeedbackVfxEnd.Duration ||
+                        (uint)entry.PlacedMode > (uint)FeedbackPlacedMode.SetActive) return "Chế độ VFX không hợp lệ.";
                     if (!Finite(entry.Duration) || entry.Duration <= 0 || !Finite(entry.MaxLifetime) || entry.MaxLifetime <= 0 ||
                         !Finite(entry.PositionOffset) || !Finite(entry.RotationOffset)) return "VFX cần thời lượng dương, hữu hạn và offset hợp lệ.";
                     if (entry.VfxMode == FeedbackVfxMode.Instantiate && (entry.Prefab == null || entry.Prefab.gameObject.scene.IsValid()))
@@ -278,6 +290,7 @@ namespace FrameWork
             private AudioPlaybackHandle handle;
             public override bool Begin(Feedback owner, FeedbackEntry entry, double now)
             {
+                handle = default;
                 if (AudioManager.Instance == null) { owner.Warn(entry, "Cần AudioManager trong scene."); return false; }
                 handle = AudioManager.Instance.PlayFeedbackShot(entry.Clip, entry.Volume, entry.Pitch);
                 if (!handle.IsPlaying) owner.Warn(entry, "Không có nguồn SFX khả dụng hoặc clip chưa sẵn sàng.");
@@ -293,6 +306,7 @@ namespace FrameWork
             private uint playbackVersion;
             public override bool Begin(Feedback owner, FeedbackEntry entry, double now)
             {
+                playbackVersion = 0;
                 tween = entry.Tween;
                 if (tween == null || !tween.isActiveAndEnabled || tween.IsPlaying || !Acquire(tween))
                 { owner.Warn(entry, "TweenAnimator đang bận hoặc bị tắt; bỏ qua entry."); return false; }
@@ -326,6 +340,10 @@ namespace FrameWork
 
             public override bool Begin(Feedback owner, FeedbackEntry entry, double now)
             {
+                placed = null;
+                vfx = null;
+                anchor = null;
+                activated = prepared = false;
                 data = entry;
                 deadline = now + (entry.VfxMode == FeedbackVfxMode.Placed && entry.PlacedMode == FeedbackPlacedMode.SetActive ||
                     entry.EndMode == FeedbackVfxEnd.Duration ? entry.Duration : entry.MaxLifetime);

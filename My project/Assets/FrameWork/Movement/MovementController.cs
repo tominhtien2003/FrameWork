@@ -11,6 +11,27 @@ namespace FrameWork
     {
         [SerializeField] private MovementSystem movementSystem;
 
+        private float speedMultiplier = 1f;
+        public bool IsPaused { get; private set; }
+        public float SpeedMultiplier
+        {
+            get => speedMultiplier;
+            set
+            {
+                if (!(value > 0f) || float.IsInfinity(value)) throw new System.ArgumentOutOfRangeException(nameof(value));
+                speedMultiplier = value;
+                ApplyPlayback();
+            }
+        }
+
+        public void Pause() { IsPaused = true; ApplyPlayback(); }
+        public void Resume() { IsPaused = false; ApplyPlayback(); }
+
+        private void ApplyPlayback()
+        {
+            if (movementSystem != null) movementSystem.SetPlayback(IsPaused, speedMultiplier);
+        }
+
         public MovementSystem ActiveSystem => movementSystem;
         public Vector3 Position => transform.position;
         public MovementStatus Status => CanMove ? movementSystem.Status : MovementStatus.Unavailable;
@@ -33,6 +54,7 @@ namespace FrameWork
             if (movementSystem != null) movementSystem.SetControl(false);
             movementSystem = system;
             if (movementSystem != null) movementSystem.SetControl(isActiveAndEnabled);
+            ApplyPlayback();
             return true;
         }
 
@@ -62,6 +84,7 @@ namespace FrameWork
         private void OnEnable()
         {
             if (movementSystem != null) movementSystem.SetControl(true);
+            ApplyPlayback();
         }
 
         private void OnDisable()

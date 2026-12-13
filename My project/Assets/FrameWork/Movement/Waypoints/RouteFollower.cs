@@ -167,7 +167,7 @@ namespace FrameWork
         /// <summary>Advances route logic. Set ManualTick before calling this from a scheduler.</summary>
         public void Tick(float deltaTime)
         {
-            if (!IsPlaying || !CheckRoute()) return;
+            if (!IsPlaying || !CheckRoute() || (movement != null && movement.IsPaused)) return;
             if (!(deltaTime >= 0f) || float.IsInfinity(deltaTime)) return;
 
             if (Status == RouteFollowerStatus.Waiting)

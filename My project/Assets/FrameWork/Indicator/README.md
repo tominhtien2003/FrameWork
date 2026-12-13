@@ -46,9 +46,10 @@ Prefab đã có CanvasScaler theo độ phân giải tham chiếu 1920×1080. S�
 `IndicatorButton.prefab` để thay màu sắc, font và bố cục chung cho mọi target.
 `IndicatorSystem` dùng container lồng; container tham chiếu button asset nên không
 cần nối lại từng nút trong mỗi scene.
-Label là `TextMeshProUGUI` của Unity, dùng font TMP chuẩn của project. Prefab mẫu
-dùng cỡ chữ cố định và dấu ba chấm khi text dài. Chỉnh trực tiếp component TMP
-nếu cần thêm font fallback, đổi cỡ chữ hoặc bật lại Auto Size.
+Label dùng TextMeshProUGUI với Otomanopee One SDF và Auto Size. Thêm font fallback cho ngôn ngữ thiếu glyph.
+Nút mẫu dùng icon bàn tay khi action không có icon. Khi nhấn, Visuals phóng tới 1,2 lần trong 0,2 giây.
+Hold dùng vòng tròn quanh icon, Auto dùng nền nút. Nhả sớm làm vòng Hold trở về 0 trong 0,5 giây.
+Các hiệu ứng dùng PrimeTween. Sau khi import vào project khác, cần TMP Essential Resources cho shader font.
 
 ## Setup nhanh và lựa chọn ổn định
 
@@ -163,6 +164,10 @@ Module trong FrameWork không tham chiếu folder đó. Không xóa toàn bộ `
 nếu trong đó còn tài nguyên khác của project.
 
 ## Đóng gói và kiểm tra
+
+Khi mang cả FrameWork sang project khác trên Windows, dùng `Import-FrameWork.ps1`
+ở gốc repo theo hướng dẫn trong `FRAMEWORK_OVERVIEW.md`. Script thêm dependency
+còn thiếu và đặt tarball PrimeTween ngoài thư mục `Assets` của project đích.
 
 Export nguyên `Assets/FrameWork/Indicator` để giữ Runtime, UI và prefab.
 Runtime FrameWork dùng chung `Assets/FrameWork/FrameWork.asmdef`, gồm cả `[FrameWork.Button]`.

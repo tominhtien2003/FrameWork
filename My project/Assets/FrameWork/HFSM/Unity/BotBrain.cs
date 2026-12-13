@@ -69,19 +69,26 @@ namespace FrameWork
             BotTickManager manager = tickManager != null ? tickManager : BotTickManager.Default;
             if (manager != null)
             {
+                if (warnedMissingManager) BotTickManager.DefaultAvailable -= Register;
                 manager.Register(this);
                 warnedMissingManager = false;
                 return;
             }
 
-            Unregister();
             if (warnedMissingManager) return;
+            Unregister();
+            BotTickManager.DefaultAvailable += Register;
             warnedMissingManager = true;
             Debug.LogWarning("BotBrain needs an active default BotTickManager or an assigned manager.", this);
         }
 
         private void Unregister()
         {
+            if (warnedMissingManager)
+            {
+                BotTickManager.DefaultAvailable -= Register;
+                warnedMissingManager = false;
+            }
             if (tickNode != null) tickNode.List?.Remove(tickNode);
         }
 

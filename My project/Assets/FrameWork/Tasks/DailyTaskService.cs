@@ -34,12 +34,19 @@ namespace FrameWork
         private readonly int _slotCount;
         private readonly TaskBoardMode _mode;
         private string _day;
+        private DateTime _date;
+        private readonly HashSet<string> _progressKeys = new HashSet<string>(StringComparer.Ordinal);
+        private readonly HashSet<string> _activeKeys = new HashSet<string>(StringComparer.Ordinal);
         
         //Đếm tổng số sao hiên tại mà tích luỹ được 
         private int _stars;
 
         // Sự kiện thông báo khi trạng thái nhiệm vụ thay đổi
         public event Action Changed;
+
+        private RewardChanges changes;
+        internal void DeferChanges() => changes.Deferred = true;
+        internal void PublishChanges() => changes.Publish(Changed);
 
         // gọi RefreshDay() để kiểm tra ngày mới và reset lại các nhiệm vụ, tiến độ, sao, lịch sử nhận thưởng
         public int SlotCount { get { RefreshDay(); return _slots.Count; } }
@@ -68,7 +75,7 @@ namespace FrameWork
             }
             
             _slotCount = slotCount;
-            _today = today ?? (() => DateTime.Now);
+            _today = today ?? (() => GameTime.Today);
             
             foreach (var source in tasks)
             {
@@ -99,27 +106,35 @@ namespace FrameWork
                 if (_byId.ContainsKey(task.Id)) throw new ArgumentException("Duplicate task ID: " + task.Id, nameof(tasks));
                 _tasks.Add(task);
                 _byId.Add(task.Id, task);
+                _progressKeys.Add(task.ProgressKey);
             }
 
-            _day = CurrentDay();
+            _date = _today().Date;
+            _day = _date.ToString("yyyyMMdd", CultureInfo.InvariantCulture);
             if (saved != null)
             {
                 if (saved.Version != 1)
                 {
                     throw new ArgumentException("Unsupported daily task save version.", nameof(saved));
                 }
-                if (saved.Day == _day) Restore(saved);
+                // Không xóa tiến độ đã lưu khi giờ thiết bị chạy lùi.
+                if (DateTime.TryParseExact(saved.Day, "yyyyMMdd", CultureInfo.InvariantCulture,
+                    DateTimeStyles.None, out var savedDate) && savedDate >= _date)
+                {
+                    _date = savedDate;
+                    _day = saved.Day;
+                    Restore(saved);
+                }
             }
             FillSlots();
         }
 
-        private string CurrentDay() => _today().ToString("yyyyMMdd", CultureInfo.InvariantCulture);
-        
         public bool RefreshDay()
         {
-            string day = CurrentDay();
-            if (_day == day) return false;
-            _day = day;
+            DateTime today = _today().Date;
+            if (_date >= today) return false;
+            _date = today;
+            _day = today.ToString("yyyyMMdd", CultureInfo.InvariantCulture);
             _stars = 0;
             _progress.Clear();
             _adProgress.Clear();
@@ -127,7 +142,7 @@ namespace FrameWork
             _completed.Clear();
             _slots.Clear();
             FillSlots();
-            Changed?.Invoke();
+            changes.Notify(Changed);
             return true;
         }
 
@@ -145,6 +160,8 @@ namespace FrameWork
             return _byId.TryGetValue(taskId ?? "", out var task) ? ProgressOf(task) : 0;
         }
 
+        internal bool ContainsDefinition(string key) => _byId.ContainsKey(key);
+
         public bool IsClaimed(string taskId)
         {
             RefreshDay();
@@ -161,12 +178,12 @@ namespace FrameWork
         public bool AddProgress(string key, int amount = 1)
         {
             RefreshDay();
-            if (string.IsNullOrWhiteSpace(key) || amount <= 0 || !_tasks.Exists(t => t.ProgressKey == key)) return false;
+            if (string.IsNullOrWhiteSpace(key) || amount <= 0 || !_progressKeys.Contains(key)) return false;
             _progress.TryGetValue(key, out int previous);
             int next = (int)Math.Min(int.MaxValue, (long)previous + amount);
             if (next == previous) return false;
             _progress[key] = next;
-            Changed?.Invoke();
+            changes.Notify(Changed);
             return true;
         }
 
@@ -201,7 +218,7 @@ namespace FrameWork
             }
             entry.AdsWatched++;
             entry.Progress = (int)Math.Min(int.MaxValue, (long)entry.Progress + task.ProgressPerAd);
-            Changed?.Invoke();
+            changes.Notify(Changed);
             return true;
         }
         
@@ -218,7 +235,7 @@ namespace FrameWork
             var task = TaskAt(slot);
             if (task == null || task.Id != expectedId || _claimed.Contains(task.Id) || ProgressOf(task) >= task.Target) return false;
             _completed.Add(task.Id);
-            Changed?.Invoke();
+            changes.Notify(Changed);
             return true;
         }
 
@@ -240,7 +257,7 @@ namespace FrameWork
                 var next = Next(task.ProgressKey);
                 if (next != null) _slots[slot] = next.Id;
             }
-            Changed?.Invoke();
+            changes.Notify(Changed);
             return true;
         }
 
@@ -250,22 +267,48 @@ namespace FrameWork
             RefreshDay();
             if (cost <= 0 || _stars < cost) return false;
             _stars -= cost;
-            Changed?.Invoke();
+            changes.Notify(Changed);
             return true;
         }
 
         /// <summary>Tạo bản sao trạng thái để lưu; thay đổi bản sao không ảnh hưởng service đang chạy.</summary>
         public DailyTaskState CaptureState()
         {
+            var state = new DailyTaskState();
+            CopyStateTo(state);
+            return state;
+        }
+
+        internal void CopyStateTo(DailyTaskState state)
+        {
             RefreshDay();
-            var state = new DailyTaskState { Day = _day, Stars = _stars };
+            state.Day = _day;
+            state.Stars = _stars;
+            state.Slots.Clear();
+            state.Claimed.Clear();
+            state.Completed.Clear();
             state.Slots.AddRange(_slots);
             state.Claimed.AddRange(_claimed);
             state.Completed.AddRange(_completed);
-            foreach (var entry in _progress) state.Progress.Add(new TaskProgress { Key = entry.Key, Amount = entry.Value });
+            int i = 0;
+            foreach (var entry in _progress)
+            {
+                if (i == state.Progress.Count) state.Progress.Add(new TaskProgress());
+                var item = state.Progress[i++];
+                item.Key = entry.Key;
+                item.Amount = entry.Value;
+            }
+            state.Progress.RemoveRange(i, state.Progress.Count - i);
+            i = 0;
             foreach (var entry in _adProgress.Values)
-                state.AdProgress.Add(new TaskAdProgress { TaskId = entry.TaskId, AdsWatched = entry.AdsWatched, Progress = entry.Progress });
-            return state;
+            {
+                if (i == state.AdProgress.Count) state.AdProgress.Add(new TaskAdProgress());
+                var item = state.AdProgress[i++];
+                item.TaskId = entry.TaskId;
+                item.AdsWatched = entry.AdsWatched;
+                item.Progress = entry.Progress;
+            }
+            state.AdProgress.RemoveRange(i, state.AdProgress.Count - i);
         }
 
         private TaskDefinition TaskAt(int slot) => slot >= 0 && slot < _slots.Count ? _byId[_slots[slot]] : null;
@@ -281,15 +324,15 @@ namespace FrameWork
         // Ưu tiên khóa được yêu cầu; nếu không có thì theo thứ tự cấu hình, chọn Target thấp nhất trong khóa đó.
         private TaskDefinition Next(string preferredKey = null)
         {
-            var activeKeys = new HashSet<string>(StringComparer.Ordinal);
+            _activeKeys.Clear();
             foreach (string id in _slots)
             {
-                if (!_claimed.Contains(id)) activeKeys.Add(_byId[id].ProgressKey);
+                if (!_claimed.Contains(id)) _activeKeys.Add(_byId[id].ProgressKey);
             }
             TaskDefinition best = null;
             foreach (var task in _tasks)
             {
-                if (_claimed.Contains(task.Id) || _slots.Contains(task.Id) || activeKeys.Contains(task.ProgressKey)) continue;
+                if (_claimed.Contains(task.Id) || _slots.Contains(task.Id) || _activeKeys.Contains(task.ProgressKey)) continue;
                 if (best == null || 
                     (task.ProgressKey == preferredKey && best.ProgressKey != preferredKey) ||
                     (task.ProgressKey == best.ProgressKey && task.Target < best.Target))
@@ -366,13 +409,13 @@ namespace FrameWork
             }
             // Bảng cố định dựng lại danh sách từ cấu hình, vẫn giữ tiến độ và lịch sử nhận ở trên.
             if (_mode == TaskBoardMode.FixedMilestones) return;
-            var activeKeys = new HashSet<string>(StringComparer.Ordinal);
+            _activeKeys.Clear();
             if (state.Slots == null) return;
             foreach (string id in state.Slots)
             {
                 if (_slots.Count >= _slotCount) break;
                 if (id == null || !_byId.TryGetValue(id, out var task) || _slots.Contains(id)) continue;
-                if (!_claimed.Contains(id) && !activeKeys.Add(task.ProgressKey)) continue;
+                if (!_claimed.Contains(id) && !_activeKeys.Add(task.ProgressKey)) continue;
                 _slots.Add(id);
             }
         }

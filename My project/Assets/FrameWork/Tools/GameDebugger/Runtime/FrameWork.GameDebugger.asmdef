@@ -1,6 +1,0 @@
-{
-    "name": "FrameWork.GameDebugger",
-    "rootNamespace": "FrameWork",
-    "references": ["UnityEngine.UI"],
-    "autoReferenced": true
-}

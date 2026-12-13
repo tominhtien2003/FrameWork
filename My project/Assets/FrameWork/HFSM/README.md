@@ -114,3 +114,8 @@ public sealed class GuardBrain : BotBrain<GuardBrain>
 - Dùng component riêng để điều khiển movement qua `Update` hoặc `FixedUpdate`. Lượt AI dành cho quyết định, cảm biến và chọn đích. Sự kiện như sát thương hoặc mất mục tiêu có thể gọi `Machine.ChangeState(...)` ngay.
 - Có thể đọc `BotCount` và `LastFrameTickCount` để kiểm tra giới hạn khi stress test. Với bot chuyển sang scene khác, gọi `SetTickManager` để gắn với manager mới.
 
+
+
+## Theo dõi chuyển trạng thái
+
+Gọi machine.EnableHistory(32) trước Start. Mở Tools > FrameWork > HFSM Monitor để xem trạng thái và lý do chuyển. GetHistory(0) là bản ghi mới nhất. HistoryCount giới hạn số bản ghi đọc được. Gọi EnableHistory(0) để tắt và xóa lịch sử. Mặc định tắt. Bộ đệm vòng chỉ cấp phát khi cấu hình.

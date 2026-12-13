@@ -50,7 +50,7 @@ namespace FrameWork
         private static void RestoreViews()
         {
             // OnEnable có thể không chạy lại khi tắt cả Domain Reload và Scene Reload.
-            foreach (BadgeView view in UnityEngine.Object.FindObjectsOfType<BadgeView>(true))
+            foreach (BadgeView view in UnityEngine.Object.FindObjectsByType<BadgeView>(FindObjectsInactive.Include, FindObjectsSortMode.None))
                 view.RefreshDefaultBinding();
         }
     }

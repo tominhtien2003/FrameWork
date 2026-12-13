@@ -76,7 +76,9 @@ namespace FrameWork
         public static event Action<TweenAnimator> PreviewStopRequested;
 #endif
 
-        private sealed class TrackState
+        private static readonly HashSet<Ease> ValidEases = new HashSet<Ease>((Ease[])Enum.GetValues(typeof(Ease)));
+
+        private struct TrackState
         {
             public Transform Target;
             public RectTransform Rect;
@@ -152,7 +154,7 @@ namespace FrameWork
                 if (track == null || !track.Enabled || (!track.AnimateX && !track.AnimateY && !track.AnimateZ)) continue;
                 if (!Finite(track.Delay) || track.Delay < 0 || !Finite(track.Duration) || track.Duration <= 0 ||
                     !Finite(track.From) || !Finite(track.To) || !Finite(track.Delay + track.Duration) ||
-                    !Enum.IsDefined(typeof(TransformTweenProperty), track.Property) || !Enum.IsDefined(typeof(Ease), track.Ease) || track.Ease == Ease.Custom)
+                    (uint)track.Property > (uint)TransformTweenProperty.AnchoredPosition || !ValidEases.Contains(track.Ease) || track.Ease == Ease.Custom)
                     return Invalid("Track có giá trị không hợp lệ. Duration phải lớn hơn 0.");
                 Transform target = track.Target != null ? track.Target : transform;
                 RectTransform rect = target as RectTransform;
@@ -213,7 +215,7 @@ namespace FrameWork
                 if (state.Target != null && !result.Contains(state.Target)) result.Add(state.Target);
         }
 
-        private static Vector3 Read(TrackState state)
+        private static Vector3 Read(in TrackState state)
         {
             switch (state.Property)
             {
@@ -224,7 +226,7 @@ namespace FrameWork
             }
         }
 
-        private static void Write(TrackState state, Vector3 value)
+        private static void Write(in TrackState state, Vector3 value)
         {
             // Merge with the current pose on every write, including Reset, so gameplay owns unselected axes.
             if (!state.AnimateX || !state.AnimateY || !state.AnimateZ)

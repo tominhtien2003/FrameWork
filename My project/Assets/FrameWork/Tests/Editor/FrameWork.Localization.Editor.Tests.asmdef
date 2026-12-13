@@ -1,0 +1,7 @@
+{
+    "name": "FrameWork.Localization.Editor.Tests",
+    "references": ["FrameWork", "FrameWork.Localization.Editor"],
+    "includePlatforms": ["Editor"],
+    "optionalUnityReferences": ["TestAssemblies"],
+    "autoReferenced": false
+}

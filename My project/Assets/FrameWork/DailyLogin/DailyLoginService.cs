@@ -14,6 +14,10 @@ namespace FrameWork
         private DateTime _observedDate;
 
         public event Action Changed;
+
+        private RewardChanges changes;
+        internal void DeferChanges() => changes.Deferred = true;
+        internal void PublishChanges() => changes.Publish(Changed);
         public int DayCount => _days.Count;
         public int NextDayIndex => _nextDayIndex;
         public bool CanClaim => !_lastClaimDate.HasValue || _today().Date > _lastClaimDate.Value;
@@ -25,7 +29,7 @@ namespace FrameWork
             {
                 throw new ArgumentNullException(nameof(days), "Danh sách ngày login không được null.");
             }
-            _today = today ?? (() => DateTime.Now);
+            _today = today ?? (() => GameTime.Today);
             _observedDate = _today().Date;
             
             foreach (var source in days)
@@ -85,7 +89,7 @@ namespace FrameWork
             var date = _today().Date;
             if (_observedDate == date) return false;
             _observedDate = date;
-            Changed?.Invoke();
+            changes.Notify(Changed);
             return true;
         }
         
@@ -98,7 +102,7 @@ namespace FrameWork
             _lastClaimDate = date;
             _observedDate = date;
             _nextDayIndex = (_nextDayIndex + 1) % _days.Count;
-            Changed?.Invoke();
+            changes.Notify(Changed);
             return true;
         }
 

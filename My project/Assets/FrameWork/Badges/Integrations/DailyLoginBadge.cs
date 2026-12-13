@@ -82,7 +82,7 @@ namespace FrameWork
         private static void RestoreAdapters()
         {
             // OnEnable có thể không chạy lại khi tắt cả Domain Reload và Scene Reload.
-            foreach (DailyLoginBadge adapter in UnityEngine.Object.FindObjectsOfType<DailyLoginBadge>(true))
+            foreach (DailyLoginBadge adapter in UnityEngine.Object.FindObjectsByType<DailyLoginBadge>(FindObjectsInactive.Include, FindObjectsSortMode.None))
                 if (adapter.isActiveAndEnabled) adapter.Connect();
         }
     }

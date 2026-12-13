@@ -110,7 +110,7 @@ namespace FrameWork
         private static void RestoreAdapters()
         {
             // Khi tắt cả hai tùy chọn reload, OnEnable không đủ để khởi tạo phiên Play mới.
-            foreach (DailyTaskBadge adapter in UnityEngine.Object.FindObjectsOfType<DailyTaskBadge>(true))
+            foreach (DailyTaskBadge adapter in UnityEngine.Object.FindObjectsByType<DailyTaskBadge>(FindObjectsInactive.Include, FindObjectsSortMode.None))
                 if (adapter.isActiveAndEnabled) adapter.Connect();
         }
     }

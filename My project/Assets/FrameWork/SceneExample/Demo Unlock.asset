@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f10f793e2dc0eb84b58e56ba7c389d56, type: 3}
+  m_Name: Demo Unlock
+  m_EditorClassIdentifier: FrameWork::FrameWork.ConditionSet
+  Mode: 0
+  Rules:
+  - Source: 0
+    Key: level
+    Comparison: 0
+    Value: 5
+    Group: {fileID: 0}
+  - Source: 1
+    Key: speed
+    Comparison: 0
+    Value: 18
+    Group: {fileID: 0}
+  - Source: 4
+    Key: 
+    Comparison: 0
+    Value: 5
+    Group: {fileID: 0}

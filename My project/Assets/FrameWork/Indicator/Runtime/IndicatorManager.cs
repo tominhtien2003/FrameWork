@@ -64,8 +64,11 @@ namespace FrameWork
             }
         }
 
+        private IndicatorTarget verifiedTarget;
+
         protected virtual void LateUpdate()
         {
+            verifiedTarget = null;
             if (hasPendingSelection)
             {
                 ChangeSelection(pendingSelection);
@@ -73,15 +76,18 @@ namespace FrameWork
             if (autoSelectNearest && Time.unscaledTime >= nextSelectionTime)
             {
                 nextSelectionTime = Time.unscaledTime + Mathf.Max(0f, selectionInterval);
-                ChangeSelection(FindNearestTarget());
+                var next = FindNearestTarget();
+                if (next != currentTarget || GetType() != typeof(IndicatorManager)) verifiedTarget = null;
+                ChangeSelection(next);
             }
 
-            if (currentTarget != null && !currentTarget.CanInteract(observer))
+            if (currentTarget != null && currentTarget != verifiedTarget && !currentTarget.CanInteract(observer))
             {
                 ChangeSelection(null);
             }
 
             UpdateDisplay();
+            verifiedTarget = null;
         }
 
         protected virtual IndicatorTarget FindNearestTarget()
@@ -113,8 +119,10 @@ namespace FrameWork
                 bool canCompete = closest == null || target.Priority > closest.Priority ||
                     target.Priority == closest.Priority && distance < closestDistance;
                 if (target != currentTarget && !canCompete) continue;
+                // A later gameplay callback can invalidate an earlier visibility result.
+                verifiedTarget = null;
                 if (!target.CanInteract(observer) || !HasLineOfSight(target)) continue;
-                if (target == currentTarget) { currentEligible = true; currentDistance = distance; }
+                if (target == currentTarget) { verifiedTarget = target; currentEligible = true; currentDistance = distance; }
                 if (closest == null || target.Priority > closest.Priority || target.Priority == closest.Priority && distance < closestDistance)
                 {
                     closestDistance = distance;
@@ -266,7 +274,7 @@ namespace FrameWork
                 return;
             }
             bool visible = view.isActiveAndEnabled && currentTarget != null &&
-                currentTarget.isActiveAndEnabled && !currentTarget.IsDismissed && HasLineOfSight(currentTarget);
+                currentTarget.isActiveAndEnabled && !currentTarget.IsDismissed && (verifiedTarget == currentTarget || HasLineOfSight(currentTarget));
             if (!visible)
             {
                 view.SetVisible(false);

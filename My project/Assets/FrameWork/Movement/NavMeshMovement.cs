@@ -15,6 +15,7 @@ namespace FrameWork
 
         private NavMeshAgent agent;
         private Vector3 destination;
+        private float baseSpeed;
         private bool resetOnEnable;
         private bool restoreAgent;
         private MovementStatus requestStatus;
@@ -65,8 +66,10 @@ namespace FrameWork
                     (status == MovementStatus.Arrived && position.Equals(destination))) return true;
             }
 
+            if (requestStatus != MovementStatus.Pending) baseSpeed = agent.speed;
             if (!agent.SetDestination(position))
             {
+                agent.speed = baseSpeed;
                 Halt();
                 requestStatus = MovementStatus.Unreachable;
                 return false;
@@ -75,7 +78,7 @@ namespace FrameWork
             destination = position;
             resetOnEnable = false;
             requestStatus = MovementStatus.Pending;
-            agent.isStopped = false;
+            ApplyPlayback();
             return true;
         }
 
@@ -86,11 +89,19 @@ namespace FrameWork
             return true;
         }
 
+        protected override void ApplyPlayback()
+        {
+            if (requestStatus != MovementStatus.Pending || !IsBound) return;
+            agent.speed = baseSpeed * SpeedScale;
+            agent.isStopped = Paused;
+        }
+
         public override void Stop()
         {
             // Once stopped, the inactive backend no longer owns the agent's movement command.
             if (requestStatus == MovementStatus.Pending || resetOnEnable)
             {
+                if (agent != null) agent.speed = baseSpeed;
                 resetOnEnable = !IsBound;
                 if (!resetOnEnable) Halt();
             }
@@ -121,9 +132,10 @@ namespace FrameWork
 
         private void Halt()
         {
-            agent.isStopped = true;
             // ResetPath would complete an active OffMeshLink and move the agent instantly.
             if (!agent.isOnOffMeshLink) agent.ResetPath();
+            // ResetPath clears isStopped on Unity 6.
+            agent.isStopped = true;
             resetOnEnable = false;
         }
     }

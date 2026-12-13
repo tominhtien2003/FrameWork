@@ -105,6 +105,34 @@ namespace FrameWork
             PhysicsBufferFull = false;
         }
 
+        public static float HighestPriority(TargetScanHit hit) => hit.Marker != null ? hit.Marker.Priority : 0;
+        public static float LowestHealth(TargetScanHit hit) => hit.Marker != null ? -hit.Marker.HealthFraction : float.NaN;
+
+        /// <summary>Highest finite score wins. Ties favor the nearer candidate. Does not change CurrentTarget.</summary>
+        public bool TryFindBest(Func<TargetScanHit, float> score, out TargetScanHit best,
+            Predicate<TargetScanHit> filter = null)
+        {
+            if (score == null) throw new ArgumentNullException(nameof(score));
+            best = default;
+            if (!BeginScan()) return false;
+            float highest = float.NegativeInfinity;
+            try
+            {
+                for (int i = 0; i < hitCount; i++)
+                {
+                    if (!TryCandidate(i, false, out var hit, out Component _) || !PassesSight(hit)) continue;
+                    if (filter != null && !filter(hit)) continue;
+                    float value = score(hit);
+                    if (float.IsNaN(value) || float.IsInfinity(value) || hit.Target == null) continue;
+                    if (value < highest || value == highest && hit.SqrDistance >= best.SqrDistance) continue;
+                    best = hit;
+                    highest = value;
+                }
+                return best.Target != null;
+            }
+            finally { EndScan(); }
+        }
+
         public bool TryFindNearest(out TargetScanHit hit, Predicate<TargetScanHit> filter = null)
             => FindNearest(false, null, filter, out hit, out Component _);
 
@@ -256,20 +284,17 @@ namespace FrameWork
             hit = default;
             component = null;
             Component collider;
-            Component body;
             if (use2D)
             {
                 Collider2D value = hits2D[index];
                 if (value == null) return false;
                 collider = value;
-                body = value.attachedRigidbody;
             }
             else
             {
                 Collider value = hits3D[index];
                 if (value == null) return false;
                 collider = value;
-                body = value.attachedRigidbody;
             }
 
             Transform colliderTransform = collider.transform;
@@ -285,6 +310,9 @@ namespace FrameWork
                 if (component == null) return false;
             }
 
+            Component body = null;
+            if (marker == null && component == null)
+                body = use2D ? (Component)hits2D[index].attachedRigidbody : hits3D[index].attachedRigidbody;
             Transform target = marker != null ? marker.transform : component != null ? component.transform :
                 body != null ? body.transform : colliderTransform;
             if (target == ignoredRoot) return false;

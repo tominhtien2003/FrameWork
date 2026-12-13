@@ -1,7 +1,7 @@
 {
     "name": "FrameWork.Localization.Editor",
     "rootNamespace": "FrameWork.Editor",
-    "references": ["FrameWork"],
+    "references": ["FrameWork", "Unity.TextMeshPro"],
     "includePlatforms": ["Editor"],
     "autoReferenced": true
 }

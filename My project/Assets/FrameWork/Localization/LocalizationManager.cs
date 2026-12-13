@@ -17,6 +17,11 @@ namespace FrameWork
         private static Dictionary<string, string> active;
         private static SystemLanguage currentLanguage;
         private static bool notifying;
+        private static readonly Dictionary<SystemLanguage, TMPro.TMP_FontAsset> fonts = new();
+        public static TMPro.TMP_FontAsset CurrentFont
+        {
+            get { Warmup(); return fonts.TryGetValue(currentLanguage, out var font) ? font : null; }
+        }
 
         public static event Action<SystemLanguage> LanguageChanged;
 
@@ -39,6 +44,7 @@ namespace FrameWork
             active = null;
             currentLanguage = SystemLanguage.Unknown;
             notifying = false;
+            fonts.Clear();
             labels.Clear();
             refreshQueue.Clear();
             LanguageChanged = null;
@@ -73,6 +79,7 @@ namespace FrameWork
 
                 translations.Add(column.language, entries);
                 languages.Add(column.language);
+                if (column.font != null) fonts[column.language] = column.font;
             }
 
             SystemLanguage defaultLanguage = table.defaultLanguage;

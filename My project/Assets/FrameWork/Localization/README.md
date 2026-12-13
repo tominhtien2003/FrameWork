@@ -30,3 +30,8 @@ Nếu thiếu bản dịch, module thử ngôn ngữ mặc định rồi hiện 
 - Localized Text không có `Update`. Chỉ cập nhật khi bật, đổi ngôn ngữ, đổi key hoặc đổi số. Tránh gắn hai hệ thống khác nhau cùng ghi nội dung lên một label.
 - `SetNumber(float)` dùng định dạng của TMP, ví dụ `{0}` và `{0:0.00}`, không tạo chuỗi số trung gian. Giá trị phải hữu hạn và nằm giữa long.MinValue và long.MaxValue. Định dạng này không theo vùng và chỉ chính xác trong giới hạn của `float`. Dùng định dạng theo vùng riêng nếu cần dấu phân cách hàng nghìn hoặc số nguyên lớn. Gọi `ClearNumber()` để về chế độ văn bản thường.
 - TMP vẫn có thể cấp phát khi mở rộng buffer, tạo submesh fallback hoặc thêm ký tự vào font atlas động. Đo trên bản build với font và dữ liệu thực tế.
+
+
+## CSV và font
+
+Trong Inspector của LocalizationTable, chọn Import CSV để thay toàn bộ cột dịch. Dùng UTF-8 với dòng đầu key,English,Vietnamese và dòng tiếp theo ui.play,Play,Chơi. Tên cột phải khớp SystemLanguage, gồm ngôn ngữ mặc định. Đặt ô có dấu phẩy hoặc xuống dòng trong dấu nháy kép. Lặp hai dấu nháy kép để ghi một dấu nháy. Import lỗi giữ nguyên dữ liệu. Có thể Undo sau import. Dùng Kiểm tra bảng dịch để tìm key thiếu. Gán font TMP theo cột ngôn ngữ, cột không có font dùng font gốc của label. Import giữ font của ngôn ngữ còn lại.

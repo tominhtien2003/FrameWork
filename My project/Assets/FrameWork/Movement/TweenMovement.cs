@@ -58,6 +58,7 @@ namespace FrameWork
             tween = Tween.Position(target, start, position, duration, ease == Ease.Custom ? Ease.Linear : ease,
                     useUnscaledTime: useUnscaledTime)
                 .OnComplete(this, OnTweenCompleted);
+            ApplyPlayback();
             return tween.isAlive || status == MovementStatus.Arrived;
         }
 
@@ -73,6 +74,13 @@ namespace FrameWork
             if (tween.isAlive) tween.Stop();
             tween = default;
             status = MovementStatus.Idle;
+        }
+
+        protected override void ApplyPlayback()
+        {
+            if (!tween.isAlive) return;
+            tween.timeScale = SpeedScale;
+            tween.isPaused = Paused;
         }
 
         private void Complete()

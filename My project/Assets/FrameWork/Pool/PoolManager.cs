@@ -52,6 +52,7 @@ namespace FrameWork
         private readonly int[] autoReturnLookup;
 
         private int count;
+        private int firstCandidate;
         private int activeCount;
         private int autoReturnCount;
         private ulong nextActivationOrder;
@@ -59,6 +60,15 @@ namespace FrameWork
 
         public int Count => count;
         public int CountActive => activeCount;
+        public int PeakActive { get; private set; }
+        public int ExhaustionCount { get; private set; }
+        public bool WarnOnExhaustion { get; set; }
+        public void ResetStatistics()
+        {
+            PeakActive = activeCount;
+            ExhaustionCount = 0;
+            exhaustionWarningLogged = false;
+        }
         public int Capacity => objects.Length;
         public int ScheduledAutoReturnCount => autoReturnCount;
         public PoolExhaustionPolicy ExhaustionPolicy => exhaustionPolicy;
@@ -122,11 +132,23 @@ namespace FrameWork
 
         #region CREATE
 
-        private void Warmup(int amount)
+        private int warmupTarget;
+        private int warmupBudget;
+
+        /// <summary>Spread instantiation over pool updates. A zero target cancels work.</summary>
+        public void ScheduleWarmup(int targetCount, int perFrame = 1)
+        {
+            if (perFrame <= 0) throw new ArgumentOutOfRangeException(nameof(perFrame));
+            warmupTarget = Mathf.Clamp(targetCount, 0, Capacity);
+            warmupBudget = perFrame;
+        }
+
+        /// <summary>Ensure at least this many slots, capped by Capacity. Repeated calls are idempotent.</summary>
+        public void Warmup(int amount)
         {
             amount = Mathf.Clamp(amount, 0, objects.Length);
 
-            for (int i = 0; i < amount; i++)
+            for (int i = count; i < amount; i++)
             {
                 CreateAt(count);
             }
@@ -192,6 +214,15 @@ namespace FrameWork
         {
             obj = GetInactiveObject();
 
+            if (obj == null)
+            {
+                if (ExhaustionCount < int.MaxValue) ExhaustionCount++;
+                if (WarnOnExhaustion && ExhaustionCount == 1)
+                {
+                    exhaustionWarningLogged = true;
+                    Debug.LogWarning($"Pool [{typeof(T).Name}] reached capacity {Capacity}. Check PeakActive and ExhaustionCount.");
+                }
+            }
             if (obj == null &&
                 exhaustionPolicy == PoolExhaustionPolicy.ReuseOldest)
             {
@@ -203,14 +234,18 @@ namespace FrameWork
                 return false;
             }
 
-            Activate(obj);
+            if (!Activate(obj))
+            {
+                obj = null;
+                return false;
+            }
             exhaustionWarningLogged = false;
             return true;
         }
 
         private T GetInactiveObject()
         {
-            for (int i = 0; i < count; i++)
+            for (int i = firstCandidate; i < count; i++)
             {
                 if (returning[i]) continue;
                 if (activeLookup[i] >= 0)
@@ -219,12 +254,20 @@ namespace FrameWork
                     RemoveActive(i);
                 }
 
+                firstCandidate = i;
                 T obj = objects[i];
 
                 // Khôi phục slot nếu pooled object bị Destroy từ bên ngoài.
                 return obj != null ? obj : CreateAt(i);
             }
 
+            // A destroyed active item may still be in the skipped prefix.
+            for (int i = 0; i < firstCandidate; i++)
+            {
+                if (returning[i] || objects[i] != null) continue;
+                RemoveActive(i);
+                return CreateAt(i);
+            }
             return Create();
         }
 
@@ -266,23 +309,28 @@ namespace FrameWork
             return oldest;
         }
 
-        private void Activate(T obj)
+        private bool Activate(T obj)
         {
             int index = obj.PoolIndex;
 
             ResetAutoReturn(obj);
+            if (firstCandidate == index) firstCandidate++;
             activeLookup[index] = activeCount;
             activeIndices[activeCount] = index;
-            activationOrders[index] = NextActivationOrder();
+            ulong order = activationOrders[index] = NextActivationOrder();
             activeCount++;
+            if (activeCount > PeakActive) PeakActive = activeCount;
 
             try
             {
                 obj.ActivePool();
+                if (obj == null || activationOrders[index] != order) return false;
                 obj.OnGet();
+                return obj != null && activationOrders[index] == order;
             }
             catch
             {
+                if (activationOrders[index] != order) throw;
                 // Không để OnGet lỗi làm hỏng active tracking của pool.
                 if (activeLookup[index] >= 0)
                 {
@@ -383,7 +431,11 @@ namespace FrameWork
             finally
             {
                 try { if (obj != null) obj.DeActivePool(); }
-                finally { returning[objectIndex] = false; }
+                finally
+                {
+                    returning[objectIndex] = false;
+                    firstCandidate = Math.Min(firstCandidate, objectIndex);
+                }
             }
         }
 
@@ -411,6 +463,7 @@ namespace FrameWork
 
             activeIndices[lastSlot] = -1;
             activeLookup[objectIndex] = -1;
+            firstCandidate = Math.Min(firstCandidate, objectIndex);
             activationOrders[objectIndex] = 0;
             activeCount--;
         }
@@ -487,6 +540,7 @@ namespace FrameWork
 
         public void UpdateAutoReturns(float currentTime)
         {
+            if (count < warmupTarget) Warmup(count + Math.Min(warmupBudget, warmupTarget - count));
             for (int autoReturnSlot = autoReturnCount - 1;
                  autoReturnSlot >= 0;
                  autoReturnSlot--)

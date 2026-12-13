@@ -6,12 +6,21 @@ using UnityEngine;
 namespace FrameWork
 {
     [MovedFrom("FrameWork.DailyLogin")]
-    public sealed class DailyLoginManager : MonoBehaviour
+    public sealed class DailyLoginManager : MonoBehaviour, IRewardSource
     {
         [SerializeField] private DailyLoginConfig config;
         private static readonly Dictionary<string, DailyLoginManager> Owners = new Dictionary<string, DailyLoginManager>(StringComparer.Ordinal);
         private DailyLoginService _service;
         private string _saveKey;
+        private RewardJournal journal;
+        public bool CanRecover => !_claiming;
+        public string SaveKey => _saveKey ?? config?.SaveKey;
+        public PendingReward Pending { get { Initialize(); return journal.Read(); } }
+        public bool Acknowledge(int id)
+        {
+            Initialize();
+            return !_claiming && journal.Acknowledge(id);
+        }
         private bool _claiming;
         private float _nextDayCheck;
         
@@ -46,6 +55,7 @@ namespace FrameWork
             }
             var service = new DailyLoginService(config.Days, saved);
             _saveKey = config.SaveKey;
+            journal = new RewardJournal(_saveKey);
             _service = service;
             Owners[_saveKey] = this;
             _service.Changed += HandleChanged;
@@ -55,16 +65,24 @@ namespace FrameWork
         public bool Claim(int expectedDayIndex)
         {
             var deliver = RewardsClaimed;
-            if (_claiming || deliver == null) return false;
+            Initialize();
+            if (_claiming || journal.HasPending || !RewardJournal.HasSingleReceiver(deliver)) return false;
             _claiming = true;
+            _service.DeferChanges();
             try
             {
                 if (!_service.Claim(expectedDayIndex, out var rewards)) return false;
-                PlayerPrefs.Save();
+                Save();
+                int id = journal.Begin(PendingReward.Encode("login", expectedDayIndex, rewards));
                 deliver(expectedDayIndex, rewards);
+                journal.Acknowledge(id);
                 return true;
             }
-            finally { _claiming = false; }
+            finally
+            {
+                try { _service.PublishChanges(); }
+                finally { _claiming = false; }
+            }
         }
 
         public void Save()
@@ -80,7 +98,11 @@ namespace FrameWork
             _service.RefreshDay();
         }
 
-        private void HandleChanged() { Save(); Changed?.Invoke(); }
+        private void HandleChanged()
+        {
+            Save();
+            RewardJournal.Notify(Changed);
+        }
         private void OnApplicationPause(bool paused)
         {
             if (_service == null) return;

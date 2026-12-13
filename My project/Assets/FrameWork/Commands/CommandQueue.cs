@@ -1,4 +1,5 @@
 using System;
+using System.Buffers;
 using System.Collections.Generic;
 using System.Threading;
 using UnityEngine;
@@ -24,6 +25,7 @@ namespace FrameWork
         private sealed class Command
         {
             internal Func<CancellationToken, Task> Action;
+            internal Action SyncAction;
             internal CancellationToken Token;
             internal readonly CompletionSource Completion = NewCompletion();
         }
@@ -69,12 +71,15 @@ namespace FrameWork
         /// Bên gọi phải await hoặc xử lý Task trả về để nhận lỗi.
         /// </summary>
         public Task Enqueue(Func<CancellationToken, Task> action, CancellationToken cancellationToken = default)
+            => EnqueueCore(action, null, cancellationToken);
+
+        private Task EnqueueCore(Func<CancellationToken, Task> action, Action syncAction, CancellationToken cancellationToken)
         {
             CheckThread();
             if (disposed) throw new ObjectDisposedException(nameof(CommandQueue));
-            if (action == null) throw new ArgumentNullException(nameof(action));
+            if (action == null && syncAction == null) throw new ArgumentNullException(nameof(action));
             if (cancellationToken.IsCancellationRequested) return Task.FromCanceled(cancellationToken);
-            var command = new Command { Action = action, Token = cancellationToken };
+            var command = new Command { Action = action, SyncAction = syncAction, Token = cancellationToken };
             pending.Enqueue(command);
             if (!running)
             {
@@ -94,11 +99,7 @@ namespace FrameWork
         public Task Enqueue(Action action, CancellationToken cancellationToken = default)
         {
             if (action == null) throw new ArgumentNullException(nameof(action));
-            return Enqueue(token =>
-            {
-                action();
-                return Task.CompletedTask;
-            }, cancellationToken);
+            return EnqueueCore(null, action, cancellationToken);
         }
 
         /// <summary>Chờ hàng đợi hết việc; lỗi từng command được nhận qua Task do Enqueue trả về.</summary>
@@ -188,11 +189,15 @@ namespace FrameWork
                     try
                     {
                         cancellation.Token.ThrowIfCancellationRequested();
-                        Task task = command.Action(cancellation.Token);
+                        if (command.SyncAction != null) command.SyncAction();
+                        else
+                        {
+                            Task task = command.Action(cancellation.Token);
 #if !UNITASK
-                        if (task == null) throw new InvalidOperationException("Command phải trả về Task hợp lệ.");
+                            if (task == null) throw new InvalidOperationException("Command phải trả về Task hợp lệ.");
 #endif
-                        await task;
+                            await task;
+                        }
                         cancellation.Token.ThrowIfCancellationRequested();
                     }
                     finally
@@ -219,17 +224,24 @@ namespace FrameWork
                 SetCompleted(command.Completion);
         }
 
-        private Command[] TakePending()
+        private ArraySegment<Command> TakePending()
         {
-            if (pending.Count == 0) return Array.Empty<Command>();
-            var snapshot = pending.ToArray();
+            if (pending.Count == 0) return default;
+            var buffer = ArrayPool<Command>.Shared.Rent(pending.Count);
+            pending.CopyTo(buffer, 0);
+            var snapshot = new ArraySegment<Command>(buffer, 0, pending.Count);
             pending.Clear();
             return snapshot;
         }
 
-        private static void CompleteCanceled(Command[] commands)
+        private static void CompleteCanceled(ArraySegment<Command> commands)
         {
-            foreach (var command in commands) command.Completion.TrySetCanceled();
+            if (commands.Count == 0) return;
+            try
+            {
+                foreach (var command in commands) command.Completion.TrySetCanceled();
+            }
+            finally { ArrayPool<Command>.Shared.Return(commands.Array, clearArray: true); }
         }
 
         private static async Task WaitNextFrameAsync()

@@ -208,6 +208,14 @@ namespace FrameWork
             runner = host.AddComponent<AsyncWaitRunner>();
         }
 
+        private static void RemoveRequest(int index)
+        {
+            // No ordering contract. The swapped request was already checked or added during this tick.
+            int last = requests.Count - 1;
+            if (index != last) requests[index] = requests[last];
+            requests.RemoveAt(last);
+        }
+
         internal static void Tick()
         {
             // Chỉ xử lý các yêu cầu đã có lúc bắt đầu frame, kể cả khi điều kiện thêm yêu cầu mới.
@@ -216,7 +224,7 @@ namespace FrameWork
                 var request = requests[i];
                 if (request.Token.IsCancellationRequested)
                 {
-                    requests.RemoveAt(i);
+                    RemoveRequest(i);
                     request.Completion.TrySetCanceled(request.Token);
                     continue;
                 }
@@ -229,23 +237,23 @@ namespace FrameWork
                     // Điều kiện có thể hủy token ngay trong lần kiểm tra này.
                     if (request.Token.IsCancellationRequested)
                     {
-                        requests.RemoveAt(i);
+                        RemoveRequest(i);
                         request.Completion.TrySetCanceled(request.Token);
                     }
                     else if (done)
                     {
-                        requests.RemoveAt(i);
+                        RemoveRequest(i);
                         request.Completion.TrySetResult(true);
                     }
                     else if (Now(true) >= request.TimeoutAt)
                     {
-                        requests.RemoveAt(i);
+                        RemoveRequest(i);
                         request.Completion.TrySetException(new TimeoutException("Đã hết thời gian chờ điều kiện."));
                     }
                 }
                 catch (Exception exception)
                 {
-                    requests.RemoveAt(i);
+                    RemoveRequest(i);
                     request.Completion.TrySetException(exception);
                 }
             }
