@@ -1,4 +1,8 @@
-# Framework Hub 1.3.0
+# Framework Hub 2.3.0
+
+## Kiểm tra dữ liệu thưởng
+
+Tools/FrameWork/Health Check quét cả object inactive trong các scene đang tải, kể cả template. DailyLogin, DailyTask và Wheel cần config và SaveKey riêng. Kiểm tra cả hậu tố .pending, .sequence và riêng Wheel có .used, .day. Báo cáo chỉ đọc. Xác nhận các instance thực sự chạy cùng lúc trước khi đổi khóa và lập kế hoạch chuyển dữ liệu cũ.
 
 ## AI Agents
 
@@ -95,3 +99,31 @@ Unity 6000.6.9f1 Windows, project import tạm có ZString, TMP Essential Resour
 | 12 Hồi quy | 88/88 | 163/163 |
 
 Giai đoạn 7 sửa hai lỗi thiết lập scene test chưa lưu. Giai đoạn 10 sửa lỗi biên dịch API reference cũ. Giai đoạn 12 so khớp SHA-256 của 313 file nguồn, assembly, JSON, scene và prefab. Project UPM riêng không ZString dùng bộ test Hub chép sang Assets, đạt 17/17 lúc cài và 18/18 sau cập nhật. Chưa chạy toàn bộ Play Mode trên UPM, Unity 6000.3.29f1, thiết bị, SDK thật, kiểm tra trực tiếp mọi nút Editor hay mô phỏng lỗi ổ đĩa giữa quá trình ghi.
+
+## Bảng dữ liệu
+
+Mở Game Data Editor từ Hub. Dùng cột đầu id, ví dụ Knight_1. Tên GameIds được dành cho lớp sinh mã. Cột num_ dùng số hữu hạn với dấu chấm thập phân. Cột ref_ trỏ tới id cùng bảng hoặc để trống. Xem trước tăng trưởng theo giá trị đầu nhân hệ số lũy thừa số thứ tự từ 0. Xuất một lớp GameIds cho mỗi assembly để tránh trùng tên. Bản sao khi ghi đè nằm trong Library/FrameWorkDataBackups.
+
+Để bật kiểm tra tự động trước build, lưu bảng dưới Assets với đuôi .table.csv hoặc .table.json. Config Validator chạy cùng quy tắc theo yêu cầu.
+
+## Hub 2.0
+
+Module Dashboard hiển thị phụ thuộc và service trong Play Mode. Chọn các nhóm muốn giữ và mở Installer từ repo nguồn. Bật Cập nhật và Thay bộ module để gỡ các nhóm còn lại. Chạy Xem trước rồi kiểm tra code, prefab và scene của game. Lệnh tương ứng dùng -Update -ReplaceModules -Modules kèm tên nhóm. Chỉ hỗ trợ cây file có chỉ mục nguyên vẹn. Installer sao lưu thư mục cũ. Package dùng chung vẫn được giữ.
+
+Game Generator tạo khung mới tại Assets/0_Game theo preset. Tên bắt đầu bằng chữ ASCII hoặc dấu gạch dưới. Trình tạo giữ nguyên thư mục đã tồn tại. Mỗi khung có scene, prefab, config, lớp feature, tài liệu và test riêng.
+
+## AI Development
+
+Chọn asset trong Project, nhập nhiệm vụ rồi tạo bản xem trước. Quan hệ phụ thuộc dựa trên AssetDatabase, không suy ra mọi lời gọi C#. Không gửi dữ liệu tới dịch vụ ngoài. Kiểm tra nội dung trước khi đồng bộ .ai/FRAMEWORK_CONTEXT.md. Test sinh ra trả Inconclusive cho tới khi thay bằng kiểm chứng thực tế.
+
+CI có thể dùng -batchmode -quit -executeMethod FrameWork.Installer.Hub.ReviewGame để rà soát Coding Rules và bảng dữ liệu. Mọi phát hiện đều làm lệnh thất bại, kể cả mức Info. Báo cáo nằm trong Library/FrameWorkReview.txt. Trên 6.3 cần .NET SDK 8 trong PATH.
+
+## Template chơi thử
+
+Khi đã cài Features, Game Generator gắn TemplatePlayground và config CSV vào prefab. Chọn một trong bảy preset và chạy Scenes/Main.unity. Xem Features/README.md cho cách chơi. Nếu thiếu Features, chỉ sinh khung. Không tự động đổi Build Settings.
+
+## Kiểm tra phát hành
+
+Tools/FrameWork/Release Check ghi Library/FrameWorkRelease.txt. Kiểm tra scene, cấu hình bảng, Android ARM64 IL2CPP và dấu hiệu provider giả. Dò theo tên file chỉ là cảnh báo, vẫn cần thử SDK thật. Khi build, Library/FrameWorkBuild.txt ghi kích thước đầu ra và danh sách phụ thuộc từ scene đã bật.
+
+Gắn DeviceBenchmark vào scene thử của Development Build. Sau 60 frame làm nóng, bộ đo thu 300 frame, xuất JSON FrameWorkBenchmark-*.json ở Application.persistentDataPath. Giá trị -1 nghĩa là bộ đếm không khả dụng hoặc không đủ mẫu. Kiểm tra lại trên thiết bị mục tiêu. Không bật benchmark trong bản phát hành.

@@ -1,6 +1,6 @@
 # Unity FrameWork
 
-Cập nhật ngày 17/12/2026. Đọc file này khi bắt đầu phiên mới để biết framework có gì, tìm code ở đâu, mở scene nào và tiếp tục phần nào. Các đường dẫn trong bảng module tính từ `My project/Assets/FrameWork`.
+Cập nhật ngày 18/12/2026. Đọc file này khi bắt đầu phiên mới để biết framework có gì, tìm code ở đâu, mở scene nào và tiếp tục phần nào. Các đường dẫn trong bảng module tính từ `My project/Assets/FrameWork`.
 
 ## Project và điểm vào
 
@@ -16,7 +16,7 @@ Cập nhật ngày 17/12/2026. Đọc file này khi bắt đầu phiên mới đ
 
 ## Mang FrameWork sang project khác
 
-Xem [Framework Hub 1.3.0](FRAMEWORK_HUB.md) cho quy trình cài Assets hoặc UPM nhúng, quét project, Auto Setup, sửa reference, sinh tài liệu AI và cài 15 vai trò Codex từ tab AI Agents. Hub dùng chung Tools/Installer/Modules.json với importer. GameBootstrap.Context cung cấp ServiceScope có thể lồng nhau cho service do game sở hữu.
+Xem [Framework Hub 2.3.0](FRAMEWORK_HUB.md) cho quy trình cài Assets hoặc UPM nhúng, quét project, Auto Setup, sửa reference, sinh tài liệu AI và cài 15 vai trò Codex từ tab AI Agents. Hub dùng chung Tools/Installer/Modules.json với importer. GameBootstrap.Context cung cấp ServiceScope có thể lồng nhau cho service do game sở hữu.
 
 Mở Tools/FrameWork/Installer trên Windows với PowerShell 7 hoặc dùng script. Chọn nhóm bằng -Modules, mặc định Full có cả test. -EnableBackends thêm versionDefines. -Update dành cho bản có chỉ mục do Installer tạo, kiểm tra file sửa cục bộ và sao lưu asset cũ. Không có -Update thì script dừng nếu đã cài.
 
@@ -31,6 +31,10 @@ Trên Windows, đóng Unity của project đích rồi chạy từ thư mục g�
 - PrimeTween 1.4.10 dùng tarball trong `LocalPackages` của **project đích** khi cần cài mới. UniTask và ZString dùng commit đã khóa của project này và cần Git/mạng nếu Unity chưa cache. uGUI, TMP (riêng trên Unity 2022.3) và Test Framework dùng mặc định theo dòng Unity nếu còn thiếu.
 - Mở lại Unity để resolve package. Nếu project chưa có font mặc định của TMP và muốn dùng prefab UI mẫu, import **TMP Essential Resources**. Kiểm tra Console trước khi chạy scene mẫu. Với scene tổng quát, dùng URP nếu muốn hiển thị như repo mẫu.
 - Script giữ cấu hình render, input, phiên bản Unity và các define của project đích. Nếu cần backend PrimeTween hoặc UniTask ở các API có điều kiện, bật `PRIME_TWEEN` hoặc `UNITASK` cho build target muốn dùng. Spine vẫn bật riêng theo README của module.
+
+## Roadmap 2.3
+
+Hub có Game Data Editor, Config Validator, Game Generator, Module Dashboard và AI Development. Khi có Features, sinh một trong bảy mẫu chơi thử và dùng Game Balance Simulator. Xem [hướng dẫn Features](My%20project/Assets/FrameWork/Features/README.md) cho Combat, Ability, Interaction, Progression, Upgrade, Shop, Loot, Quest, Offline Reward, CraftRecipe, ProductionQueue và template. Release Check và DeviceBenchmark hỗ trợ kiểm tra phát hành. Xem [kết quả theo giai đoạn](ROADMAP_2_3.md).
 
 ## Nền tảng runtime
 
@@ -150,6 +154,8 @@ Phạm vi là rà soát tĩnh theo module và đo một số luồng trong Unity
 
 ## Trạng thái xác minh
 
+- 18/12/2026 — [Rà soát sau roadmap 2.3](FRAMEWORK_REVIEW_2026-12-18.md). Unity 6000.3.29f1 đạt 150/150 Edit Mode, 216/216 Play Mode và test importer. Chặn khóa thưởng hỏng, xác minh profile cloud, hoãn xác nhận IAP khi dispose, sửa warm-up, kiểm tra template và đo GC có đối chứng.
+
 - 17/12/2026 — Coding Rules qua 98/98 Edit Mode và 163/163 Play Mode trên Assets, 28/28 test Hub trên UPM không ZString kể cả sau khi sinh và biên dịch bốn template. Xem FRAMEWORK_HUB.md để biết giới hạn và kết quả từng mốc.
 
 - 17/12/2026 — Framework Hub qua 88/88 Edit Mode, 163/163 Play Mode trên bản Assets. Bản UPM nhúng không ZString qua 18/18 test Hub sau cập nhật. Chi tiết từng mốc và giới hạn trong FRAMEWORK_HUB.md.
@@ -176,7 +182,7 @@ Phạm vi là rà soát tĩnh theo module và đo một số luồng trong Unity
 
 ## Nên làm tiếp hôm nay
 
-Kiểm tra trên Unity 6000.3.29f1 và thiết bị IL2CPP, đo GC với mẫu đối chứng hợp lệ. Kiểm tra migration trên bản sao dữ liệu game trước khi chuyển từng module sang SaveService. Thử provider thật trên môi trường sandbox của nhà cung cấp.
+Đã chạy Edit và Play Mode trên Unity 6000.3.29f1. Đo DeviceBenchmark trên thiết bị IL2CPP, kiểm tra migration trên bản sao dữ liệu game trước khi chuyển từng module sang SaveService. Thử provider thật trên môi trường sandbox của nhà cung cấp.
 
 ## Dùng cho phiên sau
 
@@ -189,6 +195,41 @@ Mỗi chat mới trong repo này bắt đầu bằng việc đọc toàn bộ fi
 - Giữ lại bản build người dùng yêu cầu nhận. Giữ scene mẫu và mã nguồn test trong repo.
 
 ## Nhật ký thay đổi
+
+- 18/12/2026 — Chuẩn bị commit Framework 2.3.0, các bản sửa sau review, test, tài liệu và ZIP. Giữ cấu hình camera URP của Game Systems Playground có trong ZIP. Không đưa UniversalRenderPipelineGlobalSettings.asset và SceneTemplateSettings.json vào commit. Cập nhật tổng quan và .ai/PROGRESS.md.
+
+- 18/12/2026 — Tạo FrameWork-2.3.0-Installer.zip nội bộ, gồm Install.cmd, Setup.ps1, README.txt, Import-FrameWork.ps1, FRAMEWORK_HUB.md, nguồn FrameWork kèm meta và PrimeTween. Đã giải nén, chạy Setup.ps1 với đường dẫn có khoảng trắng, xác nhận 6 nhóm Assets không kèm test và tarball. Đã dọn KitCheck1218. Chưa mở Unity trên bản cài này. Cập nhật .ai/PROGRESS.md và tổng quan.
+
+### 18/12/2026 — Rà soát sau 10 giai đoạn
+
+- Sửa SaveService, PurchaseService, PendingReward, DailyLoginManager, DailyTaskManager, LuckyWheelService, PopupWheelLuckySimple, PoolManager, Combat, MovementController và ActionTemplates. Sửa Health, ReuseResolver, ProjectScanner, GameConfigValidator, GameTable và Import-FrameWork.ps1.
+- Thêm PoolWarmupRegressionTests và meta. Mở rộng CombatInteractionTests, ReviewGameplayTests, RewardSafetyTests, RoadmapPhase2Tests, RoadmapPhase5Tests, RuntimeAllocationTests, TemplateTests, GameTableTests, Test-FrameWorkImport.ps1. Tạo FRAMEWORK_REVIEW_2026-12-18.md, sửa tổng quan và .ai/{PROGRESS,TASKS,BUGS,LESSONS}. Đã dọn Review1218 gồm project thử, PrefsProbe, log, XML, dữ liệu profiler và các fixture importer. Kết quả và phần còn chờ ở báo cáo trên.
+
+- 17/12/2026 — Roadmap 10/10 v2.3. Thêm ReleaseCheck, ReleaseTests, DeviceBenchmark, DeviceBenchmarkTests và meta, ROADMAP_2_3.md. Sửa TemplatePlayground, TemplateTests, InventoryService, QuestService, QuestProductionTests, README Features, Modules.json, ProjectSettings.asset (define Android), FRAMEWORK_HUB.md, tổng quan và .ai/{ARCHITECTURE,DECISIONS,BUGS,LESSONS,PROGRESS,TASKS}. Đã sửa đọc CSV, chặn nhận online, cache GUIStyle, sửa bộ đếm Unity 6.3 và báo cáo dung lượng APK. Android Edit 157/157, Play 202/202 trong Editor, 339 file khớp SHA-256, build ARM64 IL2CPP thử thành công. Đã dọn Roadmap1217Ten gồm probe, game mẫu sinh tạm, bản sao cấu hình, cache, log, XML, APK và đầu ra tạm của importer. Chưa thử thiết bị, SDK thật hoặc migration dữ liệu người chơi.
+
+- 17/12/2026 — Roadmap 9/10 v2.2. Thêm Features/TemplatePlayground, ActionTemplates, EconomyTemplates, TemplateTests và meta. Sửa GameGenerator, Modules.json, README Features và FRAMEWORK_HUB.md. Sinh 7 game và probe tạm trong bản sao, Edit 155/155, Play 199/199 gồm khởi tạo prefab và kiểm tra config.
+
+- 17/12/2026 — Roadmap 8/10 v2.1. Thêm ContextBuilder, DevelopmentPanel, DevelopmentTests và meta. Sửa HubWindow, CodingAnalyzer, Modules.json, FRAMEWORK_HUB.md. Edit Mode 148/148. Chưa chạy lệnh CI riêng.
+
+- 17/12/2026 — Roadmap 7/10 v2.0. Thêm GameGenerator, ModuleDashboard, GeneratorTests và meta. Sửa HubWindow, InstallerWindow, Modules.json, hai script PowerShell cài và test, FRAMEWORK_HUB.md. Sửa tạo scene additive khi chưa lưu và khi đã active. Installer đạt, sinh DemoRunner bằng probe tạm, Edit 140/140 gồm một test game sinh ra.
+
+- 17/12/2026 — Roadmap 6/10 v1.9. Thêm Features/BalanceSimulator, Editor/BalanceWindow, WheelSimulation, asmdef Editor, BalanceTests, WheelSimulationTests và meta. Sửa asmdef test Editor, README Features và Modules.json. Installer đạt, 132/132 Edit, 188/188 Play.
+
+- 17/12/2026 — Roadmap 5/10 v1.8. Thêm QuestService, ProductionQueue, QuestProductionTests và meta, sửa InventoryService, README Features, Modules.json. Chặn bỏ qua thời gian, item không tồn tại và ghi mốc sau lỗi. Play Mode 180/180.
+
+- 17/12/2026 — Roadmap 4/10 v1.7. Thêm ShopService, Progression, ShopProgressionTests và meta, cập nhật InventoryService, README Inventory và Features, Modules.json. Sửa lỗi nhận đơn kỳ cũ bằng lưu period cùng giao dịch. Play Mode 174/174 sau sửa.
+
+- 17/12/2026 — Roadmap 3/10 v1.6. Thêm Features/Combat, InteractionService, Tests/Runtime/CombatInteractionTests và meta. Cập nhật README Features, Modules.json. Play Mode 169/169.
+
+- 17/12/2026 — Roadmap 2/10 v1.5. Thêm GameTable, GameDataWindow, GameConfigValidator, GameTableTests kèm meta, sửa HubWindow, Modules.json, FRAMEWORK_HUB.md và bộ nhớ. Edit Mode 131/131 trên 6000.3.29f1. Chưa thao tác cửa sổ thủ công.
+
+### 17/12/2026 — Roadmap 1/10
+
+- v1.4 sửa Health, Modules.json, HubTests, SaveService, RoadmapPhase2Tests, README Foundation, FRAMEWORK_HUB.md, tổng quan và .ai/{BUGS,LESSONS,PROGRESS,TASKS}. Bảo vệ nhập số nguyên, kiểm tra SaveKey, sửa CS1061 trên 6.3. Test importer đạt. Bản sao Roadmap1217Ten trên Unity 6000.3.29f1 đạt 119/119 Edit và 163/163 Play sau khi tạo lại ProjectSettings thử và dùng SDK 8 trên PATH.
+
+### 17/12/2026 — Đề xuất sau Hub 1.3.0
+
+- Đồng bộ .ai/PROGRESS.md với kết quả đã ghi và bổ sung mục nhật ký này. Đã đọc Health.cs và hướng dẫn Hub. Chưa thay đổi mã hoặc chạy lại Unity.
 
 ### 17/12/2026 — Framework Hub 1.3.0, AI Agents
 

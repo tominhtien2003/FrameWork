@@ -14,11 +14,24 @@ namespace FrameWork.Installer
         enum Modules { Core=1, Gameplay=2, Foundation=4, Base=8, Features=16, Integrations=32 }
         Modules modules = Modules.Foundation;
         bool full = true, embedded, update, fallback, backends, busy;
+        bool replaceModules;
         string target = "", report = "";
         Vector2 scroll;
 
         [MenuItem("Tools/FrameWork/Installer")]
         static void Open() => GetWindow<InstallerWindow>("FrameWork Installer");
+
+        public static void Configure(string[] ids, bool upgrade)
+        {
+            var window = GetWindow<InstallerWindow>("FrameWork Installer");
+            if (window.busy) return;
+            window.full = false;
+            window.modules = (Modules)Enum.Parse(typeof(Modules), string.Join(",", Hub.Resolve(ids)));
+            window.update = upgrade;
+            window.replaceModules = false;
+            window.report = "";
+            window.Repaint();
+        }
 
         void OnGUI()
         {
@@ -39,12 +52,17 @@ namespace FrameWork.Installer
                 if (!full) modules = (Modules)EditorGUILayout.EnumFlagsField("Module", modules);
                 EditorGUILayout.HelpBox("Cần PowerShell 7 trong PATH. Integrations cần Foundation và Features. Features cần Base. Base cần Core và Gameplay. Script tự thêm các phụ thuộc.", MessageType.Info);
                 update = EditorGUILayout.Toggle("Cập nhật + sao lưu", update);
+                replaceModules = update && EditorGUILayout.Toggle("Thay bộ module", replaceModules);
+                if (replaceModules)
+                    EditorGUILayout.HelpBox("Gỡ các nhóm và test ngoài lựa chọn. Kiểm tra phụ thuộc của game trước khi áp dụng.", MessageType.Warning);
                 fallback = EditorGUILayout.Toggle("Bỏ qua ZString", fallback);
                 backends = EditorGUILayout.Toggle("UNITASK / PRIME_TWEEN", backends);
                 using (new EditorGUI.DisabledScope(!Directory.Exists(target) || (!full && modules == 0)))
                 {
                     if (GUILayout.Button("Xem trước")) Run(script, true);
-                    if (GUILayout.Button("Áp dụng")) Run(script, false);
+                    if (GUILayout.Button("Áp dụng") && (!replaceModules ||
+                        EditorUtility.DisplayDialog("Thay bộ module", "Sao lưu và thay bộ module tại " + target + "?", "Thay", "Hủy")))
+                        Run(script, false);
                 }
             }
             scroll = EditorGUILayout.BeginScrollView(scroll);
@@ -59,6 +77,7 @@ namespace FrameWork.Installer
             var selection = full ? "Full" : (modules & (Modules)63).ToString().Replace(" ", "");
             var args = $"-NoProfile -NonInteractive -File \"{script}\" -ProjectPath \"{target}\" -Modules \"{selection}\""
                 + (embedded ? " -EmbeddedPackage" : "") + (update ? " -Update" : "") + (fallback ? " -WithoutZString" : "")
+                + (replaceModules ? " -ReplaceModules" : "")
                 + (backends ? " -EnableBackends" : "") + (preview ? " -WhatIf" : "");
             try
             {

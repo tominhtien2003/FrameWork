@@ -54,8 +54,38 @@ namespace FrameWork
             }
         }
 
-        public int Remaining => IsNewDay(out _) ? Mathf.Max(0, config.FreeSpins)
-            : Mathf.Max(0, config.FreeSpins - PlayerPrefs.GetInt(usedKey, 0));
+        public int Remaining
+        {
+            get
+            {
+                if (!TryCounter(usedKey, out int used)) return 0;
+                if (config.ResetFreeSpinsDaily)
+                {
+                    if (!TryDay(out int day)) return 0;
+                    if (GameTime.DayKey > day) used = 0;
+                }
+                return Mathf.Max(0, config.FreeSpins - used);
+            }
+        }
+
+        internal bool ValidCounters => TryCounter(usedKey, out _) && (!config.ResetFreeSpinsDaily || TryDay(out _));
+
+        private static bool TryCounter(string key, out int value)
+        {
+            value = 0;
+            if (!PlayerPrefs.HasKey(key)) return true;
+            value = PlayerPrefs.GetInt(key, -1);
+            return value >= 0 && string.IsNullOrEmpty(PlayerPrefs.GetString(key, ""));
+        }
+
+        private bool TryDay(out int day)
+        {
+            if (!TryCounter(dayKey, out day)) return false;
+            if (day == 0) return !PlayerPrefs.HasKey(dayKey);
+            int year = day / 10000, month = day / 100 % 100, date = day % 100;
+            return year >= 1 && year <= 9999 && month >= 1 && month <= 12 &&
+                date >= 1 && date <= DateTime.DaysInMonth(year, month);
+        }
 
         private bool IsNewDay(out int today)
         {
@@ -76,6 +106,8 @@ namespace FrameWork
 
         public int Spin(bool free)
         {
+            if (!Journal.CanBegin || !ValidCounters || (free && Remaining <= 0))
+                throw new InvalidOperationException("Reward journal or spin unavailable.");
             double pick = UnityEngine.Random.value * totalWeight;
             int index = -1;
             for (int i = 0; i < weights.Length; i++)

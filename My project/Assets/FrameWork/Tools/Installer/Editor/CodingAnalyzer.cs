@@ -68,6 +68,20 @@ namespace FrameWork.Installer
             return Analyze(p,paths,paths.Select(File.ReadAllText).ToArray());
         }
 
+        // CI: -batchmode -quit -executeMethod FrameWork.Installer.Hub.ReviewGame
+        public static void ReviewGame()
+        {
+            var findings = ValidateGame(CodingConfig.Load());
+            var tables = GameConfigValidator.ValidateFiles(AssetDatabase.GetAllAssetPaths()
+                .Where(path => path.StartsWith("Assets/", StringComparison.Ordinal)));
+            var lines = findings.Select(item => item.path + ":" + item.line + " " + item.id + " " + item.message)
+                .Concat(tables).ToArray();
+            File.WriteAllLines("Library/FrameWorkReview.txt", lines);
+            if (lines.Length > 0)
+                throw new InvalidOperationException("Review game: " + lines.Length + " findings. See Library/FrameWorkReview.txt");
+            UnityEngine.Debug.Log("FrameWork review passed.");
+        }
+
         [MenuItem("Tools/FrameWork/Code Validator")]
         static void ValidateScripts()
         {

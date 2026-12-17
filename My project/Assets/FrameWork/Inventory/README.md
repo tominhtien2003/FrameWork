@@ -16,3 +16,4 @@ if (inventory.TrySpend("gem", 2))
 - Snapshot JSON version 1 lưu số lượng và biên nhận cùng một khóa PlayerPrefs. Ghi có cấp phát và gọi Save. Dùng cho giao dịch, tránh ghi mỗi frame. Không ghi thêm vào DataController.UserMoney nếu coin đã thuộc Inventory.
 - Giữ catalog tương thích khi cập nhật game. JSON hỏng, thiếu item trong catalog hoặc đổi giới hạn khiến kho cũ vượt capacity sẽ báo InvalidOperationException và giữ dữ liệu cũ. Sao lưu và chuyển đổi profile trước khi thay schema.
 - Xem [Reward System](../Rewards/README.md) để cấp nhiều item cùng giao dịch.
+TryExchange ghi số dư và đơn cùng snapshot. Dành fw.exchange/ cho giao dịch. Mỗi nguồn giữ kỳ gần nhất và ID tăng liên tiếp từ 1. Kỳ cũ hoặc ID lặp trả false. Không dùng bản cũ ghi lại snapshot có kỳ vì bản cũ không giữ trường period.

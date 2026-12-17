@@ -71,7 +71,7 @@ namespace FrameWork
         {
             var deliver = RewardsClaimed;
             Initialize();
-            if (_claiming || journal.HasPending || !RewardJournal.HasSingleReceiver(deliver)) return false;
+            if (_claiming || !journal.CanBegin || !RewardJournal.HasSingleReceiver(deliver)) return false;
             _claiming = true;
             _service.DeferChanges();
             try

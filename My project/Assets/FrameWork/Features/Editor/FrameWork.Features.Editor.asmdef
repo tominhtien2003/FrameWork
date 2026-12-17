@@ -1,0 +1,5 @@
+{
+    "name": "FrameWork.Features.Editor",
+    "references": ["FrameWork", "FrameWork.Features"],
+    "includePlatforms": ["Editor"]
+}

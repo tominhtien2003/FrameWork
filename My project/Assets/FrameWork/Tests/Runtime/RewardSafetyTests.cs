@@ -30,6 +30,8 @@ namespace FrameWork.Tests
             PlayerPrefs.DeleteKey(key);
             PlayerPrefs.DeleteKey(key + ".pending");
             PlayerPrefs.DeleteKey(key + ".sequence");
+            PlayerPrefs.DeleteKey(key + ".used");
+            PlayerPrefs.DeleteKey(key + ".day");
             UnityEngine.Random.state = random;
         }
 
@@ -139,6 +141,105 @@ namespace FrameWork.Tests
                 manager.Save();
                 Assert.AreEqual(corrupt, PlayerPrefs.GetString(key));
             }
+        }
+
+        private void AssertBlocked(Action attempt)
+        {
+            string sequence = key + ".sequence";
+            PlayerPrefs.DeleteKey(sequence);
+            PlayerPrefs.SetString(sequence, "bad");
+            Assert.IsTrue(PlayerPrefs.HasKey(sequence), "Missing test sequence");
+            Assert.AreEqual("bad", PlayerPrefs.GetString(sequence));
+            attempt();
+            Assert.AreEqual("bad", PlayerPrefs.GetString(sequence));
+            Assert.IsFalse(PlayerPrefs.HasKey(key + ".pending"));
+            PlayerPrefs.DeleteKey(sequence);
+            foreach (int value in new[] { -1, 0, int.MaxValue })
+            {
+                PlayerPrefs.SetInt(sequence, value);
+                attempt();
+                Assert.AreEqual(value, PlayerPrefs.GetInt(sequence, 123));
+                Assert.IsFalse(PlayerPrefs.HasKey(key + ".pending"));
+            }
+        }
+
+        [Test]
+        public void InvalidSequencePreservesLogin()
+        {
+            ConfigureLogin();
+            var manager = CreateManager<DailyLoginManager>();
+            int claims = 0;
+            manager.RewardsClaimed += (_, rewards) => claims++;
+            Assert.IsTrue(manager.Service.CanClaim);
+            AssertBlocked(() => Assert.IsFalse(manager.Claim(0)));
+            Assert.AreEqual(0, claims);
+            Assert.IsTrue(manager.Service.CanClaim);
+        }
+
+        [Test]
+        public void InvalidSequencePreservesCompletedTaskAndStars()
+        {
+            ConfigureTasks();
+            var manager = CreateManager<DailyTaskManager>();
+            int claims = 0;
+            manager.TaskRewardsClaimed += (_, rewards) => claims++;
+            manager.RewardClaimed += (_, amount) => claims++;
+            Assert.IsTrue(manager.Service.AddProgress("steps"));
+            AssertBlocked(() => Assert.IsFalse(manager.ClaimTask(0, "walk")));
+            Assert.IsTrue(manager.Service.CanClaim(0, "walk"));
+            PlayerPrefs.DeleteKey(key + ".sequence");
+            Assert.IsTrue(manager.ClaimTask(0, "walk"));
+            AssertBlocked(() => Assert.IsFalse(manager.ClaimReward()));
+            Assert.AreEqual(1, claims);
+            Assert.AreEqual(1, manager.Service.CaptureState().Stars);
+        }
+
+        [Test]
+        public void InvalidWheelCountersBlockFreeAndAdSpinsWithoutOverwrite()
+        {
+            host = new GameObject("Wheel", typeof(RectTransform));
+            var settings = ScriptableObject.CreateInstance<LuckyWheelConfig>();
+            config = settings;
+            var wheel = RuntimeAllocationTests.CreateWheel(host, settings, 1, new TaskReward { Key = "coin", Amount = 1 });
+            key = settings.SaveKey;
+            int ads = 0;
+            wheel.AdRequested += _ => ads++;
+            wheel.RewardsReady += (_, items) => { };
+            PlayerPrefs.SetInt(key + ".used", -1);
+            Assert.AreEqual(0, wheel.RemainingFreeSpins);
+            wheel.Spin();
+            Assert.IsFalse(wheel.IsBusy);
+            Assert.AreEqual(-1, PlayerPrefs.GetInt(key + ".used"));
+            PlayerPrefs.DeleteKey(key + ".used");
+            settings.ResetFreeSpinsDaily = true;
+            PlayerPrefs.SetInt(key + ".day", 20260230);
+            wheel.Spin();
+            Assert.IsFalse(wheel.IsBusy);
+            Assert.AreEqual(20260230, PlayerPrefs.GetInt(key + ".day"));
+            Assert.AreEqual(0, ads);
+            PlayerPrefs.DeleteKey(key + ".day");
+            Assert.IsTrue(wheel.CanStartSpin);
+        }
+
+        [Test]
+        public void InvalidSequencePreservesFreeSpin()
+        {
+            host = new GameObject("Wheel", typeof(RectTransform));
+            var settings = ScriptableObject.CreateInstance<LuckyWheelConfig>();
+            config = settings;
+            var wheel = RuntimeAllocationTests.CreateWheel(host, settings, 1, new TaskReward { Key = "coin", Amount = 1 });
+            key = settings.SaveKey;
+            int claims = 0;
+            wheel.RewardsReady += (_, items) => claims++;
+            Assert.IsTrue(wheel.CanStartSpin);
+            AssertBlocked(() =>
+            {
+                wheel.Spin();
+                Assert.IsFalse(wheel.CanStartSpin);
+                Assert.IsFalse(wheel.IsBusy);
+                Assert.AreEqual(1, wheel.RemainingFreeSpins);
+            });
+            Assert.AreEqual(0, claims);
         }
 
         private static void FailNotification() => throw new InvalidOperationException("broken reward UI");

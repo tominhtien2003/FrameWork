@@ -52,7 +52,24 @@ namespace FrameWork
         }
 
         internal bool HasPending => PlayerPrefs.HasKey(pendingKey);
-        internal int Id => PlayerPrefs.GetInt(sequenceKey, 0);
+        internal int Id
+        {
+            get
+            {
+                int value = PlayerPrefs.GetInt(sequenceKey, 0);
+                // Unity Windows có thể đọc chuỗi ba byte và ký tự kết thúc như một Int32.
+                return value > 0 && string.IsNullOrEmpty(PlayerPrefs.GetString(sequenceKey, "")) ? value : 0;
+            }
+        }
+        internal bool CanBegin
+        {
+            get
+            {
+                if (HasPending) return false;
+                int id = Id;
+                return id > 0 ? id < int.MaxValue : !PlayerPrefs.HasKey(sequenceKey);
+            }
+        }
         internal PendingReward Read()
         {
             if (!HasPending) return null;
@@ -77,7 +94,7 @@ namespace FrameWork
 
         internal int Begin(string json)
         {
-            if (HasPending) throw new InvalidOperationException("Unresolved reward.");
+            if (!CanBegin) throw new InvalidOperationException("Unresolved reward or invalid sequence: " + sequenceKey);
             int id = checked(Id + 1);
             PlayerPrefs.SetInt(sequenceKey, id);
             PlayerPrefs.SetString(pendingKey, json);

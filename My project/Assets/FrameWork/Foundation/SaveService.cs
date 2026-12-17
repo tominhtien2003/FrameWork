@@ -139,15 +139,29 @@ namespace FrameWork
             changes++;
         }
 
-        public void ImportLegacy()
+        public void ImportLegacy() => ImportLegacy(string.Empty);
+
+        public void ImportLegacy(string sourcePrefix)
         {
             RequireLoaded();
-            foreach (string key in new[] { "user_money", "user_level", "setting_music", "setting_sfx", "setting_vibrate" })
+            if (sourcePrefix == null) throw new ArgumentNullException(nameof(sourcePrefix));
+            var pending = new Dictionary<string, string>();
+            void Stage(string source, string target)
             {
-                string target = key.StartsWith("user_", StringComparison.Ordinal) ? key.Substring(5) : key;
-                if (!values.ContainsKey(target) && PlayerPrefs.HasKey(key)) Set(target, PlayerPrefs.GetInt(key).ToString());
+                string key = sourcePrefix + source;
+                if (values.ContainsKey(target) || pending.ContainsKey(target) || !PlayerPrefs.HasKey(key)) return;
+                int value = PlayerPrefs.GetInt(key, int.MinValue);
+                if (value != PlayerPrefs.GetInt(key, int.MaxValue) || !string.IsNullOrEmpty(PlayerPrefs.GetString(key, "")))
+                    throw new InvalidDataException("Expected integer PlayerPrefs key: " + key);
+                pending.Add(target, value.ToString(System.Globalization.CultureInfo.InvariantCulture));
             }
-            if (!values.ContainsKey("money") && PlayerPrefs.HasKey("coin")) Set("money", PlayerPrefs.GetInt("coin").ToString());
+            Stage("user_money", "money");
+            Stage("coin", "money");
+            Stage("user_level", "level");
+            Stage("setting_music", "setting_music");
+            Stage("setting_sfx", "setting_sfx");
+            Stage("setting_vibrate", "setting_vibrate");
+            foreach (var pair in pending) Set(pair.Key, pair.Value);
         }
 
         public async Task<bool> AutoSaveAsync(float delta, float interval)
@@ -158,11 +172,11 @@ namespace FrameWork
             return true;
         }
 
-        private string Snapshot(long revision)
+        private string Snapshot(long revision, Dictionary<string, string> source)
         {
-            var rows = new Row[values.Count];
+            var rows = new Row[source.Count];
             int i = 0;
-            foreach (var item in values) rows[i++] = new Row { key = item.Key, value = item.Value };
+            foreach (var item in source) rows[i++] = new Row { key = item.Key, value = item.Value };
             return JsonUtility.ToJson(new Document { version = 2, revision = revision, profile = Profile, items = rows });
         }
 
@@ -174,37 +188,41 @@ namespace FrameWork
                 RequireLoaded();
                 if (!Dirty) return;
                 long captured = changes, revision = checked(Revision + 1);
-                string json = Snapshot(revision);
-                await Task.Run(() =>
-                {
-                    lock (Disk)
-                    {
-                        if (Read(FilePath) != observed || Read(FilePath + ".bak") != backup)
-                            throw new InvalidOperationException("Profile changed on disk.");
-                        Directory.CreateDirectory(Path.GetDirectoryName(FilePath));
-                        string temp = FilePath + "." + Guid.NewGuid().ToString("N") + ".tmp";
-                        try
-                        {
-                            using (var stream = new FileStream(temp, FileMode.CreateNew, FileAccess.Write, FileShare.None))
-                            {
-                                var bytes = System.Text.Encoding.UTF8.GetBytes(json);
-                                stream.Write(bytes, 0, bytes.Length);
-                                stream.Flush(true);
-                            }
-                            if (observed == null) File.Move(temp, FilePath);
-                            else File.Replace(temp, FilePath, Recovered ? null : FilePath + ".bak");
-                        }
-                        finally { if (File.Exists(temp)) File.Delete(temp); }
-                    }
-                });
-                if (!Recovered && observed != null) backup = observed;
-                observed = json;
-                Revision = revision;
-                Recovered = false;
-                elapsed = 0;
+                await PersistAsync(Snapshot(revision, values), revision);
                 Dirty = changes != captured;
             }
             finally { operations.Release(); }
+        }
+
+        private async Task PersistAsync(string json, long revision)
+        {
+            await Task.Run(() =>
+            {
+                lock (Disk)
+                {
+                    if (Read(FilePath) != observed || Read(FilePath + ".bak") != backup)
+                        throw new InvalidOperationException("Profile changed on disk.");
+                    Directory.CreateDirectory(Path.GetDirectoryName(FilePath));
+                    string temp = FilePath + "." + Guid.NewGuid().ToString("N") + ".tmp";
+                    try
+                    {
+                        using (var stream = new FileStream(temp, FileMode.CreateNew, FileAccess.Write, FileShare.None))
+                        {
+                            var bytes = System.Text.Encoding.UTF8.GetBytes(json);
+                            stream.Write(bytes, 0, bytes.Length);
+                            stream.Flush(true);
+                        }
+                        if (observed == null) File.Move(temp, FilePath);
+                        else File.Replace(temp, FilePath, Recovered ? null : FilePath + ".bak");
+                    }
+                    finally { if (File.Exists(temp)) File.Delete(temp); }
+                }
+            });
+            if (!Recovered && observed != null) backup = observed;
+            observed = json;
+            Revision = revision;
+            Recovered = false;
+            elapsed = 0;
         }
 
         public async Task UploadAsync(ICloudProfile cloud, long remoteRevision, CancellationToken token = default)
@@ -221,13 +239,18 @@ namespace FrameWork
             var json = await cloud.DownloadAsync(Profile, token);
             token.ThrowIfCancellationRequested();
             var doc = Parse(json, out var next);
-            if (Dirty || loading || revision != Revision || doc.revision <= Revision)
-                throw new InvalidOperationException("Cloud conflict");
-            values = next;
-            Revision = doc.revision - 1;
-            changes++;
-            Dirty = true;
-            await SaveAsync();
+            await operations.WaitAsync(token);
+            try
+            {
+                if (doc.profile != Profile || Dirty || revision != Revision || doc.revision <= Revision)
+                    throw new InvalidOperationException("Cloud conflict");
+                // Chỉ công bố dữ liệu cloud sau khi ghi thành công. Không nhận chỉnh sửa trong lúc thay profile.
+                loading = true;
+                await PersistAsync(Snapshot(doc.revision, next), doc.revision);
+                values = next;
+                changes++;
+            }
+            finally { loading = false; operations.Release(); }
         }
     }
 }

@@ -15,12 +15,15 @@ namespace FrameWork.Installer
             public bool agents, ai;
         }
 
-        public static Snapshot Scan()
+        public static Snapshot Scan() => Scan(Components());
+
+        static Snapshot Scan(IEnumerable<Component> components)
         {
             var target = EditorUserBuildSettings.activeBuildTarget;
             var pipeline = UnityEngine.Rendering.GraphicsSettings.currentRenderPipeline;
+            var root = Root + "/";
             var paths = AssetDatabase.GetAllAssetPaths().Where(p => p.StartsWith("Assets/") ||
-                p.StartsWith(Root + "/")).OrderBy(p => p, StringComparer.Ordinal).ToArray();
+                p.StartsWith(root)).OrderBy(p => p, StringComparer.Ordinal).ToArray();
             string[] Files(string ext) => paths.Where(p => p.EndsWith(ext, StringComparison.OrdinalIgnoreCase)).ToArray();
             return new Snapshot
             {
@@ -40,7 +43,7 @@ namespace FrameWork.Installer
                     .Select(p => p.name + "@" + p.version).OrderBy(p => p).ToArray(),
                 assemblies = UnityEditor.Compilation.CompilationPipeline.GetAssemblies().Select(a => a.name).OrderBy(n => n).ToArray(),
                 scenes = Files(".unity"), plugins = Files(".dll"), configs = Files(".asset"), prefabs = Files(".prefab"),
-                objects = Components().Select(c => c.gameObject.scene.path + "/" + c.name + " " + c.GetType().FullName).ToArray(),
+                objects = components.Select(c => c.gameObject.scene.path + "/" + c.name + " " + c.GetType().FullName).ToArray(),
                 agents = System.IO.File.Exists("AGENTS.md"), ai = System.IO.Directory.Exists(".ai")
             };
         }

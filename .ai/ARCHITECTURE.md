@@ -9,3 +9,5 @@ BadgeView dùng versionDefines trong FrameWork.asmdef để chọn ZString hoặ
 13/12/2026 — InventoryService lưu snapshot version 1 theo profile, gồm item và biên nhận gần nhất theo khóa nguồn. RewardService nối IRewardSource trên DailyLogin, DailyTask và Wheel. PlacementLayout quản lý instance và history riêng. HfsmMonitor chỉ ở Editor. Không còn assembly GameDebugger.
 
 13/12/2026 — GameTime.Clock cung cấp ngày game cho DailyLogin, DailyTask và Wheel Lucky. ConditionGate đọc ConditionContext từ StatBlock, Inventory, Tasks, lịch và giá trị tùy chỉnh. StatBlock nối Movement và ScanTarget.
+
+17/12/2026 — Features chứa các service gameplay, mô phỏng và vòng chơi demo. FrameWork.Features.Editor phụ thuộc Features và FrameWork. Installer Editor nạp TemplatePlayground bằng tên type để hỗ trợ cài thiếu Features. InventoryService lưu biên nhận kỳ và mốc offline cùng số dư. Xem ROADMAP_2_3.md.

@@ -77,8 +77,15 @@ namespace FrameWork.Tests
             }
         }
 
-        private sealed class Store : IStoreProvider
+        private sealed class Store : IStoreProvider, IPurchaseLauncher
         {
+            public int Launches;
+            public Task<Purchase> BuyAsync(string sku, CancellationToken token)
+            {
+                Launches++;
+                return Task.FromResult(new Purchase("test", "p1", sku, "receipt"));
+            }
+
             public bool Verified = true;
             public bool FailConfirm;
             public int Verifications, Confirmations;
@@ -102,6 +109,32 @@ namespace FrameWork.Tests
         }
 
         private string key;
+
+        [Test]
+        public async Task PreCancelledBuyDoesNotLaunchStore()
+        {
+            var store = new Store();
+            using var service = new PurchaseService(Wallet(), store, products);
+            Assert.AreEqual(GrantResult.Rejected, await service.BuyAsync("pack", new CancellationToken(true)));
+            Assert.AreEqual(0, store.Launches);
+        }
+
+        [Test]
+        public async Task DisposalInsideCreditDefersConfirmationUntilReplay()
+        {
+            var store = new Store();
+            var inventory = new InventoryService(key, 1, new Dictionary<string, int> { ["coin"] = 100 });
+            using var service = new PurchaseService(new WalletService(inventory), store, products);
+            inventory.Changed += service.Dispose;
+            var purchase = new Purchase("test", "p1", "pack", "receipt");
+            Assert.AreEqual(GrantResult.Applied, await service.ProcessAsync(purchase));
+            Assert.AreEqual(0, store.Confirmations);
+            var wallet = Wallet();
+            using var retry = new PurchaseService(wallet, store, products);
+            Assert.AreEqual(GrantResult.AlreadyApplied, await retry.ProcessAsync(purchase));
+            Assert.AreEqual(1, store.Confirmations);
+            Assert.AreEqual(20, wallet.GetBalance("coin"));
+        }
         private readonly Dictionary<string, TaskReward> products = new Dictionary<string, TaskReward>
         {
             ["pack"] = new TaskReward { Key = "coin", Amount = 20 }

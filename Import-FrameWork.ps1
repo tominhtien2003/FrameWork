@@ -5,11 +5,13 @@ param(
     [switch]$WithoutZString,
     [string]$Modules = 'Full',
     [switch]$Update,
+    [switch]$ReplaceModules,
     [switch]$EnableBackends,
     [switch]$EmbeddedPackage
 )
 
 $ErrorActionPreference = 'Stop'
+if ($ReplaceModules -and !$Update) { throw 'ReplaceModules requires -Update.' }
 $source = Join-Path $PSScriptRoot 'My project'
 $target = (Resolve-Path -LiteralPath $ProjectPath).Path
 $assets = Join-Path $target 'Assets'
@@ -54,10 +56,17 @@ function Get-FrameworkGroup([string]$path) {
     return 'Base'
 }
 $sourceFiles = @{}
-$skipUnsafe = $WithoutZString
+$externalUnsafe = 0
+$installedUnsafe = 0
 foreach ($dll in Get-ChildItem -LiteralPath $assets,$packages -Recurse -File -Filter System.Runtime.CompilerServices.Unsafe.dll) {
-    if (!$dll.FullName.StartsWith($frameworkPath + '\', [StringComparison]::OrdinalIgnoreCase)) { $skipUnsafe = $true }
+    if ($dll.FullName.StartsWith($frameworkPath + '\', [StringComparison]::OrdinalIgnoreCase)) { $installedUnsafe++ }
+    else { $externalUnsafe++ }
 }
+if ($externalUnsafe -gt 1) { throw 'Multiple external System.Runtime.CompilerServices.Unsafe.dll files. Resolve the duplicate before importing.' }
+if ($Update -and !$ReplaceModules -and ($installedUnsafe + $externalUnsafe) -gt 1) {
+    throw 'Duplicate System.Runtime.CompilerServices.Unsafe.dll. Preview -Update -ReplaceModules with all modules to keep before applying.'
+}
+$skipUnsafe = $WithoutZString -or $externalUnsafe -gt 0
 $sourceFolders = @()
 foreach ($file in Get-ChildItem -LiteralPath $frameworkSource -Recurse -Force) {
     if ($file.Attributes -band [IO.FileAttributes]::ReparsePoint) { throw "Linked source: $($file.FullName)" }
@@ -88,6 +97,22 @@ if ($Update) {
         if ((Test-Path -LiteralPath $existing) -and (!$hashes.ContainsKey($rel) -or (Get-FileHash -LiteralPath $existing).Hash -ne $hashes[$rel])) {
             throw "Locally changed or unmanaged file: $rel. Merge it before updating."
         }
+    }
+    if ($ReplaceModules) {
+        $seen = 0
+        foreach ($entry in Get-ChildItem -LiteralPath $frameworkPath -Recurse -Force -File) {
+            if ($entry.FullName -eq $indexPath) { continue }
+            $rel = $entry.FullName.Substring($frameworkPath.Length + 1).Replace('\','/')
+            if (!$hashes.ContainsKey($rel) -or (Get-FileHash -LiteralPath $entry.FullName).Hash -ne $hashes[$rel]) {
+                throw "Locally changed or unmanaged file: $rel. Merge it before replacing modules."
+            }
+            $seen++
+        }
+        if ($seen -ne $hashes.Count) { throw 'Missing managed files. Restore them before replacing modules.' }
+        $removed = @($installed.Keys | Where-Object { $selected -notcontains $_ })
+        Write-Output "Replace installed set. Removed modules: $($removed -join ', '). Only Full (Assets) includes repository tests."
+        $installed = @{}
+        $hashes = @{}
     }
 }
 elseif ((Test-Path -LiteralPath $frameworkPath) -or (Test-Path -LiteralPath "$frameworkPath.meta")) {
@@ -230,7 +255,7 @@ $publishArchive = $added -contains $primeTween -and !(Test-Path -LiteralPath $ta
 $backedUp = $assetsMoved = $metaMoved = $archiveMoved = $false
 New-Item -ItemType Directory -Path $stage | Out-Null
 try {
-    if ($Update) { Copy-Item -LiteralPath $frameworkPath -Destination $stagedAssets -Recurse -Force }
+    if ($Update -and !$ReplaceModules) { Copy-Item -LiteralPath $frameworkPath -Destination $stagedAssets -Recurse -Force }
     else {
         New-Item -ItemType Directory -Path $stagedAssets | Out-Null
         Copy-Item -LiteralPath (Join-Path $source 'Assets/FrameWork.meta') -Destination "$stagedAssets.meta"

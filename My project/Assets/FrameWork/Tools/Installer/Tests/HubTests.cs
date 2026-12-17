@@ -8,6 +8,52 @@ namespace FrameWork.Installer.Tests
 {
     public sealed class HubTests
     {
+        [TestCase("PopupWheelLuckySimple", "LuckyWheelConfig", "", true)]
+        [TestCase("PopupWheelLuckySimple", "LuckyWheelConfig", ".used", true)]
+        [TestCase("PopupWheelLuckySimple", "LuckyWheelConfig", ".day", true)]
+        [TestCase("DailyLoginManager", "DailyLoginConfig", ".pending", true)]
+        [TestCase("DailyLoginManager", "DailyLoginConfig", ".sequence", true)]
+        [TestCase("DailyLoginManager", "DailyLoginConfig", ".used", false)]
+        [TestCase("DailyLoginManager", "DailyLoginConfig", ".day", false)]
+        public void RewardKeysRespectOwnership(string owner, string config, string suffix, bool collision)
+        {
+            var probe = new UnityEngine.GameObject("RewardProbe");
+            probe.SetActive(false);
+            var assets = new System.Collections.Generic.List<UnityEngine.ScriptableObject>();
+            UnityEngine.Component Add(string component, string asset, string key)
+            {
+                var instance = probe.AddComponent(System.Type.GetType("FrameWork." + component + ", FrameWork", true));
+                var data = UnityEngine.ScriptableObject.CreateInstance(
+                    instance.GetType().GetField("config", System.Reflection.BindingFlags.NonPublic |
+                        System.Reflection.BindingFlags.Instance).FieldType);
+                assets.Add(data);
+                Assert.AreEqual(asset, data.GetType().Name);
+                data.GetType().GetField("SaveKey").SetValue(data, key);
+                var so = new SerializedObject(instance);
+                so.FindProperty("config").objectReferenceValue = data;
+                so.ApplyModifiedPropertiesWithoutUndo();
+                return instance;
+            }
+            try
+            {
+                var a = Add(owner, config, "probe");
+                var b = Add("DailyTaskManager", "DailyTaskConfig", "probe" + suffix);
+                foreach (var pair in new[] { new[] { a, b }, new[] { b, a } })
+                    Assert.AreEqual(collision, Hub.RewardIssues(pair).Any(x => x.Contains("SaveKey")));
+                assets[1].GetType().GetField("SaveKey").SetValue(assets[1], " ");
+                Assert.IsTrue(Hub.RewardIssues(new[] { b }).Any(x => x.Contains("SaveKey")));
+                var so = new SerializedObject(b);
+                so.FindProperty("config").objectReferenceValue = null;
+                so.ApplyModifiedPropertiesWithoutUndo();
+                Assert.IsTrue(Hub.RewardIssues(new[] { b }).Any(x => x.ToLowerInvariant().Contains("config")));
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(probe);
+                foreach (var asset in assets) UnityEngine.Object.DestroyImmediate(asset);
+            }
+        }
+
         [Test]
         public void CompositePrefabProvidesBootstrapWithoutDuplicate()
         {

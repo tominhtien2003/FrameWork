@@ -10,6 +10,55 @@ namespace FrameWork.Tests
     public sealed class RoadmapPhase2Tests
     {
         private string root;
+        private sealed class Cloud : ICloudProfile
+        {
+            public string Snapshot;
+            public Task UploadAsync(string profile, string snapshot, long revision, System.Threading.CancellationToken token)
+                => throw new NotSupportedException();
+            public Task<string> DownloadAsync(string profile, System.Threading.CancellationToken token)
+                => Task.FromResult(Snapshot);
+        }
+
+        [Test]
+        public async Task RestoreRequiresExplicitCloudProfileBeforeReplacingLocalData()
+        {
+            var save = Open();
+            await save.LoadAsync();
+            save.Set("level", "5");
+            await save.SaveAsync();
+            var before = File.ReadAllText(save.FilePath);
+            var cloud = new Cloud { Snapshot = "{\"version\":1,\"revision\":9,\"items\":[]}" };
+            await ExpectFailure<InvalidOperationException>(() => save.RestoreCloudAsync(cloud));
+            Assert.AreEqual(before, File.ReadAllText(save.FilePath));
+            Assert.AreEqual("5", save.Get("level"));
+            Assert.IsFalse(save.Dirty);
+            cloud.Snapshot = "{\"version\":2,\"profile\":\"alice\",\"revision\":9,\"items\":[{\"key\":\"level\",\"value\":\"8\"}]}";
+            await save.RestoreCloudAsync(cloud);
+            var loaded = Open();
+            await loaded.LoadAsync();
+            Assert.AreEqual(9, loaded.Revision);
+            Assert.AreEqual("8", loaded.Get("level"));
+        }
+        [Test]
+        public async Task FailedCloudCommitPreservesLiveProfile()
+        {
+            var save = Open();
+            await save.LoadAsync();
+            save.Set("level", "5");
+            await save.SaveAsync();
+            var other = Open();
+            await other.LoadAsync();
+            other.Set("level", "6");
+            await other.SaveAsync();
+            var cloud = new Cloud { Snapshot = "{\"version\":2,\"profile\":\"alice\",\"revision\":9,\"items\":[]}" };
+            await ExpectFailure<InvalidOperationException>(() => save.RestoreCloudAsync(cloud));
+            Assert.AreEqual(1, save.Revision);
+            Assert.AreEqual("5", save.Get("level"));
+            Assert.IsFalse(save.Dirty);
+            await save.LoadAsync();
+            Assert.AreEqual("6", save.Get("level"));
+        }
+
         private SaveService Open(string profile = "alice") => new SaveService(root, profile);
 
         [SetUp]
@@ -182,25 +231,44 @@ namespace FrameWork.Tests
         {
             var save = Open();
             await save.LoadAsync();
-            const string money = "user_money", level = "user_level";
-            bool hadMoney = PlayerPrefs.HasKey(money), hadLevel = PlayerPrefs.HasKey(level);
-            int oldMoney = PlayerPrefs.GetInt(money), oldLevel = PlayerPrefs.GetInt(level);
+            string prefix = Guid.NewGuid().ToString("N") + ".";
+            string money = prefix + "user_money", level = prefix + "user_level", coin = prefix + "coin";
             try
             {
                 PlayerPrefs.SetInt(money, 817);
+                PlayerPrefs.SetInt(coin, 1);
+                PlayerPrefs.SetString(level, "invalid");
+                Assert.Throws<InvalidDataException>(() => save.ImportLegacy(prefix));
+                Assert.IsNull(save.Get("money"));
+                Assert.IsNull(save.Get("level"));
+                Assert.IsFalse(save.Dirty);
+                Assert.AreEqual("invalid", PlayerPrefs.GetString(level));
+                PlayerPrefs.SetString(level, "bad");
+                Assert.Throws<InvalidDataException>(() => save.ImportLegacy(prefix));
+                Assert.IsFalse(save.Dirty);
+                PlayerPrefs.DeleteKey(level);
                 PlayerPrefs.SetInt(level, 27);
-                save.ImportLegacy();
+                save.ImportLegacy(prefix);
                 Assert.AreEqual("817", save.Get("money"));
                 Assert.AreEqual("27", save.Get("level"));
                 Assert.AreEqual(817, PlayerPrefs.GetInt(money));
                 Assert.AreEqual(27, PlayerPrefs.GetInt(level));
+                PlayerPrefs.DeleteKey(money);
+                save.ImportLegacy(prefix);
+                await save.SaveAsync();
+                var loaded = Open();
+                await loaded.LoadAsync();
+                Assert.AreEqual("817", loaded.Get("money"));
+                var fallback = Open("bob");
+                await fallback.LoadAsync();
+                fallback.ImportLegacy(prefix);
+                Assert.AreEqual("1", fallback.Get("money"));
             }
             finally
             {
-                if (hadMoney) PlayerPrefs.SetInt(money, oldMoney);
-                else PlayerPrefs.DeleteKey(money);
-                if (hadLevel) PlayerPrefs.SetInt(level, oldLevel);
-                else PlayerPrefs.DeleteKey(level);
+                PlayerPrefs.DeleteKey(money);
+                PlayerPrefs.DeleteKey(level);
+                PlayerPrefs.DeleteKey(coin);
             }
         }
 

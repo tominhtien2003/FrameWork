@@ -30,7 +30,18 @@ try {
     if (!(Test-Path "$dest/Foundation") -or !(Test-Path "$dest/Stats")) { throw 'Update lost modules' }
     if (!(Select-String -Path "$dest/HFSM/FrameWork.Gameplay.asmdef" -Pattern PRIME_TWEEN)) { throw 'Missing define' }
     $local = "$dest/Foundation/README.md"
+    Assert-ImportRejected { & $script $root -Modules Foundation -ReplaceModules } 'requires -Update'
+    'custom' | Set-Content "$dest/Stats/custom.txt"
+    Assert-ImportRejected { & $script $root -Modules Foundation -Update -ReplaceModules } 'unmanaged file'
+    Move-Item -LiteralPath "$dest/Stats/custom.txt" -Destination "$root/custom.txt"
+    & $script $root -Modules Foundation -Update -ReplaceModules -WhatIf
+    if (!(Test-Path "$dest/Stats")) { throw 'Preview removed Gameplay' }
+    & $script $root -Modules Foundation -Update -ReplaceModules
+    $index = Get-Content "$dest/.framework-install.json" -Raw | ConvertFrom-Json
+    if ((Test-Path "$dest/Stats") -or $index.modules.Gameplay -or !$index.modules.Foundation -or
+        !(Test-Path "$root/.framework-backup-*/Stats")) { throw 'ReplaceModules or backup failed' }
     Add-Content $local 'local edit'
+    Assert-ImportRejected { & $script $root -Modules Gameplay -Update -ReplaceModules } 'Locally changed'
     $hash = (Get-FileHash $local).Hash
     Assert-ImportRejected { & $script $root -Modules Foundation -Update } 'Locally changed'
     if ($hash -ne (Get-FileHash $local).Hash) { throw 'Update changed local file' }
@@ -56,6 +67,17 @@ try {
         (Get-Content "$game/Assets/profile.txt") -ne 'player-data' -or
         @(Get-ChildItem "$game/Assets" -Recurse -Filter System.Runtime.CompilerServices.Unsafe.dll).Count -ne 1) { throw 'Reuse regression' }
     Assert-ImportRejected { & $script $game -Update -Modules Invalid } 'Unknown module'
+    $dll = 'System.Runtime.CompilerServices.Unsafe.dll'
+    & $script $probe -EmbeddedPackage -Update -Modules Base
+    if (!(Test-Path "$pkg/Plugins/Unsafe/$dll")) { throw 'Missing bundled Unsafe DLL' }
+    Copy-Item "$pkg/Plugins/Unsafe/$dll" "$probe/Assets/$dll"
+    Assert-ImportRejected { & $script $probe -EmbeddedPackage -Update -Modules Base } 'Duplicate System.Runtime'
+    if (!(Test-Path "$pkg/Plugins/Unsafe/$dll")) { throw 'Rejected update modified installed DLL' }
+    & $script $probe -EmbeddedPackage -Update -ReplaceModules -Modules 'Base,Foundation'
+    if ((Test-Path "$pkg/Plugins/Unsafe/$dll") -or (Test-Path "$pkg/Plugins/Unsafe/$dll.meta") -or
+        !(Test-Path "$probe/Assets/$dll")) { throw 'Unsafe replacement regression' }
+    Copy-Item "$probe/Assets/$dll" "$probe/Packages/$dll"
+    Assert-ImportRejected { & $script $probe -EmbeddedPackage -Update -ReplaceModules -Modules Base } 'Multiple external'
     Write-Output 'Installer regression passed'
 }
 finally {

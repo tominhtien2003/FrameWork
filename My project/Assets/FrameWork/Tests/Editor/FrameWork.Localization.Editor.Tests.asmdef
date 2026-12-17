@@ -2,6 +2,7 @@
     "name": "FrameWork.Localization.Editor.Tests",
     "references": [
         "FrameWork",
+        "FrameWork.Features.Editor",
         "FrameWork.Localization.Editor",
         "FrameWork.Core",
         "FrameWork.Gameplay"

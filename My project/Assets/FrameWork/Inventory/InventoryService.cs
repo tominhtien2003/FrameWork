@@ -12,6 +12,9 @@ namespace FrameWork
             public string source;
             public int id;
             public string payload;
+            public int period;
+            public long offlineUtc;
+            public bool away;
         }
 
         [Serializable] private sealed class Snapshot
@@ -68,7 +71,8 @@ namespace FrameWork
                     throw new InvalidOperationException("Invalid inventory item.");
             foreach (var entry in snapshot.receipts)
                 if (entry == null || string.IsNullOrWhiteSpace(entry.source) || entry.id <= 0 ||
-                    string.IsNullOrEmpty(entry.payload) || !receipts.TryAdd(entry.source, entry))
+                    string.IsNullOrEmpty(entry.payload) || (entry.payload == "offline.v1" && entry.offlineUtc <= 0) ||
+                    (entry.payload == "exchange.v1" && entry.period < 0) || !receipts.TryAdd(entry.source, entry))
                     throw new InvalidOperationException("Invalid reward receipt.");
             if (snapshot.history != null) history = snapshot.history;
             long slots = CountSlots(balances);
@@ -76,14 +80,56 @@ namespace FrameWork
             UsedSlots = (int)slots;
         }
 
-        internal bool ContainsDefinition(string key) => limits.ContainsKey(key);
+        public bool ContainsDefinition(string key) => key != null && limits.ContainsKey(key);
         public int GetAmount(string item) => item != null && balances.TryGetValue(item, out int value) ? value : 0;
 
         public bool TryAdd(string item, int amount) => amount > 0 && Change(item, amount);
         public bool TrySpend(string item, int amount) => amount > 0 && Change(item, -amount);
 
         public bool TryCraft(IReadOnlyDictionary<string,int> cost, IReadOnlyDictionary<string,int> output)
+            => Exchange(null, 0, cost, output, 0);
+
+        private const string ExchangePrefix = "fw.exchange/";
+        private const string OfflinePrefix = "fw.offline/";
+
+        public long LastOfflineUtc(string source) =>
+            receipts.TryGetValue(OfflinePrefix + source, out var receipt) ? receipt.offlineUtc : 0L;
+
+        public bool TryCreditOffline(string source, long expectedUtc, long nowUtc, string item, int amount)
         {
+            if (string.IsNullOrWhiteSpace(source) || expectedUtc < 0 || nowUtc <= expectedUtc ||
+                item == null || !limits.ContainsKey(item) || (expectedUtc == 0 ? amount != 0 : amount < 0)) return false;
+            string name = OfflinePrefix + source;
+            if (receipts.TryGetValue(name, out var previous) && previous.payload != "offline.v1") return false;
+            if ((previous?.offlineUtc ?? 0L) != expectedUtc) return false;
+            if (previous != null && previous.away != (amount > 0)) return false;
+            int current = GetAmount(item);
+            if (amount > int.MaxValue - current) return false;
+            var next = new Dictionary<string, int>(balances);
+            if (amount > 0) next[item] = current + amount;
+            var updated = new Dictionary<string, Receipt>(receipts)
+            {
+                [name] = new Receipt { source = name, id = 1, offlineUtc = nowUtc, payload = "offline.v1",
+                    away = previous != null && amount == 0 }
+            };
+            return Commit(next, updated, name);
+        }
+
+        public int LastExchange(string source, int period = 0) =>
+            receipts.TryGetValue(ExchangePrefix + source, out var entry) && entry.payload == "exchange.v1" &&
+            entry.period == period ? entry.id : 0;
+
+        public bool TryExchange(string source, int id, IReadOnlyDictionary<string,int> cost, IReadOnlyDictionary<string,int> output, int period = 0)
+        {
+            if (string.IsNullOrWhiteSpace(source) || period < 0 || id <= 0 || LastExchange(source, period) != id - 1) return false;
+            if (receipts.TryGetValue(ExchangePrefix + source, out var prior) &&
+                (prior.payload != "exchange.v1" || period < prior.period)) return false;
+            return Exchange(ExchangePrefix + source, id, cost, output, period);
+        }
+
+        private bool Exchange(string source, int id, IReadOnlyDictionary<string,int> cost, IReadOnlyDictionary<string,int> output, int period)
+        {
+            var initial = balances;
             if (cost == null || output == null || cost.Count == 0 || output.Count == 0) return false;
             var next = new Dictionary<string,int>(balances);
             foreach (var pair in cost)
@@ -99,7 +145,13 @@ namespace FrameWork
                 if (current > int.MaxValue - pair.Value) return false;
                 next[pair.Key] = current + pair.Value;
             }
-            return Commit(next, receipts);
+            if (initial != balances) return false;
+            if (source == null) return Commit(next, receipts);
+            var updated = new Dictionary<string, Receipt>(receipts)
+            {
+                [source] = new Receipt { source = source, id = id, period = period, payload = "exchange.v1" }
+            };
+            return Commit(next, updated, source);
         }
 
         private bool Change(string item, int delta)
@@ -129,7 +181,9 @@ namespace FrameWork
                     return GrantResult.Rejected;
 
             string payload = JsonUtility.ToJson(pending);
-            if (receipts.TryGetValue(source, out var last) && pending.Id <= last.id)
+            if (receipts.TryGetValue(source, out var last) &&
+                (last.payload == "exchange.v1" || last.payload == "offline.v1")) return GrantResult.Rejected;
+            if (last != null && pending.Id <= last.id)
                 return pending.Id == last.id && payload == last.payload ? GrantResult.AlreadyApplied : GrantResult.Rejected;
 
             var next = new Dictionary<string, int>(balances);

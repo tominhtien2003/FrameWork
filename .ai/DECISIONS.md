@@ -9,3 +9,5 @@ ZSTRING do Unity tự xác định trong assembly FrameWork theo package, tránh
 13/12/2026 — Dùng cặp SaveKey và ID tăng dần để chống cấp trùng. Gộp số dư và biên nhận vào cùng một JSON. Giữ DataController độc lập. PlacementLayout kiểm tra bản sao board trước khi áp dụng, tối đa 64 bước undo.
 
 13/12/2026 — Giữ mặc định giờ địa phương, cho phép cấu hình múi giờ cố định và mốc ngày. Tách giờ lịch khỏi timeScale. ConditionSet đóng cổng khi thiếu dữ liệu kể cả trong Any hoặc Not để tránh mở khóa sai.
+
+17/12/2026 — Dùng biên nhận mới trên snapshot Inventory v1, giữ trường mặc định cho dữ liệu cũ. Không ghi lại snapshot mới bằng phiên bản cũ. Chỉ nhận offline sau MarkDeparture hợp lệ. Chọn kiểm tra trước build theo đuôi .table.csv và .table.json để tránh ràng buộc định dạng riêng của game.

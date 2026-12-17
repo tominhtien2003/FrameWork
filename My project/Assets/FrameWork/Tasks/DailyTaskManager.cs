@@ -116,7 +116,7 @@ namespace FrameWork
         public bool ClaimTask(int slot, string expectedId)
         {
             Initialize();
-            if (_claimingTask || _claimingReward || journal.HasPending) return false;
+            if (_claimingTask || _claimingReward || !journal.CanBegin) return false;
             var task = _service.GetTask(slot);
             var deliver = TaskRewardsClaimed;
             // Có thưởng ngoài sao mà chưa nối nơi cấp thì giữ nguyên nhiệm vụ để người chơi nhận sau.
@@ -151,7 +151,7 @@ namespace FrameWork
             if (string.IsNullOrWhiteSpace(_rewardKey) || _rewardAmount <= 0 || _rewardCost <= 0) return false;
             var deliver = RewardClaimed;
             if (AcceptsRewardKey != null && !AcceptsRewardKey(_rewardKey)) return false;
-            if (_claimingTask || _claimingReward || journal.HasPending || !RewardJournal.HasSingleReceiver(deliver)) return false;
+            if (_claimingTask || _claimingReward || !journal.CanBegin || !RewardJournal.HasSingleReceiver(deliver)) return false;
             // Chặn callback gọi lồng lại ClaimReward trong lúc đang xử lý lượt hiện tại.
             _claimingReward = true;
             _service.DeferChanges();

@@ -4,14 +4,65 @@ using System.Reflection;
 using NUnit.Framework;
 using UnityEngine;
 using UnityEngine.UI;
+using Unity.Profiling;
 using Object = UnityEngine.Object;
 
 namespace FrameWork.Tests
 {
     public class RuntimeAllocationTests
     {
+        internal sealed class AllocationProbe : IDisposable
+        {
+            private ProfilerRecorder recorder;
+            private readonly long before;
+            private readonly bool countEvents, countBytes;
+
+            public AllocationProbe()
+            {
+                recorder = new ProfilerRecorder(ProfilerCategory.Memory, "GC.Alloc", 16,
+                    ProfilerRecorderOptions.CollectOnlyOnCurrentThread | ProfilerRecorderOptions.WrapAroundWhenCapacityReached);
+                long start = GC.GetAllocatedBytesForCurrentThread();
+                if (recorder.Valid) recorder.Start();
+                GC.KeepAlive(new byte[1024]);
+                countEvents = recorder.Valid && recorder.Count > 0;
+                countBytes = GC.GetAllocatedBytesForCurrentThread() - start >= 1024;
+                // Làm nóng cả đường đọc kết quả trước khi đo để tách chi phí JIT của probe.
+                Verify(true);
+                if (countEvents)
+                {
+                    recorder.Reset();
+                    recorder.Start();
+                }
+                before = GC.GetAllocatedBytesForCurrentThread();
+            }
+
+            public void Verify() => Verify(false);
+
+            private void Verify(bool warmup)
+            {
+                int events = countEvents ? recorder.Count : -1;
+                long bytes = countBytes ? GC.GetAllocatedBytesForCurrentThread() - before : -1;
+                if (warmup) return;
+                if (!countBytes && !countEvents) Assert.Inconclusive("GC positive control unavailable");
+                if (countBytes) Assert.AreEqual(0L, bytes, "Managed bytes");
+                if (countEvents) Assert.AreEqual(0, events, "GC.Alloc events");
+            }
+
+            public void Dispose() => recorder.Dispose();
+        }
+
         private static void Set(object owner, string field, object value) =>
             owner.GetType().GetField(field, BindingFlags.Instance | BindingFlags.NonPublic).SetValue(owner, value);
+
+        [Test]
+        public void ProbeDetectsIntentionalAllocationAfterReset()
+        {
+            using var probe = new AllocationProbe();
+            GC.KeepAlive(new byte[1024]);
+            try { probe.Verify(); }
+            catch (AssertionException) { return; }
+            Assert.Fail("The allocation probe missed a known allocation.");
+        }
 
         [Test]
         public void DailyChecksAndBadgeChangesReuseStorage()
@@ -29,11 +80,10 @@ namespace FrameWork.Tests
                 badges.Set("Test", false);
             }
             Change();
-            long before = GC.GetAllocatedBytesForCurrentThread();
+            using var probe = new AllocationProbe();
             for (int i = 0; i < 1000; i++) Change();
-            long bytes = GC.GetAllocatedBytesForCurrentThread() - before;
+            probe.Verify();
             Assert.AreEqual(2002, calls);
-            Assert.AreEqual(0, bytes);
             today = today.AddDays(1);
             Assert.IsTrue(board.RefreshDay());
             Assert.AreEqual("20261214", board.DayKey);
@@ -48,10 +98,9 @@ namespace FrameWork.Tests
             Assert.IsFalse(board.AddProgress("unknown"));
             Assert.IsTrue(board.AddProgress("steps"));
             var snapshot = board.CaptureState();
-            long before = GC.GetAllocatedBytesForCurrentThread();
+            using var probe = new AllocationProbe();
             for (int i = 0; i < 1000; i++) board.AddProgress("steps");
-            long bytes = GC.GetAllocatedBytesForCurrentThread() - before;
-            Assert.AreEqual(0, bytes);
+            probe.Verify();
             Assert.AreEqual(1, snapshot.Progress[0].Amount);
             Assert.AreEqual(1001, board.CaptureState().Progress[0].Amount);
         }
@@ -106,10 +155,9 @@ namespace FrameWork.Tests
                 Set(feedback, "entries", new List<FeedbackEntry> { first, second });
                 Assert.IsTrue(feedback.TryPlay());
                 Assert.AreEqual(2, order);
-                long before = GC.GetAllocatedBytesForCurrentThread();
+                using var probe = new AllocationProbe();
                 for (int i = 0; i < 1000; i++) feedback.Play();
-                long bytes = GC.GetAllocatedBytesForCurrentThread() - before;
-                Assert.AreEqual(0, bytes);
+                probe.Verify();
             }
             finally { Object.DestroyImmediate(go); }
         }
@@ -123,10 +171,9 @@ namespace FrameWork.Tests
                 var tween = go.AddComponent<TweenAnimator>();
                 Set(tween, "tracks", new List<TransformTweenTrack> { new TransformTweenTrack() });
                 Assert.IsTrue(tween.Prepare());
-                long before = GC.GetAllocatedBytesForCurrentThread();
+                using var probe = new AllocationProbe();
                 for (int i = 0; i < 1000; i++) tween.Prepare();
-                long bytes = GC.GetAllocatedBytesForCurrentThread() - before;
-                Assert.AreEqual(0, bytes);
+                probe.Verify();
             }
             finally { Object.DestroyImmediate(go); }
         }
@@ -199,15 +246,14 @@ namespace FrameWork.Tests
                 Assert.AreEqual(capacity, Burst());
                 int count = 0;
                 var stopwatch = new System.Diagnostics.Stopwatch();
-                long before = GC.GetAllocatedBytesForCurrentThread();
+                using var probe = new AllocationProbe();
                 stopwatch.Start();
                 for (int i = 0; i < rounds; i++) count += Burst();
                 stopwatch.Stop();
-                long bytes = GC.GetAllocatedBytesForCurrentThread() - before;
-                Debug.Log($"POOL {capacity} x {rounds}, {stopwatch.Elapsed.TotalMilliseconds:F3} ms total, {bytes} B managed");
+                probe.Verify();
+                Debug.Log($"POOL {capacity} x {rounds}, {stopwatch.Elapsed.TotalMilliseconds:F3} ms total");
                 Assert.AreEqual(capacity * rounds, count);
                 Assert.AreEqual(0, pool.CountActive);
-                Assert.AreEqual(0, bytes);
             }
             finally { Object.DestroyImmediate(host); }
         }
@@ -378,16 +424,15 @@ namespace FrameWork.Tests
                 var complete = (Action)Delegate.CreateDelegate(typeof(Action), wheel, "CompleteSpin");
                 complete();
                 amount = 0;
-                long before = GC.GetAllocatedBytesForCurrentThread();
+                using var probe = new AllocationProbe();
                 for (int i = 0; i < 1000; i++)
                 {
                     wheel.Spin();
                     wheel.ResolveAd(id, true);
                     complete();
                 }
-                long bytes = GC.GetAllocatedBytesForCurrentThread() - before;
+                probe.Verify();
                 Assert.AreEqual(7000, amount);
-                Assert.AreEqual(0, bytes);
                 amount = 0;
                 wheel.Spin();
                 wheel.ResolveAd(id, true);

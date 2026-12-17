@@ -11,6 +11,7 @@ namespace FrameWork.Installer
         Hub.Entry[] plan;
         int tab;
         readonly AgentPanel agents = new AgentPanel();
+        readonly DevelopmentPanel development = new DevelopmentPanel();
         readonly CodingPanel coding = new CodingPanel();
         string report;
         Vector2 scroll;
@@ -23,17 +24,32 @@ namespace FrameWork.Installer
             selected.Clear();
             plan = Hub.Plan();
             var scan = Hub.Scan();
+            int conflicts = plan.Count(e => e.action == "Conflict");
+            int missing = plan.Count(e => e.action == "Create");
             report = string.Join("\n", new[] { scan.unity + " / " + scan.platform + " / " + scan.pipeline + " / " + scan.input,
+                $"Đã có {plan.Length - missing - conflicts}/{plan.Length}   Có thể tạo {missing}   Xung đột {conflicts}",
                 "v" + Hub.Read().version + "   " + string.Join(", ", Hub.Installed()) }.Concat(Hub.Dependencies(scan)));
         }
 
         void OnGUI()
         {
-            tab = GUILayout.Toolbar(tab,new[] { "Project", "Coding Rules", "AI Agents" });
+            tab = GUILayout.Toolbar(tab,new[] { "Project", "Coding Rules", "AI Agents", "AI Development" });
+            if (tab == 3) { development.Draw(); return; }
             if (tab == 2) { agents.Draw(); return; }
             if (tab == 1) { coding.Draw(); return; }
             if (GUILayout.Button("Quét lại") || plan == null) Refresh();
             EditorGUILayout.HelpBox(report, MessageType.Info);
+            using (new EditorGUILayout.HorizontalScope())
+            {
+                foreach (string item in new[] { "Game Generator", "Module Dashboard" })
+                    if (GUILayout.Button(item)) EditorApplication.ExecuteMenuItem("Tools/FrameWork/" + item);
+                if (System.Type.GetType("FrameWork.BalanceWindow, FrameWork.Features.Editor") != null &&
+                    GUILayout.Button("Balance Simulator"))
+                    EditorApplication.ExecuteMenuItem("Tools/FrameWork/Game Balance Simulator");
+            }
+            using (new EditorGUILayout.HorizontalScope())
+                foreach (string item in new[] { "Game Data Editor", "Config Validator" })
+                    if (GUILayout.Button(item)) EditorApplication.ExecuteMenuItem("Tools/FrameWork/" + item);
             using (new EditorGUILayout.HorizontalScope())
                 foreach (string item in new[] { "Health Check", "Repair References", "AI Documentation", "Installer" })
                     if (GUILayout.Button(item)) EditorApplication.ExecuteMenuItem("Tools/FrameWork/" + item);

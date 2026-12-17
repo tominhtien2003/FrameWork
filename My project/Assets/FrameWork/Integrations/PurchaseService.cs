@@ -52,7 +52,8 @@ namespace FrameWork
 
         public async Task<GrantResult> BuyAsync(string sku, CancellationToken token = default)
         {
-            if (disposed || string.IsNullOrWhiteSpace(sku) || !catalog.ContainsKey(sku) || !(store is IPurchaseLauncher launcher))
+            if (disposed || token.IsCancellationRequested || string.IsNullOrWhiteSpace(sku) ||
+                !catalog.ContainsKey(sku) || !(store is IPurchaseLauncher launcher))
                 return GrantResult.Rejected;
             using var scope = CancellationTokenSource.CreateLinkedTokenSource(lifetime.Token, token);
             var purchase = await launcher.BuyAsync(sku, scope.Token);
@@ -74,7 +75,7 @@ namespace FrameWork
                 if (!await store.VerifyAsync(purchase, scope.Token) || disposed || scope.IsCancellationRequested)
                     return GrantResult.Rejected;
                 var result = wallet.CreditPurchase(key, purchase.Sku, product.currency, product.amount);
-                if (result != GrantResult.Rejected)
+                if (result != GrantResult.Rejected && !disposed && !scope.IsCancellationRequested)
                     await store.ConfirmAsync(purchase, scope.Token);
                 return result;
             }

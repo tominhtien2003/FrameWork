@@ -836,7 +836,7 @@ PlayerSettings:
   webWasm2023: 0
   webEnableSubmoduleStrippingCompatibility: 0
   scriptingDefineSymbols:
-    Android: PRIME_TWEEN;UNITASK;APP_UI_EDITOR_ONLY;SENTIS_ANALYTICS_ENABLED
+    Android: PRIME_TWEEN;UNITASK;APP_UI_EDITOR_ONLY;SENTIS_ANALYTICS_ENABLED;URP_COMPATIBILITY_MODE
   additionalCompilerArguments: {}
   platformArchitecture: {}
   scriptingBackend: {}

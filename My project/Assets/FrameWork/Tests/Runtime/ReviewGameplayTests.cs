@@ -155,6 +155,7 @@ namespace FrameWork.Tests
             follower.WaypointReached += (_, __) => reached++;
             Assert.IsTrue(follower.Play());
             Assert.IsTrue(controller.MoveTo(Vector3.left));
+            Assert.IsFalse(controller.FollowTarget(root.transform, float.PositiveInfinity));
             double timeout = Time.realtimeSinceStartupAsDouble + 3;
             while (controller.Status != MovementStatus.Arrived && Time.realtimeSinceStartupAsDouble < timeout)
                 yield return null;

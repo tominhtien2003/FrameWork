@@ -106,7 +106,7 @@ namespace FrameWork
             return true;
         }
 
-        private bool CanDeliver => dataReady && !service.Journal.HasPending &&
+        private bool CanDeliver => dataReady && service.Journal.CanBegin && service.ValidCounters &&
             (receiverCount == 1 || receiverCount == 0 && !service.HasRewards);
         public bool CanStartSpin => !IsBusy && isActiveAndEnabled && CanDeliver && (RemainingFreeSpins > 0 || AdsAvailable);
         public bool RequiresAds => dataReady && RemainingFreeSpins == 0 && config.HasAds;

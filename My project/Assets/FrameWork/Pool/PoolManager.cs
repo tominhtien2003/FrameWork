@@ -52,6 +52,9 @@ namespace FrameWork
         private readonly int[] autoReturnLookup;
 
         private int count;
+        // count là biên chỉ số, các ô đã trim có thể nằm trước item đang thuê.
+        private int trimmedCount;
+        private int firstTrimmed;
         private int firstCandidate;
         private int activeCount;
         private bool draining;
@@ -59,7 +62,7 @@ namespace FrameWork
         private ulong nextActivationOrder;
         private bool exhaustionWarningLogged;
 
-        public int Count => count;
+        public int Count => count - trimmedCount;
         public int CountActive => activeCount;
         public int PeakActive { get; private set; }
         public int ExhaustionCount { get; private set; }
@@ -149,9 +152,16 @@ namespace FrameWork
         {
             amount = Mathf.Clamp(amount, 0, objects.Length);
 
-            for (int i = count; i < amount; i++)
+            for (int remaining = amount - Count; remaining > 0 && Count < amount; remaining--)
             {
-                CreateAt(count);
+                int index = count;
+                if (trimmedCount > 0)
+                {
+                    while (firstTrimmed < count && !ReferenceEquals(objects[firstTrimmed], null))
+                        firstTrimmed++;
+                    index = firstTrimmed;
+                }
+                if (CreateAt(index) == null) break;
             }
         }
 
@@ -168,13 +178,17 @@ namespace FrameWork
                 if (item == null || returning[i] || activeLookup[i] >= 0) continue;
                 if (keep > 0) { keep--; continue; }
                 objects[i] = null;
+                if (trimmedCount++ == 0 || i < firstTrimmed) firstTrimmed = i;
                 item.OwnerPool = null;
                 item.PoolIndex = -1;
                 firstCandidate = Math.Min(i, firstCandidate);
                 UnityEngine.Object.Destroy(item.gameObject);
                 removed++;
             }
-            while (count > 0 && objects[count - 1] == null && activeLookup[count - 1] < 0 && !returning[count - 1]) count--;
+            while (count > 0 && objects[count - 1] == null && activeLookup[count - 1] < 0 && !returning[count - 1])
+            {
+                if (ReferenceEquals(objects[--count], null)) trimmedCount--;
+            }
             return removed;
         }
 
@@ -219,6 +233,7 @@ namespace FrameWork
             //
             obj.DeActivePool();
 
+            if (index < count && ReferenceEquals(objects[index], null)) trimmedCount--;
             objects[index] = obj;
 
             if (index >= count)
@@ -591,7 +606,7 @@ namespace FrameWork
 
         public void UpdateAutoReturns(float currentTime)
         {
-            if (count < warmupTarget) Warmup(count + Math.Min(warmupBudget, warmupTarget - count));
+            if (Count < warmupTarget) Warmup(Count + Math.Min(warmupBudget, warmupTarget - Count));
             for (int autoReturnSlot = autoReturnCount - 1;
                  autoReturnSlot >= 0;
                  autoReturnSlot--)

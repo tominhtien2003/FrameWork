@@ -55,7 +55,7 @@ namespace FrameWork
 
         public bool FollowTarget(Transform target, float stopDistance = 0)
         {
-            if (target == null || !(stopDistance >= 0)) return false;
+            if (target == null || !(stopDistance >= 0) || float.IsInfinity(stopDistance)) return false;
             var delta = target.position - Position;
             if (delta.sqrMagnitude <= stopDistance * stopDistance) { Stop(); return true; }
             return MoveTo(target.position - delta.normalized * stopDistance);
