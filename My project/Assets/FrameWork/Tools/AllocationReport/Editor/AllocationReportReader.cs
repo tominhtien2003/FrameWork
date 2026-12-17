@@ -19,6 +19,9 @@ namespace FrameWork.Editor
         private readonly List<Parent> parents = new List<Parent>();
         private RawFrameDataView view;
         private int threadIndex;
+        private readonly StringBuilder stack = new StringBuilder();
+        private readonly Stopwatch timer = new Stopwatch();
+        private string thread;
         private int sample;
         private int allocMarker;
         private bool countedFrame;
@@ -35,7 +38,7 @@ namespace FrameWork.Editor
         internal void Step(int milliseconds = 8)
         {
             if (Done) return;
-            var timer = Stopwatch.StartNew();
+            timer.Restart();
             int processed = 0;
             while (!Done && timer.ElapsedMilliseconds < milliseconds && processed < 10000)
             {
@@ -49,6 +52,7 @@ namespace FrameWork.Editor
                     }
                     if (!countedFrame) { Data.Frames++; countedFrame = true; }
                     allocMarker = view.GetMarkerId("GC.Alloc");
+                    thread = view.threadGroupName + "/" + view.threadName + " [" + view.threadId + "]";
                     sample = 0; parents.Clear(); symbols.Clear(); names.Clear();
                 }
                 if (sample >= view.sampleCount)
@@ -84,7 +88,7 @@ namespace FrameWork.Editor
             {
                 long? bytes = view.GetSampleMetadataCount(index) > 0 ? view.GetSampleMetadataAsLong(index, 0) : (long?)null;
                 addresses.Clear(); view.GetSampleCallstack(index, addresses);
-                var stack = new StringBuilder();
+                stack.Clear();
                 string caller = null, source = null;
                 int line = 0;
                 foreach (ulong address in addresses)
@@ -110,7 +114,7 @@ namespace FrameWork.Editor
                     stack.Append("GC.Alloc");
                     caller = parents.Count == 0 ? "GC.Alloc (không có call stack)" : parents[parents.Count - 1].Name;
                 }
-                string thread = view.threadGroupName + "/" + view.threadName + " [" + view.threadId + "]";
+
                 Data.Add(Frame, thread, caller, stack.ToString(), source, line, hasStack, bytes);
             }
             int descendants = view.GetSampleChildrenCountRecursive(index);

@@ -1,0 +1,7 @@
+{
+    "name": "FrameWork.Core",
+    "rootNamespace": "FrameWork",
+    "references": [
+        "UniTask"
+    ]
+}

@@ -25,6 +25,8 @@ namespace FrameWork
         private readonly List<IGameService> _gameServices = new List<IGameService>();
         private readonly Dictionary<Type, IGameService> _serviceMap = new Dictionary<Type, IGameService>();
 
+        public ServiceScope Context { get; private set; } = new ServiceScope();
+
         public BootstrapState State { get; private set; }
         public bool IsReady => State == BootstrapState.Initialized ||
                                State == BootstrapState.Starting || State == BootstrapState.Running;
@@ -70,6 +72,7 @@ namespace FrameWork
 
             // Snapshot and validate every entry before any service receives Init.
             var ordered = ValidateServices();
+            if (!Context.IsAlive) Context = new ServiceScope();
             State = BootstrapState.Initializing;
             try
             {
@@ -77,8 +80,10 @@ namespace FrameWork
                 {
                     // A partially initialized service must also participate in rollback.
                     _gameServices.Add(service);
+                    if ((MonoBehaviour)service == null) throw new InvalidOperationException("Service destroyed before Init.");
                     service.Init();
                     _serviceMap.Add(service.GetType(), service);
+                    Context.Bind(service.GetType(), service);
                 }
                 State = BootstrapState.Initialized;
             }
@@ -98,7 +103,11 @@ namespace FrameWork
             State = BootstrapState.Starting;
             try
             {
-                foreach (var service in _gameServices) service.StartService();
+                foreach (var service in _gameServices)
+                {
+                    if ((MonoBehaviour)service == null) throw new InvalidOperationException("Service destroyed before StartService.");
+                    service.StartService();
+                }
                 State = BootstrapState.Running;
             }
             catch (Exception failure)
@@ -156,7 +165,7 @@ namespace FrameWork
             for (int i = _gameServices.Count - 1; i >= 0; i--)
             {
                 var service = _gameServices[i];
-                try { service.Release(); }
+                try { if ((MonoBehaviour)service != null) service.Release(); }
                 catch (Exception failure)
                 {
                     if (failures == null) failures = new List<Exception>();
@@ -164,9 +173,11 @@ namespace FrameWork
                 }
                 // Earlier dependencies remain available during each Release callback.
                 _serviceMap.Remove(service.GetType());
+                Context.Remove(service.GetType());
             }
             _gameServices.Clear();
             _serviceMap.Clear();
+            Context.Dispose();
             State = failures == null ? BootstrapState.Idle : BootstrapState.Faulted;
             return failures;
         }

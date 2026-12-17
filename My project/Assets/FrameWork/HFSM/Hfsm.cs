@@ -11,6 +11,16 @@ namespace FrameWork
         private HfsmState<TContext> pendingTarget;
         private string pendingReason;
         private int maxDepth;
+        internal readonly System.Collections.Generic.List<(HfsmState<TContext> from, HfsmState<TContext> to,
+            Func<TContext,bool> guard, string reason)> Rules = new();
+
+        public void AddTransition(HfsmState<TContext> from, HfsmState<TContext> to, Func<TContext,bool> guard, string reason = null)
+        {
+            RequireRegistered(from, nameof(from));
+            RequireRegistered(to, nameof(to));
+            if (guard == null) throw new ArgumentNullException(nameof(guard));
+            Rules.Add((from, to, guard, reason));
+        }
         private bool hasPending;
         private bool dispatching;
         private bool stopping;
@@ -120,6 +130,13 @@ namespace FrameWork
             dispatching = true;
             try
             {
+                // First matching guard wins before the state update.
+                for (int i = 0; i < Rules.Count; i++)
+                {
+                    var rule = Rules[i];
+                    if (IsInState(rule.from) && rule.guard(Context) && !hasPending) ChangeState(rule.to, rule.reason);
+                    if (hasPending) { Drain(); return; }
+                }
                 for (HfsmState<TContext> state = leaf; state != null; state = state.Parent)
                     path[state.Depth] = state;
 
@@ -209,7 +226,13 @@ namespace FrameWork
                     for (int i = firstDepth; i <= target.Depth; i++)
                     {
                         CurrentState = path[i];
-                        CurrentState.Enter(this);
+                        try { CurrentState.Enter(this); }
+                        catch
+                        {
+                            // Only states whose Enter completed may receive updates.
+                            CurrentState = path[i].Parent;
+                            throw;
+                        }
                     }
                 }
 

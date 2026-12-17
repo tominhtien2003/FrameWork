@@ -14,7 +14,7 @@ namespace FrameWork
     {
         [SerializeField, Tooltip("Bảng nhiệm vụ cần theo dõi. Để trống để tự tìm DailyTaskManager trên cùng object.")]
         private DailyTaskManager manager;
-        [SerializeField, BadgeKey, Tooltip("Key lá nhận số nhiệm vụ có thể nhận thưởng. Mỗi bảng nên dùng key riêng; key cha tự tổng hợp.")] private string key = "Task/Daily";
+        [SerializeField, BadgeKey, Tooltip("Key lá nhận số nhiệm vụ có thể nhận thưởng. Mỗi bảng nên dùng key riêng; key cha tự tổng hợp.")] private string key = "Task/DailyTask";
 
         private DailyTaskManager subscribedManager;
         private bool refreshing;
@@ -64,7 +64,7 @@ namespace FrameWork
                 {
                     refreshAgain = false;
                     int count = 0;
-                    int slots = tasks.SlotCount;
+                    int slots = manager.HasPending ? 0 : tasks.SlotCount;
                     for (int slot = 0; slot < slots; slot++)
                     {
                         TaskDefinition task = tasks.GetTask(slot);

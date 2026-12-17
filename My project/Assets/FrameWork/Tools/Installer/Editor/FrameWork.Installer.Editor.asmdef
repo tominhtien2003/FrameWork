@@ -1,0 +1,8 @@
+{
+    "name": "FrameWork.Installer.Editor",
+    "rootNamespace": "FrameWork",
+    "references": [],
+    "includePlatforms": [
+        "Editor"
+    ]
+}

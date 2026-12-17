@@ -6,7 +6,9 @@
         "Unity.TextMeshPro",
         "UnityEngine.UI",
         "UniTask",
-        "ZString"
+        "ZString",
+        "FrameWork.Core",
+        "FrameWork.Gameplay"
     ],
     "versionDefines": [
         {

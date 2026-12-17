@@ -12,6 +12,8 @@ namespace FrameWork
             internal string Key;
             internal float Base, Min, Max, Value;
             internal bool Dirty;
+            internal Func<StatService,float> Formula;
+            internal List<Entry> Dependents;
             internal readonly List<Modifier> Modifiers = new List<Modifier>();
         }
 
@@ -42,6 +44,20 @@ namespace FrameWork
             order.Add(entry);
         }
 
+        /// <summary>Chỉ phụ thuộc vào stat đã khai báo. Hàm tính phải thuần và trả số hữu hạn.</summary>
+        public void DefineDerived(string key, string[] dependencies, Func<StatService,float> formula)
+        {
+            if (formula == null || dependencies == null || dependencies.Length == 0) throw new ArgumentException();
+            var unique = new HashSet<string>();
+            foreach (var source in dependencies)
+                if (source == null || !entries.ContainsKey(source) || !unique.Add(source)) throw new ArgumentException(nameof(dependencies));
+            Define(key, formula(this));
+            var entry = entries[key];
+            entry.Formula = formula;
+            foreach (var source in dependencies)
+                (entries[source].Dependents ??= new List<Entry>()).Add(entry);
+        }
+
         public float Get(string key) => entries[key].Value;
         public bool TryGet(string key, out float value)
         {
@@ -55,6 +71,7 @@ namespace FrameWork
         {
             Check(value);
             var entry = entries[key];
+            if (entry.Formula != null) throw new InvalidOperationException("Derived stat");
             entry.Base = value;
             Recalculate(entry);
             Publish();
@@ -79,6 +96,25 @@ namespace FrameWork
             Recalculate(entry);
             Publish();
             return id;
+        }
+
+        public bool SetModifierAmount(int handle, float amount)
+        {
+            Check(amount);
+            foreach (var entry in order)
+            {
+                for (int i = 0; i < entry.Modifiers.Count; i++)
+                {
+                    var mod = entry.Modifiers[i];
+                    if (mod.Id != handle) continue;
+                    mod.Amount = amount;
+                    entry.Modifiers[i] = mod;
+                    Recalculate(entry);
+                    Publish();
+                    return true;
+                }
+            }
+            return false;
         }
 
         public bool Remove(int handle)
@@ -149,7 +185,7 @@ namespace FrameWork
             if (float.IsNaN(value) || float.IsInfinity(value)) throw new ArgumentOutOfRangeException(nameof(value));
         }
 
-        private static void Recalculate(Entry entry)
+        private void Recalculate(Entry entry)
         {
             double flat = entry.Base, percent = 0, multiplier = 1;
             foreach (var mod in entry.Modifiers)
@@ -166,6 +202,14 @@ namespace FrameWork
             if (entry.Value == value) return;
             entry.Value = value;
             entry.Dirty = true;
+            if (entry.Dependents == null) return;
+            foreach (var child in entry.Dependents)
+            {
+                float next = child.Formula(this);
+                Check(next);
+                child.Base = next;
+                Recalculate(child);
+            }
         }
 
         private void Publish()
@@ -188,7 +232,8 @@ namespace FrameWork
                     }
                     if (!sent) return;
                 }
-                throw new InvalidOperationException("Vòng lặp trong StatService.Changed.");
+                foreach (var entry in order)
+                    if (entry.Dirty) throw new InvalidOperationException("Vòng lặp trong StatService.Changed.");
             }
             finally { notifying = false; }
         }

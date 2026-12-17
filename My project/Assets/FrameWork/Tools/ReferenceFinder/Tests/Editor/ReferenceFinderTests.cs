@@ -159,6 +159,35 @@ public sealed class ReferenceFinderTests
     }
 
     [Test]
+    public void BothScannersVisitACyclicGraphOnceAndContinueToLaterFields()
+    {
+        var host = new GameObject("cyclic graph");
+        var selected = new GameObject("selected");
+        try
+        {
+            var probe = host.AddComponent<CyclicReferenceProbe>();
+            var a = new CyclicReferenceProbe.Node();
+            var b = new CyclicReferenceProbe.Node { target = selected, next = a };
+            a.next = b;
+            probe.first = a;
+            probe.last = selected;
+            using (var owner = new SerializedObject(probe))
+            {
+                int steps = 0;
+                foreach (var property in ToolEditorUtility.Properties(owner))
+                    Assert.Less(++steps, 100, property.propertyPath);
+            }
+            Assert.IsEmpty(ToolEditorUtility.MissingReferences(host));
+            Assert.AreEqual(2, ReferenceFinderWindow.FindSceneReferences(probe, selected, false).Count);
+        }
+        finally
+        {
+            Object.DestroyImmediate(host);
+            Object.DestroyImmediate(selected);
+        }
+    }
+
+    [Test]
     public void IgnoresSelfAndUnrelatedAssets()
     {
         Assert.IsNull(ReferenceFinderWindow.FindReference(texturePath, texturePath, true));

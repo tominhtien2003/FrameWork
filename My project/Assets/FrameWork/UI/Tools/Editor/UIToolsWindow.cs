@@ -19,6 +19,20 @@ namespace FrameWork.Editor
         [MenuItem("Tools/FrameWork/Replace Font")]
         private static void Open() => GetWindow<UIToolsWindow>("Replace Font");
 
+        [MenuItem("Tools/FrameWork/Refresh Scene Themes")]
+        private static void RefreshThemes()
+        {
+            if (EditorApplication.isPlayingOrWillChangePlaymode || PrefabStageUtility.GetCurrentPrefabStage() != null) return;
+            foreach (var root in SceneManager.GetActiveScene().GetRootGameObjects())
+            foreach (var binding in root.GetComponentsInChildren<UIThemeBinding>(true))
+            {
+                if (binding.theme == null || !binding.TryGetComponent<Graphic>(out var graphic)) continue;
+                Undo.RecordObject(graphic, "Refresh UI theme");
+                binding.Apply();
+                PrefabUtility.RecordPrefabInstancePropertyModifications(graphic);
+            }
+        }
+
         private void OnGUI()
         {
             var scene = SceneManager.GetActiveScene();

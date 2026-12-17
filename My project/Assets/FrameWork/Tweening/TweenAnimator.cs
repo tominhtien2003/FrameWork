@@ -146,6 +146,7 @@ namespace FrameWork
         /// <summary>Captures a stable baseline. Conflicting tracks are rejected before playback.</summary>
         public bool Prepare()
         {
+            if (IsPlaying) return false;
             states.Clear();
             Duration = 0;
             if (cycles == 0 || cycles < -1) return Invalid("Cycles phải là -1 hoặc lớn hơn 0.");
@@ -204,6 +205,7 @@ namespace FrameWork
 
         public void Restore()
         {
+            if (IsPlaying) Stop();
             foreach (var state in states)
                 if (state.Target != null) Write(state, state.Original);
             states.Clear();

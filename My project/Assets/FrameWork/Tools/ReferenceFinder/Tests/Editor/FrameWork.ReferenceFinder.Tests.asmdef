@@ -1,6 +1,6 @@
 {
     "name": "FrameWork.ReferenceFinder.Tests",
-    "references": ["FrameWork.ReferenceFinder.Editor"],
+    "references": ["FrameWork.ReferenceFinder.Editor", "FrameWork.Tools.Common.Editor", "FrameWork.Runtime.Tests"],
     "includePlatforms": ["Editor"],
     "optionalUnityReferences": ["TestAssemblies"],
     "autoReferenced": false

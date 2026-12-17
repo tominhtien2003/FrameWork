@@ -24,6 +24,9 @@ namespace FrameWork
         /// <summary>True khi lượt âm này còn phát và nguồn chưa bị AudioManager dùng cho lượt mới.</summary>
         public bool IsPlaying => owner != null && owner.IsFeedbackPlaybackPlaying(source, clip, version);
 
+        internal bool IsPlayingOrLoading => owner != null &&
+            owner.IsFeedbackPlaybackPlaying(source, clip, version, includeLoading: true);
+
         /// <summary>Dừng đúng lượt âm này. Handle mặc định hoặc đã hết hiệu lực không làm gì.</summary>
         public void Stop()
         {

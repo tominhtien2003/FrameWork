@@ -37,6 +37,13 @@ namespace FrameWork
         private IndicatorTarget pendingSelection;
         private IndicatorTarget switchCandidate;
         private float switchCandidateSince;
+        [Tooltip("Số tia tối đa mỗi frame. 0 kiểm tra toàn bộ. Giá trị dương luân phiên ứng viên.")]
+        [SerializeField, Min(0)] private int rayBudget;
+        private int sightFrame = -1, rays, cursor;
+        private readonly Dictionary<IndicatorTarget,bool> visible = new();
+        public int RayBudget { get => rayBudget; set { rayBudget = Mathf.Max(0, value); visible.Clear(); } }
+        public int RaysThisFrame => sightFrame == Time.frameCount ? rays : 0;
+
         private const int SightHitCapacity = 64;
         private RaycastHit[] sightHits;
         private RaycastHit2D[] sightHits2D;
@@ -49,6 +56,7 @@ namespace FrameWork
         protected virtual void OnEnable()
         {
             nextSelectionTime = 0f;
+            visible.Clear();
             switchCandidate = null;
             if (changingSelection)
             {
@@ -100,6 +108,17 @@ namespace FrameWork
             // Snapshot registration before calling overridable gameplay rules, which may remove targets.
             candidates.Clear();
             candidates.AddRange(IndicatorTarget.ActiveTargets);
+            if (rayBudget > 0 && requireLineOfSight)
+            {
+                if (visible.Count > candidates.Count * 2 + 16) visible.Clear();
+                for (int n = 0; n < candidates.Count && RaysThisFrame < rayBudget; n++)
+                {
+                    if (cursor >= candidates.Count) cursor = 0;
+                    var item = candidates[cursor++];
+                    if (item != null && (observer.position - item.transform.position).sqrMagnitude <= item.Range * item.Range)
+                        CheckSight(item);
+                }
+            }
             IndicatorTarget closest = null;
             float closestDistance = float.PositiveInfinity;
             bool currentEligible = false;
@@ -150,6 +169,22 @@ namespace FrameWork
         protected virtual bool HasLineOfSight(IndicatorTarget target)
         {
             if (!requireLineOfSight) return true;
+            if (rayBudget > 0 && RaysThisFrame >= rayBudget)
+                return visible.TryGetValue(target, out bool previous) && previous;
+            return CheckSight(target);
+        }
+
+        private bool CheckSight(IndicatorTarget target)
+        {
+            if (sightFrame != Time.frameCount) { sightFrame = Time.frameCount; rays = 0; }
+            rays++;
+            bool result = CastSight(target);
+            if (rayBudget > 0) visible[target] = result;
+            return result;
+        }
+
+        private bool CastSight(IndicatorTarget target)
+        {
             Transform originTransform = sightOrigin != null ? sightOrigin : observer;
             if (target == null || originTransform == null) return false;
             Vector3 origin = originTransform.position + sightOffset;
@@ -245,6 +280,9 @@ namespace FrameWork
                     {
                         currentTarget = next;
                         next.SetSelected(true);
+                        // A listener can ask to display the target we just selected.
+                        if (hasPendingSelection && ReferenceEquals(pendingSelection, next))
+                            hasPendingSelection = false;
                         if (currentTarget == null || !currentTarget.CanInteract(observer) || !isActiveAndEnabled)
                         {
                             if (!hasPendingSelection || !isActiveAndEnabled)

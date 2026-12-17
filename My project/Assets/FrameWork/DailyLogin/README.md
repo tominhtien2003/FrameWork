@@ -71,7 +71,7 @@ UI đăng ký Changed chỉ nên cập nhật hiển thị; việc cấp thưở
 ## Lưu dữ liệu và cập nhật lịch
 
 Manager lưu bằng PlayerPrefs/JsonUtility, flush sau khi nhận và khi pause/quit/destroy. Trạng thái nhận được lưu trước callback cấp thưởng.
-Callback phải đồng bộ và không ném exception. Save login và wallet không phải giao dịch atomic: crash giữa hai thao tác có thể mất thưởng; game có yêu cầu giao dịch chặt chẽ cần backend hoặc cơ chế transaction riêng.
+Callback phải đồng bộ. Chỉ trả về khi ví đã lưu thưởng và biên nhận. Nếu chưa thành công, ném exception để giữ `Pending`. Sau khi khởi động lại, đối soát `SaveKey` và `Pending.Id` trước khi cấp lại hoặc gọi `RewardService.Recover` với đúng ví.
 Save lỗi hoặc phiên bản không hỗ trợ bị từ chối, không tự xóa lịch sử nhận.
 Thứ tự Days là định danh mốc: giữ ổn định trong bản cập nhật. Nếu thay cấu trúc/thứ tự/số ngày cho người chơi cũ, cần migration riêng hoặc chủ động đổi SaveKey để bắt đầu lịch mới.
 

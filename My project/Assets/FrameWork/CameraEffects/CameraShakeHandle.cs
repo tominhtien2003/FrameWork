@@ -10,7 +10,7 @@ namespace FrameWork
         internal CameraShakeHandle(int slot, ulong version) { Slot = slot; Version = version; }
         public bool IsActive => CameraShake.IsActive(this);
         public float Remaining => CameraShake.Remaining(this);
-        /// <summary>Dừng lượt rung này và gỡ độ lệch hiện tại. Các lượt khác được tính lại trong LateUpdate.</summary>
+        /// <summary>Dừng lượt rung này và gỡ độ lệch hiện tại. Giữ phần rung của các lượt khác.</summary>
         public bool Stop() => CameraShake.Stop(this);
         public bool Equals(CameraShakeHandle other) => Slot == other.Slot && Version == other.Version;
         public override bool Equals(object obj) => obj is CameraShakeHandle other && Equals(other);

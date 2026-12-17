@@ -87,6 +87,7 @@ namespace FrameWork
             if (editing || grid == null || (!ReferenceEquals(parent, null) && (parent == null || !parent.gameObject.activeInHierarchy)))
                 return false;
             var board = grid.Board;
+            var revision = board.Revision;
             var staged = board.Copy();
             for (int i = 0; i < leases.Length; i++)
                 if (objects[i] != null && !leases[i].ReleaseFrom(staged)) return false;
@@ -105,9 +106,14 @@ namespace FrameWork
 
             editing = true;
             GameObject staging = null;
+            var instances = new PlacementObject[next.Length];
+            var created = new bool[next.Length];
+            var disabled = new List<(PlacementObject item, Transform owner, int sibling)>();
+            var retained = new List<(PlacementObject item, Transform owner, Vector3 position,
+                Quaternion rotation, Vector3 scale, bool active)>();
+            bool committed = false;
             try
             {
-                var instances = new PlacementObject[next.Length];
                 var kept = new bool[Count];
                 for (int i = 0; i < next.Length; i++)
                 {
@@ -125,10 +131,45 @@ namespace FrameWork
                             staging.SetActive(false);
                         }
                         instances[i] = Object.Instantiate(prefabs[next[i].key], staging.transform);
+                        created[i] = true;
                     }
                 }
 
+                // Run lifecycle callbacks before publishing occupancy and history.
+                for (int i = 0; i < objects.Length; i++)
+                {
+                    if (kept[i] || objects[i] == null || !objects[i].gameObject.activeSelf) continue;
+                    var transform = objects[i].transform;
+                    disabled.Add((objects[i], transform.parent, transform.GetSiblingIndex()));
+                    // OnDisable may disable the layout parent. Detach first to prevent
+                    // Unity recursively disabling the same child during that callback.
+                    transform.SetParent(null, false);
+                    objects[i].gameObject.SetActive(false);
+                }
+                for (int i = 0; i < instances.Length; i++)
+                {
+                    var instance = instances[i];
+                    if (instance == null || grid == null) return false;
+                    if (!created[i])
+                    {
+                        var t = instance.transform;
+                        retained.Add((instance, t.parent, t.localPosition, t.localRotation,
+                            t.localScale, instance.gameObject.activeSelf));
+                    }
+                    var item = next[i];
+                    var pose = grid.GetPose(item.origin, item.Footprint, item.turns);
+                    instance.transform.SetPositionAndRotation(pose.position, pose.rotation * prefabs[item.key].transform.localRotation);
+                    if (instance.transform.parent != parent) instance.transform.SetParent(parent, true);
+                    instance.gameObject.SetActive(true);
+                }
+                if (grid == null || grid.Board != board || board.Revision != revision ||
+                    (!ReferenceEquals(parent, null) && (parent == null || !parent.gameObject.activeInHierarchy)))
+                    return false;
+                foreach (var instance in instances)
+                    if (instance == null || !instance.gameObject.activeInHierarchy) return false;
+
                 board.Commit(staged);
+                committed = true;
                 var previous = objects;
                 objects = instances;
                 leases = reserved;
@@ -148,19 +189,33 @@ namespace FrameWork
                 }
                 for (int i = 0; i < previous.Length; i++)
                     if (previous[i] != null && !kept[i]) previous[i].Remove();
-                for (int i = 0; i < objects.Length; i++)
-                {
-                    var item = next[i];
-                    var pose = grid.GetPose(item.origin, item.Footprint, item.turns);
-                    var instance = objects[i];
-                    instance.transform.SetPositionAndRotation(pose.position, pose.rotation * prefabs[item.key].transform.localRotation);
-                    instance.transform.SetParent(parent, true);
-                    instance.gameObject.SetActive(true);
-                }
                 return true;
             }
             finally
             {
+                if (!committed)
+                {
+                    for (int i = 0; i < instances.Length; i++)
+                        if (created[i] && instances[i] != null) instances[i].Remove();
+                    foreach (var state in retained)
+                    {
+                        if (state.item == null) continue;
+                        var t = state.item.transform;
+                        if (t.parent != state.owner) t.SetParent(state.owner, false);
+                        t.localPosition = state.position;
+                        t.localRotation = state.rotation;
+                        t.localScale = state.scale;
+                        state.item.gameObject.SetActive(state.active);
+                    }
+                    for (int i = disabled.Count - 1; i >= 0; i--)
+                    {
+                        var (item, owner, sibling) = disabled[i];
+                        if (item == null) continue;
+                        item.transform.SetParent(owner, false);
+                        item.transform.SetSiblingIndex(sibling);
+                        item.gameObject.SetActive(true);
+                    }
+                }
                 if (staging != null) Object.Destroy(staging);
                 editing = false;
             }

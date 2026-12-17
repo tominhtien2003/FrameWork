@@ -105,6 +105,7 @@ namespace FrameWork
             PhysicsBufferFull = false;
         }
 
+        private static readonly Func<TargetScanHit, float> PriorityScore = HighestPriority;
         public static float HighestPriority(TargetScanHit hit) => hit.Marker != null ? hit.Marker.Priority : 0;
         public static float LowestHealth(TargetScanHit hit) => hit.Marker != null ? -hit.Marker.HealthFraction : float.NaN;
 
@@ -115,15 +116,16 @@ namespace FrameWork
             if (score == null) throw new ArgumentNullException(nameof(score));
             best = default;
             if (!BeginScan()) return false;
-            float highest = float.NegativeInfinity;
+            bool priority = score == PriorityScore;
+            double highest = double.NegativeInfinity;
             try
             {
                 for (int i = 0; i < hitCount; i++)
                 {
                     if (!TryCandidate(i, false, out var hit, out Component _) || !PassesSight(hit)) continue;
                     if (filter != null && !filter(hit)) continue;
-                    float value = score(hit);
-                    if (float.IsNaN(value) || float.IsInfinity(value) || hit.Target == null) continue;
+                    double value = priority ? (double)(hit.Marker != null ? hit.Marker.Priority : 0) : score(hit);
+                    if (double.IsNaN(value) || double.IsInfinity(value) || hit.Target == null) continue;
                     if (value < highest || value == highest && hit.SqrDistance >= best.SqrDistance) continue;
                     best = hit;
                     highest = value;

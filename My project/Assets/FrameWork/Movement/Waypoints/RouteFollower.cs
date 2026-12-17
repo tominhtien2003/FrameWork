@@ -42,6 +42,8 @@ namespace FrameWork
 
         private MovementController movement;
         private RouteFollowerStatus resumeStatus;
+        private ulong commandVersion;
+        private bool OwnsMovement => movement != null && movement.CommandVersion == commandVersion;
         private uint routeRevision;
         private float untilArrivalCheck;
         private bool started;
@@ -126,7 +128,11 @@ namespace FrameWork
             if (!IsPlaying) return false;
             resumeStatus = Status;
             Status = RouteFollowerStatus.Paused;
-            if (movement != null) movement.Stop();
+            if (OwnsMovement)
+            {
+                movement.Stop();
+                commandVersion = movement.CommandVersion;
+            }
             return true;
         }
 
@@ -170,6 +176,7 @@ namespace FrameWork
             if (!IsPlaying || !CheckRoute() || (movement != null && movement.IsPaused)) return;
             if (!(deltaTime >= 0f) || float.IsInfinity(deltaTime)) return;
 
+            if (!OwnsMovement) { Block(RouteFailure.MovementInterrupted); return; }
             if (Status == RouteFollowerStatus.Waiting)
             {
                 RemainingWait = Mathf.Max(0f, RemainingWait - deltaTime);
@@ -180,12 +187,6 @@ namespace FrameWork
             untilArrivalCheck -= deltaTime;
             if (untilArrivalCheck > 0f) return;
             untilArrivalCheck = Mathf.Max(0f, arrivalCheckInterval);
-
-            if (movement == null)
-            {
-                Block(RouteFailure.MovementInterrupted);
-                return;
-            }
 
             switch (movement.Status)
             {
@@ -232,7 +233,11 @@ namespace FrameWork
             Failure = RouteFailure.None;
             Status = RouteFollowerStatus.Moving;
 
-            if (movement != null && movement.MoveTo(waypoint.Anchor.position)) return true;
+            if (movement != null && movement.MoveTo(waypoint.Anchor.position))
+            {
+                commandVersion = movement.CommandVersion;
+                return true;
+            }
             Block(RouteFailure.CommandRejected);
             return false;
         }
@@ -240,7 +245,7 @@ namespace FrameWork
         private bool Advance()
         {
             // Skipping an in-flight command must not be treated as a nearby duplicate by NavMesh.
-            if (Status == RouteFollowerStatus.Moving && movement != null) movement.Stop();
+            if (Status == RouteFollowerStatus.Moving && OwnsMovement) movement.Stop();
             int direction = Direction;
             int end = direction > 0 ? route.Count : -1;
 
@@ -288,7 +293,7 @@ namespace FrameWork
 
         private void StopOwnedMovement()
         {
-            if (IsPlaying && movement != null) movement.Stop();
+            if (IsPlaying && OwnsMovement) movement.Stop();
         }
     }
 }

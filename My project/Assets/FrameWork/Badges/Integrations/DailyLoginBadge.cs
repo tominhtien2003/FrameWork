@@ -54,7 +54,7 @@ namespace FrameWork
             try
             {
                 ValidateConfiguration();
-                Badge.Service.Set(key, manager.Service.CanClaim);
+                Badge.Service.Set(key, !manager.HasPending && manager.Service.CanClaim);
             }
             catch (Exception exception) { ReportError(exception); }
         }

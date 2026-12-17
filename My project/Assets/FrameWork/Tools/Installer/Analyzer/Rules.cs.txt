@@ -1,0 +1,89 @@
+using System.Collections.Immutable;
+using System.Text.Json;
+using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.CSharp;
+using Microsoft.CodeAnalysis.CSharp.Syntax;
+using Microsoft.CodeAnalysis.Diagnostics;
+
+record Input(string[] paths, string[] sources, bool performance, bool asyncSafety,
+    bool privateUnderscore, bool serializedUnderscore, string prefix);
+record Finding(string path, int line, string id, string severity, string message);
+
+[DiagnosticAnalyzer(LanguageNames.CSharp)]
+sealed class GameRules : DiagnosticAnalyzer
+{
+    internal static Input Options = null!;
+    static DiagnosticDescriptor Rule(string id, string message, DiagnosticSeverity level = DiagnosticSeverity.Warning)
+        => new(id, id, message, "FrameWork", level, true);
+    static readonly DiagnosticDescriptor Scan = Rule("FW001","Check repeated lookup or allocation in frame callback: {0}");
+    static readonly DiagnosticDescriptor Async = Rule("FW002","Review async void callback: {0}");
+    static readonly DiagnosticDescriptor Field = Rule("FW003","Check field naming: {0}",DiagnosticSeverity.Info);
+    static readonly DiagnosticDescriptor Prefix = Rule("FW004","Missing class prefix: {0}",DiagnosticSeverity.Info);
+    static readonly DiagnosticDescriptor Wait = Rule("FW005","Review possible blocking wait: {0}");
+    public override ImmutableArray<DiagnosticDescriptor> SupportedDiagnostics => [Scan,Async,Field,Prefix,Wait];
+
+    public override void Initialize(AnalysisContext ctx)
+    {
+        ctx.ConfigureGeneratedCodeAnalysis(GeneratedCodeAnalysisFlags.None);
+        ctx.EnableConcurrentExecution();
+        ctx.RegisterSyntaxTreeAction(context =>
+        {
+            void Report(DiagnosticDescriptor rule, SyntaxToken token) =>
+                context.ReportDiagnostic(Diagnostic.Create(rule,token.GetLocation(),token.ValueText));
+            foreach (var node in context.Tree.GetRoot(context.CancellationToken).DescendantNodes())
+            {
+                if (node is ClassDeclarationSyntax cls && !cls.Identifier.ValueText.StartsWith(Options.prefix,StringComparison.Ordinal))
+                    Report(Prefix,cls.Identifier);
+                if (node is FieldDeclarationSyntax f && f.Parent is ClassDeclarationSyntax &&
+                    !f.Modifiers.Any(m => m.IsKind(SyntaxKind.ConstKeyword) || m.IsKind(SyntaxKind.PublicKeyword) ||
+                        m.IsKind(SyntaxKind.ProtectedKeyword) || m.IsKind(SyntaxKind.InternalKeyword) || m.IsKind(SyntaxKind.StaticKeyword)))
+                {
+                    bool serialized = f.AttributeLists.SelectMany(a => a.Attributes)
+                        .Any(a => a.Name.GetLastToken().ValueText is "SerializeField" or "SerializeFieldAttribute" or "SerializeReference");
+                    bool underscore = serialized ? Options.serializedUnderscore : Options.privateUnderscore;
+                    foreach (var v in f.Declaration.Variables)
+                    {
+                        var n = v.Identifier.ValueText;
+                        int i = underscore ? 1 : 0;
+                        if (n.StartsWith('_') != underscore || n.Length <= i || !char.IsLower(n[i])) Report(Field,v.Identifier);
+                    }
+                }
+                if (node is MethodDeclarationSyntax m && Options.asyncSafety && m.Modifiers.Any(SyntaxKind.AsyncKeyword)
+                    && m.ReturnType.GetFirstToken().IsKind(SyntaxKind.VoidKeyword)) Report(Async,m.Identifier);
+                if (node is not InvocationExpressionSyntax call) continue;
+                var name = call.Expression switch
+                {
+                    MemberAccessExpressionSyntax member => member.Name,
+                    SimpleNameSyntax simple => simple,
+                    _ => null
+                };
+                if (name == null) continue;
+                var method = call.Ancestors().OfType<MethodDeclarationSyntax>().FirstOrDefault();
+                if (method == null || call.Ancestors().Any(a => a is AnonymousFunctionExpressionSyntax or LocalFunctionStatementSyntax)) continue;
+                var id = name.Identifier.ValueText;
+                if (Options.asyncSafety && id == "Wait") Report(Wait,name.Identifier);
+                if (Options.performance && method.Identifier.ValueText is ("Update" or "LateUpdate" or "FixedUpdate")
+                    && id is ("FindObjectsByType" or "FindObjectsOfType" or "FindObjectOfType" or "FindFirstObjectByType"
+                        or "GetComponent" or "Instantiate" or "Destroy" or "ToList" or "ToArray"))
+                    Report(Scan,name.Identifier);
+            }
+        });
+    }
+}
+
+class Program
+{
+    static async Task Main()
+    {
+        var input = GameRules.Options = JsonSerializer.Deserialize<Input>(File.ReadAllText("input.json"))!;
+        var trees = input.paths.Select((path,i) => CSharpSyntaxTree.ParseText(input.sources[i],path:path));
+        var compilation = CSharpCompilation.Create("GameReview",trees,
+            [MetadataReference.CreateFromFile(typeof(object).Assembly.Location)]);
+        var issues = await compilation.WithAnalyzers(ImmutableArray.Create<DiagnosticAnalyzer>(new GameRules())).GetAnalyzerDiagnosticsAsync();
+        if (issues.Any(d => d.Id == "AD0001")) throw new Exception(issues.First(d => d.Id == "AD0001").ToString());
+        var results = issues.OrderBy(d => d.Location.SourceTree?.FilePath).ThenBy(d => d.Location.SourceSpan.Start)
+            .Select(d => new Finding(d.Location.SourceTree!.FilePath,d.Location.GetLineSpan().StartLinePosition.Line+1,
+                d.Id,d.Severity.ToString(),d.GetMessage()));
+        File.WriteAllText("result.json",JsonSerializer.Serialize(new { results }));
+    }
+}

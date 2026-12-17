@@ -1,0 +1,7 @@
+{
+    "name": "FrameWork.Installer.Editor.Tests",
+    "references": ["FrameWork.Installer.Editor"],
+    "includePlatforms": ["Editor"],
+    "optionalUnityReferences": ["TestAssemblies"],
+    "autoReferenced": false
+}

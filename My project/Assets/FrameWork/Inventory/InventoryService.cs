@@ -19,12 +19,24 @@ namespace FrameWork
             public int version;
             public List<TaskReward> items;
             public List<Receipt> receipts;
+            public List<LedgerEntry> history;
         }
 
+        [Serializable] public struct LedgerEntry
+        {
+            public string source, item;
+            public int delta, balance;
+        }
+
+        private List<LedgerEntry> history = new List<LedgerEntry>();
+        public int HistoryCount => history.Count;
+        public LedgerEntry GetHistory(int newestFirst) => history[history.Count - 1 - newestFirst];
+        public bool HasReceipt(string source) => receipts.ContainsKey(source);
         private readonly string key;
         private readonly Dictionary<string, int> limits = new Dictionary<string, int>(StringComparer.Ordinal);
         private Dictionary<string, int> balances = new Dictionary<string, int>(StringComparer.Ordinal);
         private Dictionary<string, Receipt> receipts = new Dictionary<string, Receipt>(StringComparer.Ordinal);
+        private readonly Snapshot buffer = new Snapshot { version = 1, items = new List<TaskReward>(), receipts = new List<Receipt>() };
         private string saved;
         private bool notifying;
         public int Capacity { get; }
@@ -58,6 +70,7 @@ namespace FrameWork
                 if (entry == null || string.IsNullOrWhiteSpace(entry.source) || entry.id <= 0 ||
                     string.IsNullOrEmpty(entry.payload) || !receipts.TryAdd(entry.source, entry))
                     throw new InvalidOperationException("Invalid reward receipt.");
+            if (snapshot.history != null) history = snapshot.history;
             long slots = CountSlots(balances);
             if (slots > Capacity) throw new InvalidOperationException("Saved inventory exceeds configured capacity.");
             UsedSlots = (int)slots;
@@ -68,6 +81,26 @@ namespace FrameWork
 
         public bool TryAdd(string item, int amount) => amount > 0 && Change(item, amount);
         public bool TrySpend(string item, int amount) => amount > 0 && Change(item, -amount);
+
+        public bool TryCraft(IReadOnlyDictionary<string,int> cost, IReadOnlyDictionary<string,int> output)
+        {
+            if (cost == null || output == null || cost.Count == 0 || output.Count == 0) return false;
+            var next = new Dictionary<string,int>(balances);
+            foreach (var pair in cost)
+            {
+                if (pair.Key == null || pair.Value <= 0 || !next.TryGetValue(pair.Key, out int current) || current < pair.Value) return false;
+                if (current == pair.Value) next.Remove(pair.Key);
+                else next[pair.Key] = current - pair.Value;
+            }
+            foreach (var pair in output)
+            {
+                if (pair.Key == null || !limits.ContainsKey(pair.Key) || pair.Value <= 0) return false;
+                next.TryGetValue(pair.Key, out int current);
+                if (current > int.MaxValue - pair.Value) return false;
+                next[pair.Key] = current + pair.Value;
+            }
+            return Commit(next, receipts);
+        }
 
         private bool Change(string item, int delta)
         {
@@ -110,25 +143,44 @@ namespace FrameWork
             {
                 [source] = new Receipt { source = source, id = pending.Id, payload = payload }
             };
-            return Commit(next, updated) ? GrantResult.Applied : GrantResult.Rejected;
+            return Commit(next, updated, source) ? GrantResult.Applied : GrantResult.Rejected;
         }
 
         // Reject stale writers instead of overwriting a newer profile.
         private bool IsCurrent() => saved == null ? !PlayerPrefs.HasKey(key) : saved == PlayerPrefs.GetString(key);
 
-        private bool Commit(Dictionary<string, int> next, Dictionary<string, Receipt> updated)
+        private bool Commit(Dictionary<string, int> next, Dictionary<string, Receipt> updated, string source = "inventory")
         {
             long slots = CountSlots(next);
             if (notifying || slots > Capacity || !IsCurrent()) return false;
-            var snapshot = new Snapshot
+            buffer.receipts.Clear();
+            buffer.receipts.AddRange(updated.Values);
+            int index = 0;
+            foreach (var item in next)
             {
-                version = 1, items = new List<TaskReward>(next.Count), receipts = new List<Receipt>(updated.Values)
-            };
-            foreach (var item in next) snapshot.items.Add(new TaskReward { Key = item.Key, Amount = item.Value });
-            string json = JsonUtility.ToJson(snapshot);
+                if (index == buffer.items.Count) buffer.items.Add(new TaskReward());
+                var row = buffer.items[index++];
+                row.Key = item.Key;
+                row.Amount = item.Value;
+            }
+            if (index < buffer.items.Count) buffer.items.RemoveRange(index, buffer.items.Count - index);
+            var ledger = buffer.history ??= new List<LedgerEntry>(101);
+            ledger.Clear();
+            ledger.AddRange(history);
+            foreach (var item in next)
+            {
+                int delta = item.Value - GetAmount(item.Key);
+                if (delta != 0) ledger.Add(new LedgerEntry { source = source, item = item.Key, delta = delta, balance = item.Value });
+            }
+            foreach (var item in balances)
+                if (!next.ContainsKey(item.Key)) ledger.Add(new LedgerEntry { source = source, item = item.Key, delta = -item.Value });
+            if (ledger.Count > 100) ledger.RemoveRange(0, ledger.Count - 100);
+            string json = JsonUtility.ToJson(buffer);
             PlayerPrefs.SetString(key, json);
             PlayerPrefs.Save();
             saved = json;
+            buffer.history = history;
+            history = ledger;
             balances = next;
             receipts = updated;
             UsedSlots = (int)slots;

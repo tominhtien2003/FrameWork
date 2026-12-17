@@ -94,7 +94,7 @@ namespace FrameWork
         public bool ShowScreen(string content, Vector2 screenPosition, Color? color = null, int fontSize = 0,
             Vector2? size = null, float scale = 1f)
         {
-            if (!isActiveAndEnabled || !Initialize() || canvas == null) return false;
+            if (!isActiveAndEnabled || !Initialize() || canvas == null || !canvas.isActiveAndEnabled || RewardFlyManager.FindCanvas(transform) == null) return false;
             // Canvas Overlay không cần camera; các chế độ còn lại dùng World Camera của Canvas.
             Camera uiCamera = canvas.renderMode == RenderMode.ScreenSpaceOverlay ? null : canvas.worldCamera;
             if (canvas.renderMode != RenderMode.ScreenSpaceOverlay && uiCamera == null) return false;

@@ -97,7 +97,7 @@ namespace FrameWork
 
         private static void ValidateDuration(float value, string name)
         {
-            if (value < 0f || float.IsNaN(value) || float.IsInfinity(value))
+            if (value < 0f || float.IsNaN(value) || value >= TimeSpan.MaxValue.TotalSeconds)
                 throw new ArgumentOutOfRangeException(name, "Thời gian phải hữu hạn và không âm.");
         }
 #else
@@ -191,7 +191,7 @@ namespace FrameWork
 
         private static void ValidateDuration(float value, string name)
         {
-            if (value < 0f || float.IsNaN(value) || float.IsInfinity(value))
+            if (value < 0f || float.IsNaN(value) || value >= TimeSpan.MaxValue.TotalSeconds)
                 throw new ArgumentOutOfRangeException(name, "Thời gian phải hữu hạn và không âm.");
         }
 

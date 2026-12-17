@@ -22,6 +22,8 @@ namespace FrameWork
     /// </summary>
     public sealed class CommandQueue : IDisposable
     {
+        private bool invoking;
+
         private sealed class Command
         {
             internal Func<CancellationToken, Task> Action;
@@ -102,10 +104,11 @@ namespace FrameWork
             return EnqueueCore(null, action, cancellationToken);
         }
 
-        /// <summary>Chờ hàng đợi hết việc; lỗi từng command được nhận qua Task do Enqueue trả về.</summary>
+        /// <summary>Chỉ chờ ngoài command. Không await chính queue hoặc lệnh phía sau từ trong command, kể cả sau await khác. lỗi từng command được nhận qua Task do Enqueue trả về.</summary>
         public Task WhenIdleAsync()
         {
             CheckThread();
+            if (invoking) throw new InvalidOperationException("A command cannot await its own queue. Await WhenIdleAsync outside the command.");
             return running ? idle.Task : Task.CompletedTask;
         }
 
@@ -192,7 +195,10 @@ namespace FrameWork
                         if (command.SyncAction != null) command.SyncAction();
                         else
                         {
-                            Task task = command.Action(cancellation.Token);
+                            Task task;
+                            invoking = true;
+                            try { task = command.Action(cancellation.Token); }
+                            finally { invoking = false; }
 #if !UNITASK
                             if (task == null) throw new InvalidOperationException("Command phải trả về Task hợp lệ.");
 #endif

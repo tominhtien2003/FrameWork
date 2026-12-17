@@ -22,11 +22,14 @@ namespace FrameWork
         private RewardJournal journal;
         public bool CanRecover => !_claimingTask && !_claimingReward;
         public string SaveKey => _saveKey ?? config?.SaveKey;
+        public bool HasPending { get { Initialize(); return journal.HasPending; } }
         public PendingReward Pending { get { Initialize(); return journal.Read(); } }
         public bool Acknowledge(int id)
         {
             Initialize();
-            return !_claimingTask && !_claimingReward && journal.Acknowledge(id);
+            if (_claimingTask || _claimingReward || !journal.Acknowledge(id)) return false;
+            RewardJournal.Notify(Changed);
+            return true;
         }
         private int _rewardCost;
         private string _rewardKey;
@@ -42,12 +45,13 @@ namespace FrameWork
         /// <summary>UI đăng ký để cập nhật khi trạng thái nhiệm vụ thay đổi.</summary>
         public event Action Changed;
         
-        /// <summary>Game đăng ký để cấp thưởng theo khóa và số lượng. Trạng thái task đã lưu trước khi gọi.</summary>
+        /// <summary>Cấp thưởng đồng bộ. Ném exception nếu chưa cấp thành công. Trạng thái task đã lưu trước khi gọi.</summary>
         public event Action<string, int> RewardClaimed;
+        internal event Func<string, bool> AcceptsRewardKey;
         
         /// <summary>
         /// Game đăng ký một nơi cấp toàn bộ thưởng của nhiệm vụ: mã task và danh sách Key/Amount.
-        /// Đã lưu trạng thái nhận trước khi gọi. Callback cần đồng bộ và không ném exception.
+        /// Đã lưu trạng thái nhận trước khi gọi. Callback cần đồng bộ. Nếu chưa cấp thưởng thành công, phải ném exception để giữ giao dịch chờ.
         /// </summary>
         public event Action<string, IReadOnlyList<TaskReward>> TaskRewardsClaimed;
 
@@ -85,6 +89,8 @@ namespace FrameWork
             
             DailyTaskState saved = null;
             string json = PlayerPrefs.GetString(_saveKey, "");
+            if (PlayerPrefs.HasKey(_saveKey) && string.IsNullOrWhiteSpace(json))
+                throw new InvalidOperationException("Empty or invalid save: " + _saveKey);
             if (!string.IsNullOrEmpty(json))
             {
                 try { saved = JsonUtility.FromJson<DailyTaskState>(json); }
@@ -142,7 +148,9 @@ namespace FrameWork
         {
             Initialize();
             // Chưa có nơi xử lý cấp thưởng thì không trừ sao của người chơi.
+            if (string.IsNullOrWhiteSpace(_rewardKey) || _rewardAmount <= 0 || _rewardCost <= 0) return false;
             var deliver = RewardClaimed;
+            if (AcceptsRewardKey != null && !AcceptsRewardKey(_rewardKey)) return false;
             if (_claimingTask || _claimingReward || journal.HasPending || !RewardJournal.HasSingleReceiver(deliver)) return false;
             // Chặn callback gọi lồng lại ClaimReward trong lúc đang xử lý lượt hiện tại.
             _claimingReward = true;

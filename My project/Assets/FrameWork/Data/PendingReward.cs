@@ -56,8 +56,22 @@ namespace FrameWork
         internal PendingReward Read()
         {
             if (!HasPending) return null;
-            var pending = JsonUtility.FromJson<PendingReward>(PlayerPrefs.GetString(pendingKey));
-            pending.Id = Id;
+            int id = Id;
+            string json = PlayerPrefs.GetString(pendingKey);
+            if (id <= 0 || string.IsNullOrWhiteSpace(json))
+                throw new InvalidOperationException("Incomplete reward journal: " + pendingKey);
+            PendingReward pending;
+            try { pending = JsonUtility.FromJson<PendingReward>(json); }
+            catch (ArgumentException error)
+            {
+                throw new InvalidOperationException("Invalid reward JSON: " + pendingKey, error);
+            }
+            if (pending == null || string.IsNullOrWhiteSpace(pending.Source) || pending.Rewards == null)
+                throw new InvalidOperationException("Invalid reward record: " + pendingKey);
+            foreach (var item in pending.Rewards)
+                if (item == null || string.IsNullOrWhiteSpace(item.Key) || item.Amount <= 0)
+                    throw new InvalidOperationException("Invalid reward item: " + pendingKey);
+            pending.Id = id;
             return pending;
         }
 
@@ -73,7 +87,7 @@ namespace FrameWork
 
         internal bool Acknowledge(int id)
         {
-            if (!HasPending || id != Id) return false;
+            if (!HasPending || id <= 0 || id != Id) return false;
             PlayerPrefs.DeleteKey(pendingKey);
             PlayerPrefs.Save();
             return true;

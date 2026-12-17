@@ -51,6 +51,20 @@ namespace FrameWork.Editor
 
         public static void Inspect(UnityEngine.Object owner, string propertyPath) => FieldInspectorWindow.ShowFor(owner, propertyPath);
 
+        // A managed object may be reached through several fields or through itself.
+        public static IEnumerable<SerializedProperty> Properties(SerializedObject owner)
+        {
+            HashSet<long> visited = null;
+            using var property = owner.GetIterator();
+            bool descend = true;
+            while (property.Next(descend))
+            {
+                descend = property.propertyType != SerializedPropertyType.ManagedReference ||
+                    (visited ??= new HashSet<long>()).Add(property.managedReferenceId);
+                yield return property;
+            }
+        }
+
         public static List<ReferenceIssue> MissingReferences(GameObject gameObject)
         {
             var found = new List<ReferenceIssue>();
@@ -68,11 +82,15 @@ namespace FrameWork.Editor
                 // Không đánh giá tính bắt buộc của field; chỉ nhận diện reference hỏng do Unity báo.
                 using (var serialized = new SerializedObject(component))
                 {
-                    var property = serialized.GetIterator();
-                    while (property.Next(true))
+                    foreach (var property in Properties(serialized))
                     {
                         if (property.propertyType == SerializedPropertyType.ObjectReference &&
-                            property.objectReferenceValue == null && property.objectReferenceInstanceIDValue != 0)
+                            property.objectReferenceValue == null &&
+#if UNITY_6000_6_OR_NEWER
+                            !property.objectReferenceEntityIdValue.Equals(default(EntityId)))
+#else
+                            property.objectReferenceInstanceIDValue != 0)
+#endif
                             found.Add(new ReferenceIssue { Owner = gameObject, Component = component.GetType().Name,
                                 ComponentReference = component, Property = property.propertyPath });
                     }

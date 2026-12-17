@@ -35,6 +35,8 @@ namespace FrameWork.Editor
         private int failures;
         private bool scanning;
         private bool measuring;
+        private static readonly string[] SortOptions = { "Source Size ↓", "Editor Memory ↓", "Name A–Z" };
+        private long sourceTotal, memoryTotal;
         private bool dirty = true;
         private string status = "Bấm Scan để thống kê file gốc trong Assets hoặc thư mục đã chọn.";
         private Vector2 scroll;
@@ -101,7 +103,7 @@ namespace FrameWork.Editor
                 EditorGUI.BeginChangeCheck();
                 search = EditorGUILayout.TextField("Filter", search);
                 kind = EditorGUILayout.Popup(kind, Kinds, GUILayout.Width(125));
-                sort = EditorGUILayout.Popup(sort, new[] { "Source Size ↓", "Editor Memory ↓", "Name A–Z" }, GUILayout.Width(145));
+                sort = EditorGUILayout.Popup(sort, SortOptions, GUILayout.Width(145));
                 if (EditorGUI.EndChangeCheck()) dirty = true;
             }
             UpdateFilter();
@@ -124,8 +126,6 @@ namespace FrameWork.Editor
                 int total = scanning ? paths.Length : memoryQueue.Length;
                 EditorGUI.ProgressBar(GUILayoutUtility.GetRect(1, 18, GUILayout.ExpandWidth(true)), total == 0 ? 1 : (float)cursor / total, $"{cursor}/{total}");
             }
-            long sourceTotal = filtered.Sum(item => item.SourceBytes);
-            long memoryTotal = filtered.Where(item => item.MemoryBytes >= 0).Sum(item => item.MemoryBytes);
             EditorGUILayout.LabelField($"{filtered.Count}/{items.Count} file · Source: {Format(sourceTotal)} · Editor Memory đã đo: {Format(memoryTotal)}", EditorStyles.miniLabel);
             DrawRows();
             EditorGUILayout.HelpBox("Scan không tải toàn bộ asset. Measure Filtered Memory mới tải asset và có thể tăng RAM của Editor. Dấu — nghĩa là chưa đo hoặc loại asset không hỗ trợ. Model có thể chứa nhiều mesh/texture; file build có nén và phụ thuộc nền tảng nên không suy ra từ các số này.", MessageType.None);
@@ -204,6 +204,12 @@ namespace FrameWork.Editor
                 (string.IsNullOrWhiteSpace(search) || item.Path.IndexOf(search, StringComparison.OrdinalIgnoreCase) >= 0));
             filtered.AddRange(sort == 0 ? query.OrderByDescending(item => item.SourceBytes).ThenBy(item => item.Path) :
                 sort == 1 ? query.OrderByDescending(item => item.MemoryBytes).ThenBy(item => item.Path) : query.OrderBy(item => item.Path, StringComparer.OrdinalIgnoreCase));
+            sourceTotal = memoryTotal = 0;
+            foreach (var item in filtered)
+            {
+                sourceTotal += item.SourceBytes;
+                if (item.MemoryBytes >= 0) memoryTotal += item.MemoryBytes;
+            }
         }
 
         internal static string Format(long bytes) => bytes < 0 ? "—" : EditorUtility.FormatBytes(bytes);

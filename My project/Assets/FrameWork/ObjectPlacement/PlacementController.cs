@@ -16,6 +16,39 @@ namespace FrameWork
         private Vector2Int itemSize;
         private Vector2Int cell;
         private bool hasCell;
+        private Pose? snap;
+        private Pose AimPose => snap.HasValue
+            ? new Pose(snap.Value.position, snap.Value.rotation * Quaternion.Euler(0, QuarterTurns * 90f, 0))
+            : grid.GetPose(cell, RotatedSize, QuarterTurns);
+
+        public PlacementStatus AimSnap(Transform anchor)
+        {
+            if (anchor == null) { ClearAim(); return Status; }
+            return AimPoseAt(new Pose(anchor.position, anchor.rotation));
+        }
+
+        public PlacementStatus AimSurface(Ray ray, float distance, LayerMask layers)
+        {
+            if (!Physics.Raycast(ray, out var hit, distance, layers, QueryTriggerInteraction.Ignore))
+            {
+                ClearAim();
+                return Status;
+            }
+            return AimPoseAt(new Pose(hit.point, Quaternion.FromToRotation(Vector3.up, hit.normal)));
+        }
+
+        private PlacementStatus AimPoseAt(Pose pose)
+        {
+            if (!IsPlacing || grid == null) return PlacementStatus.NoTarget;
+            var local = Quaternion.Inverse(grid.FootprintRotation) * (pose.position - grid.transform.position) / grid.CellSize;
+            var size = RotatedSize;
+            cell = new Vector2Int(Mathf.FloorToInt(local.x - (size.x - 1) * 0.5f),
+                Mathf.FloorToInt(local.z - (size.y - 1) * 0.5f));
+            hasCell = true;
+            snap = pose;
+            RefreshPreview();
+            return Status;
+        }
 
         public PlacementStatus Status { get; private set; }
         public int QuarterTurns { get; private set; }
@@ -71,6 +104,7 @@ namespace FrameWork
             if (!IsPlacing || grid == null)
                 return PlacementStatus.NoTarget;
 
+            snap = null;
             cell = target;
             hasCell = true;
             RefreshPreview();
@@ -80,6 +114,7 @@ namespace FrameWork
         /// <summary>Ẩn preview và bỏ ô đang trỏ. Vật thể được chọn vẫn giữ nguyên.</summary>
         public void ClearAim()
         {
+            snap = null;
             hasCell = false;
             Status = PlacementStatus.NoTarget;
             if (preview != null)
@@ -92,8 +127,8 @@ namespace FrameWork
                 return;
 
             QuarterTurns = (QuarterTurns + (quarterTurns & 3)) & 3;
-            if (hasCell)
-                RefreshPreview();
+            if (snap.HasValue) AimPoseAt(snap.Value);
+            else if (hasCell) RefreshPreview();
         }
 
         /// <summary>Kiểm tra lại ô, giữ chỗ và tạo prefab. Có thể tiếp tục đặt cùng loại sau khi thành công.</summary>
@@ -136,7 +171,7 @@ namespace FrameWork
             var size = RotatedSize;
             bool reserved = grid.Board.TryReserve(cell, size, out reservation);
             if (reserved)
-                pose = grid.GetPose(cell, size, QuarterTurns);
+                pose = AimPose;
 
             RefreshPreview();
             return reserved;
@@ -158,7 +193,7 @@ namespace FrameWork
             Status = grid.Board.Check(cell, size);
             if (preview != null)
             {
-                preview.Show(grid.GetCenter(cell, size), grid.FootprintRotation,
+                preview.Show(AimPose.position, snap?.rotation ?? grid.FootprintRotation,
                     size, grid.CellSize, Status == PlacementStatus.Available);
             }
         }

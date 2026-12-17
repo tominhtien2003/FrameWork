@@ -1,0 +1,9 @@
+{
+    "name": "FrameWork.Features",
+    "rootNamespace": "FrameWork",
+    "references": [
+        "FrameWork",
+        "FrameWork.Core",
+        "FrameWork.Gameplay"
+    ]
+}

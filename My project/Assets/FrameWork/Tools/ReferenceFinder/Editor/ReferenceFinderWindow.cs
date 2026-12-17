@@ -311,8 +311,7 @@ namespace FrameWork.Editor
             var serialized = new SerializedObject(owner);
             try
             {
-                var property = serialized.GetIterator();
-                while (property.Next(true))
+                foreach (var property in ToolEditorUtility.Properties(serialized))
                 {
                     if (property.propertyType != SerializedPropertyType.ObjectReference ||
                         property.propertyPath == "m_GameObject" || property.propertyPath == "m_CorrespondingSourceObject" ||

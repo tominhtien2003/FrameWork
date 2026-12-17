@@ -172,7 +172,7 @@ namespace FrameWork.Editor
                 else EditorGUILayout.LabelField("Pivot World: " + PivotFor(target, mode, customOffset, includeInactive).ToString("F3"), EditorStyles.miniLabel);
             }
             EditorGUILayout.EndScrollView();
-            EditorGUILayout.HelpBox("Center/Bottom/... dựa trên bounds theo trục World. Custom Offset dùng hệ Local của model; chọn một object để kéo handle trong Scene View. Wrapper giữ hướng trục của parent cũ, local scale = 1. Object không có renderer/collider hợp lệ dùng vị trí hiện tại.", MessageType.None);
+            EditorGUILayout.HelpBox("Center/Bottom/... dựa trên bounds theo trục World. Custom Offset dùng hệ Local của model; chọn một object để kéo handle trong Scene View. Wrapper giữ hướng trục của parent cũ, local scale = 1. Collider inactive không có bounds khả dụng, kể cả khi bật Include Inactive. Object không có renderer/collider hợp lệ dùng vị trí hiện tại.", MessageType.None);
         }
 
         private void CreateWrappers()

@@ -1,0 +1,11 @@
+{
+    "name": "FrameWork.Integrations",
+    "rootNamespace": "FrameWork",
+    "references": [
+        "FrameWork",
+        "FrameWork.Foundation",
+        "FrameWork.Features",
+        "FrameWork.Core",
+        "FrameWork.Gameplay"
+    ]
+}

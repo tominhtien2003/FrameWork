@@ -6,6 +6,12 @@ using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
+#if UNITY_6000_6_OR_NEWER
+using SessionId = UnityEngine.EntityId;
+#else
+using SessionId = System.Int32;
+#endif
+
 namespace FrameWork.Editor
 {
     /// <summary>Lưu màu Editor riêng từng collider; không thêm component vào scene hoặc bản build.</summary>
@@ -16,7 +22,7 @@ namespace FrameWork.Editor
         [Serializable]
         private sealed class Entry
         {
-            public int InstanceId;
+            public SessionId InstanceId;
             public string Session;
             public string GlobalId;
             public Color Color;
@@ -25,8 +31,8 @@ namespace FrameWork.Editor
         }
 
         [SerializeField] private List<Entry> entries = new List<Entry>();
-        private readonly Dictionary<int, Entry> cache = new Dictionary<int, Entry>();
-        private readonly HashSet<int> missing = new HashSet<int>();
+        private readonly Dictionary<SessionId, Entry> cache = new Dictionary<SessionId, Entry>();
+        private readonly HashSet<SessionId> missing = new HashSet<SessionId>();
         private static ColliderColorStore loaded;
         private static string session;
 
@@ -45,7 +51,13 @@ namespace FrameWork.Editor
             }
         }
 
+#if UNITY_6000_6_OR_NEWER
+        private static SessionId Key(Component component) => component.GetEntityId();
+        private static Component Owner(Entry entry) => entry.Session == Session ? EditorUtility.EntityIdToObject(entry.InstanceId) as Component : null;
+#else
+        private static SessionId Key(Component component) => component.GetInstanceID();
         private static Component Owner(Entry entry) => entry.Session == Session ? EditorUtility.InstanceIDToObject(entry.InstanceId) as Component : null;
+#endif
 
         static ColliderColorStore()
         {
@@ -81,7 +93,7 @@ namespace FrameWork.Editor
         private Entry FindEntry(Component component)
         {
             if (component == null) return null;
-            int key = component.GetInstanceID();
+            var key = Key(component);
             if (cache.TryGetValue(key, out var cached)) return cached;
             if (missing.Contains(key)) return null;
             var entry = entries.Find(item => item.Session == Session && item.InstanceId == key);
@@ -103,8 +115,8 @@ namespace FrameWork.Editor
             foreach (var component in valid)
             {
                 string id = Id(component);
-                entries.RemoveAll(item => item.Session == Session && item.InstanceId == component.GetInstanceID() || !string.IsNullOrEmpty(id) && item.GlobalId == id);
-                if (!reset) entries.Add(new Entry { InstanceId = component.GetInstanceID(), Session = Session, GlobalId = id, Color = color,
+                entries.RemoveAll(item => item.Session == Session && item.InstanceId == Key(component) || !string.IsNullOrEmpty(id) && item.GlobalId == id);
+                if (!reset) entries.Add(new Entry { InstanceId = Key(component), Session = Session, GlobalId = id, Color = color,
                     HasSeeThrough = seeThrough.HasValue, SeeThrough = seeThrough.GetValueOrDefault() });
             }
             Persist();

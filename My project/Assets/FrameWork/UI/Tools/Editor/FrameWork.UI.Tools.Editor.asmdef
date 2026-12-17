@@ -1,5 +1,5 @@
 {
   "name": "FrameWork.UI.Tools.Editor",
-  "references": ["UnityEngine.UI", "Unity.TextMeshPro"],
+  "references": ["FrameWork", "UnityEngine.UI", "Unity.TextMeshPro"],
   "includePlatforms": ["Editor"]
 }

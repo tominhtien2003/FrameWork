@@ -72,7 +72,19 @@ namespace FrameWork
             add { spanHandler += value; RefreshReceivers(); }
             remove { spanHandler -= value; RefreshReceivers(); }
         }
-        public event Action<int> AdRequested;
+        private Action<int> adHandler;
+        private bool singleAdHandler;
+        public event Action<int> AdRequested
+        {
+            add { adHandler += value; RefreshAds(); }
+            remove { adHandler -= value; RefreshAds(); }
+        }
+
+        private void RefreshAds()
+        {
+            singleAdHandler = RewardJournal.HasSingleReceiver(adHandler);
+            if (dataReady) RefreshUI();
+        }
         private Action<int, IReadOnlyList<TaskReward>> legacyHandler;
         private WheelRewardHandler spanHandler;
         private int receiverCount;
@@ -83,7 +95,7 @@ namespace FrameWork
             if (dataReady) RefreshUI();
         }
 
-        private bool AdsAvailable => config.HasAds && AdRequested != null;
+        private bool AdsAvailable => config.HasAds && singleAdHandler;
         public bool CanRecover => !IsBusy && dataReady;
         public string SaveKey => service?.SaveKey;
         public PendingReward Pending => service?.Journal.Read();
@@ -148,10 +160,13 @@ namespace FrameWork
                 return;
             }
             if (!AdsAvailable) return;
+            var request = adHandler;
             waitingForAd = true;
             int id = ++adRequestId;
             RefreshUI();
-            try { AdRequested.Invoke(id); }
+            if (!waitingForAd || id != adRequestId) return;
+            if (request != adHandler) { ResolveAd(id, false); return; }
+            try { request.Invoke(id); }
             catch (Exception error)
             {
                 ResolveAd(id, false);
@@ -346,7 +361,8 @@ namespace FrameWork
             if (spinButton != null) spinButton.onClick.RemoveListener(Spin);
             legacyHandler = null;
             spanHandler = null;
-            AdRequested = null;
+            adHandler = null;
+            singleAdHandler = false;
             base.OnDestroy();
         }
     }

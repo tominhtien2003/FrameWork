@@ -4,7 +4,9 @@
     "references": [
         "FrameWork",
         "UnityEngine.UI",
-        "UnityEditor.UI"
+        "UnityEditor.UI",
+        "FrameWork.Core",
+        "FrameWork.Gameplay"
     ],
     "includePlatforms": [
         "Editor"

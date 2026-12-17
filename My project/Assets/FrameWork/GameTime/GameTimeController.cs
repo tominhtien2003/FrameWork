@@ -65,9 +65,15 @@ namespace FrameWork
             if (day <= observed) return;
             var old = observed;
             observed = day;
-            onNewDay.Invoke();
-            if (day.AddDays(-(((int)day.DayOfWeek + 6) % 7)) > old) onNewWeek.Invoke();
-            if (day.Month != old.Month || day.Year != old.Year) onNewMonth.Invoke();
+            Notify(onNewDay);
+            if (day.AddDays(-(((int)day.DayOfWeek + 6) % 7)) > old) Notify(onNewWeek);
+            if (day.Month != old.Month || day.Year != old.Year) Notify(onNewMonth);
+        }
+
+        private void Notify(UnityEngine.Events.UnityEvent signal)
+        {
+            try { signal.Invoke(); }
+            catch (System.Exception error) { Debug.LogException(error, this); }
         }
 
         private void ReadOffline()

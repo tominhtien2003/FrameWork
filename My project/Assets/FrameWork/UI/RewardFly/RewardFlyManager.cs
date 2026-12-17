@@ -94,8 +94,14 @@ namespace FrameWork
 
         internal static Canvas FindCanvas(Transform source)
         {
-            Canvas parent = source.GetComponentInParent<Canvas>(true);
-            return parent != null ? parent.rootCanvas : null;
+            Canvas root = null;
+            for (var node = source; node != null; node = node.parent)
+            {
+                if (!node.TryGetComponent<Canvas>(out var current)) continue;
+                if (!current.isActiveAndEnabled) return null;
+                root = current;
+            }
+            return root;
         }
 
         /// <summary>
@@ -225,7 +231,7 @@ namespace FrameWork
                 {
                     RectTransform target = arrivals[i];
                     arrivals[i] = null;
-                    if (target == null || !target.gameObject.activeInHierarchy) continue;
+                    if (target == null || FindCanvas(target) == null) continue;
                     try { IconArrived?.Invoke(target); }
                     catch (Exception exception) { Debug.LogException(exception, this); }
                 }

@@ -166,6 +166,7 @@ namespace FrameWork
 
     	private void ChangeMusic(bool isMute)
     	{
+            if (alternate != null) alternate.mute = isMute;
     		if (musicSource != null)
     		{
     			musicSource.mute = isMute;
@@ -185,9 +186,83 @@ namespace FrameWork
     			if (source != null) source.mute = muted;
     	}
 
-    	public void PlayBgSound(int index)
+        private Coroutine fading;
+        private AudioSource alternate;
+
+        public bool Crossfade(AudioClip clip, AudioSource spare, float seconds)
+        {
+            if (musicSource == null || spare == null || spare == musicSource || !isActiveAndEnabled ||
+                clip == null || !(seconds > 0) || !Finite(seconds) || fading != null) return false;
+            alternate = spare;
+            fading = StartCoroutine(Fade(clip, seconds));
+            return true;
+        }
+
+        private float musicGain;
+        private System.Collections.IEnumerator Fade(AudioClip clip, float seconds)
+        {
+            musicGain = musicSource.volume;
+            alternate.outputAudioMixerGroup = musicSource.outputAudioMixerGroup;
+            alternate.loop = musicSource.loop;
+            alternate.mute = musicSource.mute;
+            alternate.clip = clip;
+            alternate.volume = 0;
+            alternate.Play();
+            for (float t = 0; t < seconds; t += Time.unscaledDeltaTime)
+            {
+                if (musicSource == null || alternate == null) { CancelFade(); yield break; }
+                alternate.volume = musicGain * t / seconds;
+                musicSource.volume = musicGain - alternate.volume;
+                yield return null;
+            }
+            if (musicSource == null || alternate == null) { CancelFade(); yield break; }
+            musicSource.Stop();
+            musicSource.volume = musicGain;
+            musicSource = alternate;
+            musicSource.volume = musicGain;
+            alternate = null;
+            fading = null;
+        }
+
+        private void OnDisable() => CancelFade();
+        private void CancelFade()
+        {
+            if (fading == null) return;
+            StopCoroutine(fading);
+            if (alternate != null) alternate.Stop();
+            if (musicSource != null) musicSource.volume = musicGain;
+            alternate = null;
+            fading = null;
+        }
+
+        // Unity gives smaller numeric priorities precedence.
+        public bool PlayPriority(AudioClip clip, int priority, float volume = 1f)
+        {
+            if (clip == null || !Finite(volume) || _queueSources == null) return false;
+            priority = Mathf.Clamp(priority, 0, 256);
+            AudioSource chosen = null;
+            foreach (var candidate in _queueSources)
+            {
+                if (candidate == null || !candidate.isActiveAndEnabled) continue;
+                if (!candidate.isPlaying) { chosen = candidate; break; }
+                if (candidate.priority >= priority && (chosen == null || candidate.priority > chosen.priority)) chosen = candidate;
+            }
+            if (chosen == null) return false;
+            InvalidatePlayback(chosen);
+            chosen.Stop();
+            chosen.priority = priority;
+            chosen.pitch = 1f;
+            chosen.volume = Mathf.Clamp01(volume);
+            chosen.clip = clip;
+            chosen.loop = false;
+            chosen.Play();
+            return true;
+        }
+
+        public void PlayBgSound(int index)
     	{
     		if(musicSource == null || bgSound == null || index < 0 || index >= bgSound.Length) return;
+            CancelFade();
             InvalidatePlayback(musicSource);
     		musicSource.clip = bgSound[index];
     		musicSource.Play();
@@ -277,9 +352,13 @@ namespace FrameWork
             return _nextPlaybackVersion;
         }
 
-        internal bool IsFeedbackPlaybackPlaying(AudioSource source, AudioClip clip, ulong version)
+        private static bool KeepsFeedbackAlive(bool playing, AudioDataLoadState state) =>
+            playing || state == AudioDataLoadState.Loading;
+
+        internal bool IsFeedbackPlaybackPlaying(AudioSource source, AudioClip clip, ulong version, bool includeLoading = false)
         {
-            return source != null && source.clip == clip && source.isPlaying &&
+            return source != null && source.clip == clip && clip != null &&
+                (includeLoading ? KeepsFeedbackAlive(source.isPlaying, clip.loadState) : source.isPlaying) &&
                 _playbackVersions.TryGetValue(source, out ulong current) && current == version;
         }
 
@@ -293,11 +372,15 @@ namespace FrameWork
 
     	public void PlayLoop(AudioClip clip, float volume = 1f)
     	{
-    		if (clip == null || _dicLoop == null || _dicLoop.ContainsKey(clip))
-    		{
-    			return;
-    		}
-    		var loopSource = TakeAvailableSource(_queueLoops);
+            if (clip == null || _dicLoop == null) return;
+            if (_dicLoop.TryGetValue(clip, out var existing))
+            {
+                if (existing != null) return;
+                _dicLoop.Remove(clip);
+                if (!ReferenceEquals(existing, null)) _playbackVersions.Remove(existing);
+            }
+
+            var loopSource = TakeAvailableSource(_queueLoops);
     		if (loopSource == null) return;
             InvalidatePlayback(loopSource);
             loopSource.loop = true;

@@ -54,6 +54,7 @@ namespace FrameWork
         private int count;
         private int firstCandidate;
         private int activeCount;
+        private bool draining;
         private int autoReturnCount;
         private ulong nextActivationOrder;
         private bool exhaustionWarningLogged;
@@ -154,6 +155,46 @@ namespace FrameWork
             }
         }
 
+        /// <summary>Giữ tối đa keep item rảnh. Không thay đổi chỉ số của lượt đang thuê.</summary>
+        public int TrimInactive(int keep = 0)
+        {
+            if (keep < 0) throw new ArgumentOutOfRangeException(nameof(keep));
+            if (draining) return 0;
+            warmupTarget = 0;
+            int removed = 0;
+            for (int i = 0; i < count; i++)
+            {
+                var item = objects[i];
+                if (item == null || returning[i] || activeLookup[i] >= 0) continue;
+                if (keep > 0) { keep--; continue; }
+                objects[i] = null;
+                item.OwnerPool = null;
+                item.PoolIndex = -1;
+                firstCandidate = Math.Min(i, firstCandidate);
+                UnityEngine.Object.Destroy(item.gameObject);
+                removed++;
+            }
+            while (count > 0 && objects[count - 1] == null && activeLookup[count - 1] < 0 && !returning[count - 1]) count--;
+            return removed;
+        }
+
+        public IDisposable TrimOnLowMemory(int keep = 0)
+        {
+            if (keep < 0) throw new ArgumentOutOfRangeException(nameof(keep));
+            return new MemoryHook(() => TrimInactive(keep));
+        }
+
+        private sealed class MemoryHook : IDisposable
+        {
+            private readonly Application.LowMemoryCallback callback;
+            internal MemoryHook(Application.LowMemoryCallback callback)
+            {
+                this.callback = callback;
+                Application.lowMemory += callback;
+            }
+            public void Dispose() => Application.lowMemory -= callback;
+        }
+
         private T Create()
         {
             return count < objects.Length
@@ -194,6 +235,7 @@ namespace FrameWork
 
         public T Get()
         {
+            if (draining) return null;
             if (TryGet(out T obj))
             {
                 return obj;
@@ -212,6 +254,7 @@ namespace FrameWork
 
         public bool TryGet(out T obj)
         {
+            if (draining) { obj = null; return false; }
             obj = GetInactiveObject();
 
             if (obj == null)
@@ -470,6 +513,14 @@ namespace FrameWork
 
         public void ReturnAll()
         {
+            if (draining) return;
+            draining = true;
+            try { Drain(); }
+            finally { draining = false; }
+        }
+
+        private void Drain()
+        {
             while (activeCount > 0)
             {
                 int objectIndex = activeIndices[activeCount - 1];
@@ -623,6 +674,8 @@ namespace FrameWork
 
         #region UTIL
 
+        public ulong LeaseId(T obj) => IsActive(obj) ? activationOrders[obj.PoolIndex] : 0;
+
         public bool IsActive(T obj)
         {
             return Owns(obj) && activeLookup[obj.PoolIndex] >= 0;
@@ -635,21 +688,28 @@ namespace FrameWork
                 throw new ArgumentNullException(nameof(action));
             }
 
-            // Duyệt ngược để callback có thể Return chính item hiện tại an toàn.
-            for (int activeSlot = activeCount - 1; activeSlot >= 0; activeSlot--)
+            int length = activeCount;
+            if (length == 0) return;
+            // Callbacks may return, re-rent or recursively visit items.
+            var pool = System.Buffers.ArrayPool<(int index, ulong order)>.Shared;
+            var snapshot = pool.Rent(length);
+            try
             {
-                int objectIndex = activeIndices[activeSlot];
-                T obj = objects[objectIndex];
-
-                if (obj != null)
+                for (int i = 0; i < length; i++)
                 {
-                    action(obj);
+                    int index = activeIndices[i];
+                    snapshot[i] = (index, activationOrders[index]);
                 }
-                else
+                for (int i = length - 1; i >= 0; i--)
                 {
-                    RemoveActive(objectIndex);
+                    var (index, order) = snapshot[i];
+                    if (activationOrders[index] != order) continue;
+                    var obj = objects[index];
+                    if (obj != null) action(obj);
+                    else RemoveActive(index);
                 }
             }
+            finally { pool.Return(snapshot); }
         }
 
         private bool Owns(T obj)

@@ -36,6 +36,19 @@ namespace FrameWork
             {
                 if (!weak.TryGetTarget(out var m)) return false;
                 EditorGUILayout.LabelField($"{typeof(T).Name}  #{m.GetHashCode():X}    {m.CurrentState?.Name ?? "(stopped)"}", EditorStyles.boldLabel);
+                foreach (var rule in m.Rules)
+                {
+                    EditorGUILayout.BeginHorizontal();
+                    var previousColor = GUI.backgroundColor;
+                    if (m.IsInState(rule.from)) GUI.backgroundColor = Color.green;
+                    GUILayout.Box(rule.from.Name, GUILayout.ExpandWidth(true));
+                    GUI.backgroundColor = previousColor;
+                    GUILayout.Label("→ " + rule.reason + " →");
+                    if (m.IsInState(rule.to)) GUI.backgroundColor = Color.green;
+                    GUILayout.Box(rule.to.Name, GUILayout.ExpandWidth(true));
+                    GUI.backgroundColor = previousColor;
+                    EditorGUILayout.EndHorizontal();
+                }
                 for (int i = 0; i < m.HistoryCount; i++)
                 {
                     var change = m.GetHistory(i);

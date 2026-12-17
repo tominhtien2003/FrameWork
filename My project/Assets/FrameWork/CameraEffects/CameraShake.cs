@@ -30,7 +30,7 @@ namespace FrameWork
             internal Target Target;
             internal double StartedAt;
             internal float Duration, Frequency, Seed;
-            internal Vector3 Position, Rotation;
+            internal Vector3 Position, Rotation, LastPosition, LastRotation;
             internal bool Unscaled;
         }
 
@@ -123,6 +123,7 @@ namespace FrameWork
             request.Version = nextVersion;
             request.ActiveIndex = active.Count;
             request.Target = targetState;
+            request.LastPosition = request.LastRotation = Vector3.zero;
             request.Duration = duration;
             request.StartedAt = Now(unscaledTime);
             request.Frequency = frequency;
@@ -180,7 +181,23 @@ namespace FrameWork
         {
             Request request = Find(handle);
             if (request == null) return false;
-            Restore(request.Target);
+            var target = request.Target;
+            if (target.Applied && target.Transform != null && target.Count > 1)
+            {
+                target.PositionSum -= request.LastPosition;
+                target.RotationSum -= request.LastRotation;
+                var t = target.Transform;
+                if (t.localPosition.Equals(target.AppliedPosition))
+                {
+                    t.localPosition = target.PositionBefore + target.PositionSum;
+                    target.AppliedPosition = t.localPosition;
+                }
+                if (t.localRotation.Equals(target.AppliedRotation))
+                {
+                    t.localRotation = target.RotationBefore * Quaternion.Euler(target.RotationSum);
+                    target.AppliedRotation = t.localRotation;
+                }
+            }
             Release(handle.Slot);
             return true;
         }
@@ -250,8 +267,8 @@ namespace FrameWork
                 float weight = (1f - progress) * (1f - progress) * strengthMultiplier;
                 float phase = (float)elapsed * request.Frequency;
                 Vector3 noise = Noise(request.Seed, phase);
-                target.PositionSum += Vector3.Scale(request.Position, noise) * weight;
-                target.RotationSum += Vector3.Scale(request.Rotation, Noise(request.Seed + 67.3f, phase)) * weight;
+                target.PositionSum += request.LastPosition = Vector3.Scale(request.Position, noise) * weight;
+                target.RotationSum += request.LastRotation = Vector3.Scale(request.Rotation, Noise(request.Seed + 67.3f, phase)) * weight;
             }
             for (int i = 0; i < targets.Count; i++)
             {

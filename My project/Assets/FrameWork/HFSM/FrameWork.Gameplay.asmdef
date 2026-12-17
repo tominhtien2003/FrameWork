@@ -1,0 +1,7 @@
+{
+    "name": "FrameWork.Gameplay",
+    "rootNamespace": "FrameWork",
+    "references": [
+        "PrimeTween.Runtime"
+    ]
+}

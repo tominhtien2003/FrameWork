@@ -56,10 +56,13 @@ namespace FrameWork
                 lookup.Add(bone.name, bone);
             }
 
+            var sourceNames = new HashSet<string>();
             var newBones = new Transform[oldBones.Length];
 
             for (int i = 0; i < oldBones.Length; i++)
             {
+                if (oldBones[i] && !sourceNames.Add(oldBones[i].name))
+                    return Fail("Tên bone nguồn bị trùng: " + oldBones[i].name);
                 if (!oldBones[i] || !lookup.TryGetValue(oldBones[i].name, out newBones[i]))
                 {
                     return Fail("Không tìm thấy bone tương ứng: " + (oldBones[i] ? oldBones[i].name : $"phần tử {i}"));

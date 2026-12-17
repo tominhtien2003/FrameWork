@@ -19,6 +19,7 @@ namespace FrameWork
         // 0 là ô trống, -1 là ô cấm, số dương là ID của lượt giữ ô.
         private readonly int[] cells;
         private int nextId;
+        internal ulong Revision { get; private set; }
 
         public int Width { get; }
         public int Height { get; }
@@ -45,6 +46,7 @@ namespace FrameWork
             if (cells[index] > 0)
                 return false;
 
+            Revision++;
             cells[index] = blocked ? BlockedCell : 0;
             return true;
         }
@@ -93,6 +95,7 @@ namespace FrameWork
         {
             Array.Copy(staged.cells, cells, cells.Length);
             nextId = staged.nextId;
+            Revision++;
         }
 
         internal bool Release(Vector2Int origin, Vector2Int size, int id)
@@ -114,6 +117,7 @@ namespace FrameWork
 
         private void Fill(Vector2Int origin, Vector2Int size, int value)
         {
+            Revision++;
             for (int row = 0; row < size.y; row++)
             {
                 int index = (origin.y + row) * Width + origin.x;

@@ -123,14 +123,15 @@ namespace FrameWork
                 else
                 {
                     if (!context.Read(rule, out double actual) || double.IsNaN(rule.Value) || double.IsInfinity(rule.Value)) return null;
+                    double threshold = rule.Source == ConditionSource.Stat ? (float)rule.Value : rule.Value;
                     pass = rule.Comparison switch
                     {
-                        ConditionComparison.AtLeast => actual >= rule.Value,
-                        ConditionComparison.AtMost => actual <= rule.Value,
-                        ConditionComparison.Equal => actual == rule.Value,
-                        ConditionComparison.NotEqual => actual != rule.Value,
-                        ConditionComparison.Above => actual > rule.Value,
-                        ConditionComparison.Below => actual < rule.Value,
+                        ConditionComparison.AtLeast => actual >= threshold,
+                        ConditionComparison.AtMost => actual <= threshold,
+                        ConditionComparison.Equal => actual == threshold,
+                        ConditionComparison.NotEqual => actual != threshold,
+                        ConditionComparison.Above => actual > threshold,
+                        ConditionComparison.Below => actual < threshold,
                         _ => null
                     };
                 }

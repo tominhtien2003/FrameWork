@@ -1,12 +1,13 @@
 # Unity FrameWork
 
-Cập nhật ngày 13/12/2026. Đọc file này khi bắt đầu phiên mới để biết framework có gì, tìm code ở đâu, mở scene nào và tiếp tục phần nào. Các đường dẫn trong bảng module tính từ `My project/Assets/FrameWork`.
+Cập nhật ngày 17/12/2026. Đọc file này khi bắt đầu phiên mới để biết framework có gì, tìm code ở đâu, mở scene nào và tiếp tục phần nào. Các đường dẫn trong bảng module tính từ `My project/Assets/FrameWork`.
 
 ## Project và điểm vào
 
 - Unity project nằm ở `My project`, dùng Unity **6000.3.29f1** và URP **17.3.0**. Xem `ProjectSettings/ProjectVersion.txt` và `Packages/manifest.json` trong Unity project.
 - PrimeTween 1.4.10 được cài từ tarball trong `My project/LocalPackages`. Manifest dùng đường dẫn tương đối để Unity 6.3 đọc được trên máy khác.
-- Runtime chính dùng namespace và assembly `FrameWork`. Assembly tham chiếu PrimeTween, UniTask, TextMeshPro, uGUI và ZString tùy chọn. Các công cụ Editor và một số nhóm test có asmdef riêng.
+- Runtime gồm FrameWork.Core, FrameWork.Gameplay, FrameWork.Foundation, FrameWork, FrameWork.Features và FrameWork.Integrations. Xem [phụ thuộc, cách chuyển asmdef và kết quả sáu giai đoạn](ROADMAP_VERIFICATION.md).
+- Foundation Playground thử lưu profile, Gameplay Playground thử SpatialGrid và stat phụ thuộc, Features Playground thử buff, spawn và ví, Integration Playground dùng provider giả. Scene nằm lần lượt trong Foundation, SceneExample, Features và Integrations.
 - [FrameWork Scene](My%20project/Assets/FrameWork/SceneExample/FrameWork%20Scene.unity) là scene mẫu tổng quát. [SampleScene](My%20project/Assets/Scenes/SampleScene.unity) nằm trong thư mục Scenes của project.
 - [Game Systems Playground](My%20project/Assets/FrameWork/SceneExample/Game%20Systems%20Playground.unity) dùng GameTime, Stats và Conditions. Mở Play, chọn Sang ngày, Tăng 1 cấp, Đeo giày +5 và Buff +20%. Xem README.md trong từng thư mục.
 - [Reward Playground](My%20project/Assets/FrameWork/SceneExample/Reward%20Playground.unity) dùng Inventory, Reward System, DailyLogin, DailyTask, Wheel Lucky và Indicator. Mở scene rồi bấm Play ở Game View ngang. Dùng TMP Essential Resources và Input Manager hoặc Both.
@@ -14,6 +15,10 @@ Cập nhật ngày 13/12/2026. Đọc file này khi bắt đầu phiên mới đ
 - [Object Placement Playground](My%20project/Assets/FrameWork/ObjectPlacement/Examples/Object%20Placement%20Playground.unity) thử đặt trên lưới, xoay footprint, biên lưới, ô cấm, chồng lấn, gỡ và reset.
 
 ## Mang FrameWork sang project khác
+
+Xem [Framework Hub 1.2.0](FRAMEWORK_HUB.md) cho quy trình cài Assets hoặc UPM nhúng, quét project, Auto Setup, sửa reference và sinh tài liệu AI. Hub dùng chung Tools/Installer/Modules.json với importer. GameBootstrap.Context cung cấp ServiceScope có thể lồng nhau cho service do game sở hữu.
+
+Mở Tools/FrameWork/Installer trên Windows với PowerShell 7 hoặc dùng script. Chọn nhóm bằng -Modules, mặc định Full có cả test. -EnableBackends thêm versionDefines. -Update dành cho bản có chỉ mục do Installer tạo, kiểm tra file sửa cục bộ và sao lưu asset cũ. Không có -Update thì script dừng nếu đã cài.
 
 Trên Windows, đóng Unity của project đích rồi chạy từ thư mục gốc repo này:
 
@@ -28,6 +33,9 @@ Trên Windows, đóng Unity của project đích rồi chạy từ thư mục g�
 - Script giữ cấu hình render, input, phiên bản Unity và các define của project đích. Nếu cần backend PrimeTween hoặc UniTask ở các API có điều kiện, bật `PRIME_TWEEN` hoặc `UNITASK` cho build target muốn dùng. Spine vẫn bật riêng theo README của module.
 
 ## Nền tảng runtime
+
+- [Foundation](My%20project/Assets/FrameWork/Foundation/README.md) có SaveService, profile v2, backup, autosave, nhập dữ liệu cũ chủ động, ICloudProfile, ResourceService, SceneService và ConfigStore. Chưa tự chuyển PlayerPrefs cũ.
+- [Features](My%20project/Assets/FrameWork/Features/README.md) có BuffService, WaveSpawner, WalletService, AchievementService. [Integrations](My%20project/Assets/FrameWork/Integrations/README.md) có RewardedAds, WheelAdsBridge, PurchaseService, Analytics và Remote Config. Cần kết nối SDK và backend của game.
 
 | Thư mục | Đã có và điểm vào |
 | --- | --- |
@@ -93,13 +101,15 @@ Trên Windows, đóng Unity của project đích rồi chạy từ thư mục g�
 
 ### Vòng quay và hiển thị số
 
-- Đăng ký `AdRequested` trước khi mở popup. Nếu đăng ký muộn, gọi `RefreshUI()`. Chuyển mã yêu cầu cho callback của SDK và gọi `ResolveAd(id, rewarded)` trên main thread cả khi hủy hoặc lỗi. Chỉ truyền true khi SDK xác nhận thưởng. Đóng popup hủy yêu cầu đang đợi. SDK do game cung cấp.
+- Đăng ký đúng một handler `AdRequested` khi dùng Ads. Popup cập nhật UI khi thêm hoặc gỡ handler. Chuyển mã yêu cầu cho callback của SDK và gọi `ResolveAd(id, rewarded)` trên main thread cả khi hủy hoặc lỗi. Chỉ truyền true khi SDK xác nhận thưởng. Đóng popup hủy yêu cầu đang đợi. SDK do game cung cấp.
 - Đăng ký đúng một nơi nhận qua một trong hai sự kiện cấp thưởng. `RewardsReady` nhận `ReadOnlySpan<WheelReward>` trong callback. `RewardsClaimed` giữ API cũ và tạo bản sao riêng. Không cấp thưởng qua cả hai. Gọi `RebuildSlots()` sau khi đổi cấu hình khi vòng quay đang rảnh.
 - Trong assembly FrameWork, Unity tự định nghĩa `ZSTRING` khi có package `com.cysharp.zstring`. Không thêm thủ công. Khi thiếu package hoặc bật `FRAMEWORK_DISABLE_ZSTRING`, BadgeView dùng Int32.TryFormat và TMP.SetCharArray với mảng 12 ký tự tái sử dụng. Khi import, thêm `-WithoutZString` để bỏ qua cài ZString và chép DLL Unsafe. Package Git khóa ở b9c1d8a8, cần DLL System.Runtime.CompilerServices.Unsafe 6.0.0 từ NuGet trong `Plugins/Unsafe`. Script import bỏ qua DLL khi phát hiện file cùng tên trong Assets hoặc Packages đích.
 
 ### Bảo toàn dữ liệu và thưởng
 
-Khi dùng Inventory, đăng ký RewardService.Bind làm handler duy nhất. Gọi Recover sau khi nguồn khởi tạo và khi đã giải phóng chỗ trống. Gọi Dispose trước khi đổi profile. Không cấp tiền qua DataController lần nữa. Phần dưới mô tả hợp đồng nếu tự viết ví.
+Khi dùng Inventory, đăng ký RewardService.Bind làm handler duy nhất. Gọi Recover sau khi nguồn khởi tạo và khi đã giải phóng chỗ trống. Gọi Dispose trước khi đổi profile và tạo service mới với ví mới. Bind, TryGrant và Recover từ chối service đã dispose. Không cấp tiền qua DataController lần nữa. Phần dưới mô tả hợp đồng nếu tự viết ví.
+
+- DataController đọc trực tiếp PrefData để các đầu ghi dùng cùng số dư, level và cài đặt. DailyLogin và DailyTask giữ nguyên key đã tồn tại nhưng rỗng hoặc sai kiểu, báo lỗi khi Initialize. Với pending thiếu sequence hoặc payload sai cấu trúc, đối soát với biên nhận và bản sao lưu trước khi phục hồi. Không tự xóa giao dịch.
 
 - Mỗi DailyLoginManager, DailyTaskManager và vòng quay cần SaveKey riêng. Dành cả hậu tố `.pending` và `.sequence` cho giao dịch. Chỉ cấp thưởng qua API manager hoặc popup. Gọi trực tiếp service bỏ qua cơ chế này.
 - Đăng ký đúng một callback cấp thưởng đồng bộ. Trước khi gọi, framework lưu kết quả cùng trạng thái đã trừ lượt hoặc sao vào PlayerPrefs rồi gọi Save. Callback trả về bình thường được coi là đã cấp thành công. Nếu có lỗi, callback phải ném exception. Manager chuyển lỗi cho bên gọi, Wheel ghi log. Giao dịch còn chờ chặn lần nhận hoặc quay kế tiếp.
@@ -108,6 +118,8 @@ Khi dùng Inventory, đăng ký RewardService.Bind làm handler duy nhất. Gọ
 - PlacementController.TryPlace yêu cầu parent đang hoạt động. Khi dùng parent inactive cho pool, dùng TryReserveCurrent và tự quản lý Release.
 
 ## Công cụ Unity Editor
+
+- Framework Hub → Coding Rules quản lý bảy preset và quy tắc riêng trong ProjectSettings/FrameWorkCoding.json. AI Documentation sinh 12 nhóm tài liệu, cập nhật vùng quản lý của AGENTS.md và .editorconfig. Có bốn mẫu script và Code Validator chạy Roslyn theo yêu cầu trong Assets/0_Game.
 
 | Thư mục | Đã có |
 | --- | --- |
@@ -138,6 +150,14 @@ Phạm vi là rà soát tĩnh theo module và đo một số luồng trong Unity
 
 ## Trạng thái xác minh
 
+- 17/12/2026 — Coding Rules qua 98/98 Edit Mode và 163/163 Play Mode trên Assets, 28/28 test Hub trên UPM không ZString kể cả sau khi sinh và biên dịch bốn template. Xem FRAMEWORK_HUB.md để biết giới hạn và kết quả từng mốc.
+
+- 17/12/2026 — Framework Hub qua 88/88 Edit Mode, 163/163 Play Mode trên bản Assets. Bản UPM nhúng không ZString qua 18/18 test Hub sau cập nhật. Chi tiết từng mốc và giới hạn trong FRAMEWORK_HUB.md.
+
+- 17/12/2026 — Sau sáu giai đoạn, 70/70 Edit Mode và 160/160 Play Mode trên Unity 6000.6.9f1 ở bản mặc định và bản bỏ ZString bật UNITASK/PRIME_TWEEN. Cập nhật bản thứ hai sau import và chạy lại cũng đạt 230/230. Đối chiếu 298 file mỗi bản, bốn asmdef bản thứ hai có thêm versionDefines theo cấu hình.
+
+- 17/12/2026 — Sau khi sửa 7 P1 và 19 P2 trong [báo cáo theo module](FRAMEWORK_REVIEW_2026-12-17.md), hai bản import có và không ZString trên Unity 6000.6.9f1 đều qua 65/65 Edit Mode và 105/105 Play Mode. Đối chiếu 251 file mỗi bản. Chưa chạy trên Unity 6000.3.29f1 của project chính, Player IL2CPP hoặc thiết bị thật.
+
 - 13/12/2026, sau khi thêm Reward Playground. Unity 6000.3.29f1 Play Mode có ZString qua 49/49 trên project import tạm, gồm RewardPlaygroundTests. Đã so khớp 221 file C#, asmdef, scene mới và meta scene. Chưa thử thiết bị hoặc SDK thật.
 
 - 13/12/2026, sau khi thêm Inventory và Rewards, nâng cấp bảy module và xóa GameDebugger. Unity 6000.3.29f1 qua 64/64 Edit Mode, 48/48 Play Mode trên mỗi cấu hình có và không có ZString. Đối chiếu SHA-256 của 216 file C# và asmdef ở mỗi bản import. Không còn tham chiếu GameDebugger trong source, asmdef, scene và prefab. Xem [đánh giá theo module](FRAMEWORK_REVIEW.md).
@@ -156,11 +176,7 @@ Phạm vi là rà soát tĩnh theo module và đo một số luồng trong Unity
 
 ## Nên làm tiếp hôm nay
 
-**Save/Profile bản tối thiểu.** Tiền, level và cài đặt hiện qua `PrefData`. Daily Login, Daily Task và tutorial cũng đang lưu qua các điểm riêng. Một service lưu profile chung sẽ cho các module mới một chỗ đọc/ghi nhất quán và tạo điểm nối để chuyển dữ liệu cũ về sau.
-
-1. Tạo `SaveService` với API load/save profile, một schema có version và file JSON trong `Application.persistentDataPath`.
-2. Làm một scene **Save Playground** để thử sửa dữ liệu, lưu, tải lại, reset và khôi phục từ bản dự phòng khi file chính hỏng.
-3. Test ba luồng đầu tiên gồm lưu rồi đọc lại, mở lần đầu chưa có file và file hỏng. Tích hợp các module cũ sau khi chốt cách chuyển dữ liệu PlayerPrefs.
+Kiểm tra trên Unity 6000.3.29f1 và thiết bị IL2CPP, đo GC với mẫu đối chứng hợp lệ. Kiểm tra migration trên bản sao dữ liệu game trước khi chuyển từng module sang SaveService. Thử provider thật trên môi trường sandbox của nhà cung cấp.
 
 ## Dùng cho phiên sau
 
@@ -173,6 +189,30 @@ Mỗi chat mới trong repo này bắt đầu bằng việc đọc toàn bộ fi
 - Giữ lại bản build người dùng yêu cầu nhận. Giữ scene mẫu và mã nguồn test trong repo.
 
 ## Nhật ký thay đổi
+
+### 17/12/2026 — Framework Hub 1.2.0, chín giai đoạn Coding Rules
+
+- Thêm CodingStandards, CodingConfig, CodingPresets, CodingPanel, CodingDocuments, EditorRules, ScriptTemplates, CodingAnalyzer, CodingReport, nguồn Roslyn Rules.cs.txt và Rules.csproj.txt, CodingTests cùng thư mục và meta tại Tools/Installer. Cập nhật Modules.json, HubWindow và Documentation để dùng cấu hình game, sinh và sao lưu tài liệu con, giữ nội dung ngoài marker, chặn ghi khi file thay đổi sau preview. Cập nhật FRAMEWORK_HUB.md và tổng quan này.
+- Chạy test importer và cả hai bộ Unity sau từng mốc, kết quả cuối 261/261 trên Assets. Tạo và dọn CodingRun, CodingUPM, project test importer, probe Editor, script, cấu hình và tài liệu thử, cache Roslyn, backup, log và XML tạm. Không áp dụng cấu hình, sinh AGENTS hay .editorconfig vào project chính. Chưa chạy trên Unity gốc, chưa kiểm tra giao diện thủ công.
+
+### 17/12/2026 — Framework Hub 1.1.0, 12 giai đoạn
+
+- Thêm Hub, Modules.json, Manifest, ProjectScanner, ReuseResolver và Dependencies trong Tools/Installer. Sửa Import-FrameWork.ps1 để chia sẻ phụ thuộc, kèm Hub khi cài từng nhóm, hỗ trợ UPM nhúng, lọc Unsafe trước khi kiểm tra hash và GUID. Cập nhật InstallerWindow, Test-FrameWorkImport.ps1 và kiểm tra dữ liệu game, xung đột, cài và cập nhật package.
+- Mở rộng GameBootstrap với ServiceScope, thêm HubScopeTests. Thêm Setup, HubWindow, Documentation, Recipes, Health, asmdef test Editor, HubTests và meta liên quan. Kiểm tra Undo, chống tạo trùng prefab nhiều manager, giữ nội dung AGENTS ngoài marker, sinh danh mục và sáu hướng dẫn gameplay. Không sinh tài liệu AI vào project gốc.
+- Tạo FRAMEWORK_HUB.md, cập nhật hướng dẫn và kết quả tại đây. Sau từng mốc chạy test importer, Edit Mode và Play Mode. Mốc cuối đạt 251/251, đối chiếu 313 file. Dọn HubRun, HubUPM, testplan, backup, log, XML và project tạm của test importer. Chưa kiểm tra trên phiên bản Unity gốc và thiết bị.
+
+### 17/12/2026 — Triển khai tuần tự sáu giai đoạn
+
+1. Sửa Bootstrap, CommandQueue, AsyncWait, TargetScanner, FloatingText, CameraShake, Spine, HapticManager, InventoryService, kiểm tra DLL trong importer, công cụ Theme/Undo, BoneBinder, Asset Size, Pivot và Allocation Report. Thêm benchmark. Sau sửa, đạt 65 Edit và 117 Play.
+2. Thêm Foundation, adapter Resources và Addressables tùy chọn, save/profile, scene, config, README. Chuyển ví dụ Foundation từ SceneExample vào assembly riêng. Đạt 65 và 132.
+3. Nâng Pool, HFSM và Monitor, Movement, SpatialGrid, Stats, Inventory, Equipment, Placement, Indicator, FeedbackLibrary và timeline, Audio, Localization. Thêm Gameplay Playground. Đạt 65 và 143.
+4. Thêm Features, buff, spawn, ví, thành tựu, biên nhận và lịch sử Inventory, cập nhật modifier Stats và ID thuê Pool. Thêm scene, script ví dụ và README. Đạt 65 và 151.
+5. Thêm Integrations, provider giả, scene, README, kết nối ví và quyền truy cập assembly cho IAP. Kiểm tra phát lại sau 101 giao dịch. Đạt 65 và 160.
+6. Tách Core và Gameplay bằng asmdef/asmref, cập nhật tham chiếu runtime, editor và test, điều chỉnh quyền truy cập PoolItem.OwnerPool. Thêm cửa sổ Installer, mở rộng Import-FrameWork.ps1, tạo Test-FrameWorkImport.ps1. Thêm RoadmapPhase1–6Tests cùng các file .meta cho mã, thư mục, scene và tài liệu mới. Tạo ROADMAP_VERIFICATION.md và cập nhật tổng quan, hướng dẫn, trạng thái, việc tiếp theo tại đây. Đạt 70 và 160, test PowerShell đạt. Dọn project thử RoadmapRun, RoadmapMinimal, RoadmapFallback, mẫu kiểm tra importer, backup và đầu ra tạm. Chưa đo được GC đáng tin cậy hoặc kiểm tra SDK, thiết bị thật.
+
+- 17/12/2026 — Sửa PoolManager, DataController, PendingReward, DailyLoginManager, DailyTaskManager, RewardService, hai adapter Badge, PopupWheelLuckySimple, GameTimeController, StatService và ConditionSet. Sửa IndicatorManager, Hfsm, MovementController, RouteFollower, PlacementBoard, PlacementLayout, TweenAnimator, AudioManager, AudioPlaybackHandle, Feedback, LocalizationManager, CanvasScalerFitter và RewardFlyManager. Chống vòng tham chiếu trong ToolEditorUtility và ReferenceFinderWindow, hỗ trợ Unity 6.6 trong ColliderColorStore, scanner và ToolWindowSmokeTests. Sửa ReferenceFinderTests cùng asmdef. Thêm ReviewEconomyTests, ReviewGameplayTests, ReviewCallbackItem và CyclicReferenceProbe cùng meta ở Tests/Runtime. Chuyển probe khỏi thư mục Editor để gắn được lên GameObject. Cập nhật README DailyLogin, Tasks, Rewards, Pool, báo cáo ngày 17/12 và tổng quan. Tạo và dọn ReviewRun1217, ReviewRun1217Fallback cùng log và XML. Dùng Unity 6000.6.9f1 do máy thiếu 6000.3.29f1, bỏ dependency VR chỉ ở bản thử. Hai cấu hình đều qua 65/65 Edit Mode và 105/105 Play Mode, 41 ca mới. Hash 251 file mỗi bản khớp. Chưa thử SDK Ads, tải audio nền trên thiết bị, ngắt tiến trình thật hoặc IL2CPP.
+
+- 17/12/2026 — Thêm FRAMEWORK_REVIEW_2026-12-17.md với vị trí mã, mức ưu tiên, hướng xử lý và ca kiểm thử. Cập nhật ngày, trạng thái xác minh và nhật ký trong FRAMEWORK_OVERVIEW.md. Đã đối chiếu tĩnh với mã và test hiện có. Chưa sửa runtime, chạy Unity hoặc đo Player.
 
 Mỗi lượt có thay đổi workspace đều ghi tại đây, gồm thêm, sửa, xóa, đổi tên, di chuyển và tạo mới. Gộp các thay đổi liên quan, ghi kết quả xác minh hoặc việc còn chờ. Cập nhật cả phần tổng quan nếu nội dung hiện tại đã đổi.
 

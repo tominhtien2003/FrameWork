@@ -126,6 +126,8 @@ namespace FrameWork
                     entry.Dispose += OnInterrupted;
                 }
 
+                // A repeated request for the same entry must not deliver the same callback twice.
+                completion -= onComplete;
                 completion += onComplete;
             }
 

@@ -121,7 +121,7 @@ namespace FrameWork
                 PlayerPrefs.Save();
             }
 
-            if (language == currentLanguage) return true;
+            bool changed = language != currentLanguage;
             currentLanguage = language;
             active = entries;
 
@@ -133,9 +133,18 @@ namespace FrameWork
                 for (int i = 0; i < refreshQueue.Count; i++)
                 {
                     LocalizedText label = refreshQueue[i];
-                    if (label != null && label.isActiveAndEnabled) label.Refresh();
+                    if (label == null || !label.isActiveAndEnabled) continue;
+                    try { label.Refresh(); }
+                    catch (Exception error) { Debug.LogException(error, label); }
                 }
-                LanguageChanged?.Invoke(language);
+                if (changed && LanguageChanged != null)
+                {
+                    foreach (Action<SystemLanguage> listener in LanguageChanged.GetInvocationList())
+                    {
+                        try { listener(language); }
+                        catch (Exception error) { Debug.LogException(error); }
+                    }
+                }
             }
             finally
             {
@@ -147,6 +156,23 @@ namespace FrameWork
 
         /// <summary>Lấy bản dịch, rồi thử ngôn ngữ mặc định. Trả key khi thiếu cả hai.</summary>
         public static string Get(string key) => TryGet(key, out string text) ? text : key ?? string.Empty;
+
+        public static string Format(string key, params object[] args) =>
+            string.Format(System.Globalization.CultureInfo.CurrentCulture, Get(key), args);
+
+        public static string Plural(string key, int count)
+        {
+            var language = CurrentLanguage;
+            bool singular = language switch
+            {
+                SystemLanguage.Japanese or SystemLanguage.Chinese or SystemLanguage.Korean => false,
+                SystemLanguage.French => count == 0 || count == 1,
+                _ => count == 1 || count == -1
+            };
+            if (!TryGet(key + (singular ? ".one" : ".other"), out var format) &&
+                !TryGet(key + ".other", out format)) format = Get(key);
+            return string.Format(System.Globalization.CultureInfo.CurrentCulture, format, count);
+        }
 
         public static bool TryGet(string key, out string text)
         {

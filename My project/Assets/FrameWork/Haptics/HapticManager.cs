@@ -30,6 +30,26 @@ namespace FrameWork
             MinimumInterval = 0.05f;
         }
 
+#if UNITY_ANDROID && !UNITY_EDITOR
+        // Cache delegates only. Android can replace its Activity on resume.
+        private static readonly AndroidJavaRunnable[] Dispatchers =
+            { () => Vibrate(4), () => Vibrate(3), () => Vibrate(0) };
+
+        private static void Vibrate(int feedback)
+        {
+            try
+            {
+                using var player = new AndroidJavaClass("com.unity3d.player.UnityPlayer");
+                using var activity = player.GetStatic<AndroidJavaObject>("currentActivity");
+                if (activity == null) return;
+                using var window = activity.Call<AndroidJavaObject>("getWindow");
+                using var view = window.Call<AndroidJavaObject>("getDecorView");
+                view.Call<bool>("performHapticFeedback", feedback);
+            }
+            catch (Exception error) { Debug.LogWarning(error.Message); }
+        }
+#endif
+
         public static bool Light() => Play(0);
         public static bool Medium() => Play(1);
         public static bool Heavy() => Play(2);
@@ -47,19 +67,7 @@ namespace FrameWork
                 {
                     if (activity == null) return false;
                     // Dùng phản hồi của View để tôn trọng cài đặt hệ thống, không cần quyền VIBRATE.
-                    int feedback = strength == 0 ? 4 : strength == 1 ? 3 : 0;
-                    activity.Call("runOnUiThread", new AndroidJavaRunnable(() =>
-                    {
-                        try
-                        {
-                            using (var currentPlayer = new AndroidJavaClass("com.unity3d.player.UnityPlayer"))
-                            using (var currentActivity = currentPlayer.GetStatic<AndroidJavaObject>("currentActivity"))
-                            using (var window = currentActivity.Call<AndroidJavaObject>("getWindow"))
-                            using (var view = window.Call<AndroidJavaObject>("getDecorView"))
-                                view.Call<bool>("performHapticFeedback", feedback);
-                        }
-                        catch (Exception exception) { Debug.LogWarning("Không thể phát phản hồi rung: " + exception.Message); }
-                    }));
+                    activity.Call("runOnUiThread", Dispatchers[strength]);
                 }
             }
             catch (Exception exception)

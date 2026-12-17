@@ -78,12 +78,12 @@ void GrantTaskRewards(string taskId, IReadOnlyList<TaskReward> rewards)
 
 Ví dụ cần `using System.Collections.Generic;` và `using FrameWork;`.
 Nếu task có Rewards nhưng chưa có callback cấp thưởng, `ClaimTask` trả false và không đánh dấu đã nhận.
-Chỉ đăng ký một nơi thực sự cấp thưởng; các callback khác chỉ dùng để hiển thị nếu cần.
+Chỉ đăng ký một handler cho mỗi sự kiện cấp thưởng. Dùng `Changed` để cập nhật UI.
 
 Nếu dùng core trực tiếp, gọi `service.Claim(slot, id, out var rewards)`, lưu trạng thái rồi cấp danh sách thưởng khi kết quả là true.
 Danh sách được sao chép khi đọc cấu hình và khi trả thưởng, nên UI/game không sửa được cấu hình nội bộ.
 Task đã nhận ở save cũ không được cấp lại Rewards sau khi cập nhật cấu hình.
-Callback cấp thưởng phải đồng bộ, không ném exception; việc lưu task và wallet vẫn là hai thao tác riêng như phần lưu ý bên dưới.
+Callback cấp thưởng phải đồng bộ. Chỉ trả về khi ví đã lưu thưởng và biên nhận. Nếu chưa thành công, ném exception để giữ `Pending`.
 
 ## Kết hợp gameplay và quảng cáo
 
@@ -121,9 +121,9 @@ SDK adapter của game phải bảo đảm mỗi lượt thành công chỉ báo
 - Rotating: claim doi slot ngay lap tuc, uu tien tier tiep theo cung key; UI tu giu data cu neu can animation. Het task thi slot giu task da claim. FixedMilestones giu nguyen tat ca moc sau khi claim.
 - Sao la so du luu rieng, khong tinh lai tu reward cua config. Reward lon co the claim lap lai khi du sao.
 - Reset toan bo progress, claim va sao vao ngay moi theo gio local. Unity host kiem tra moi giay bang unscaled time va khi resume; API cung tu kiem tra ngay. Day khong phai co che chong gian lan dong ho.
-- Giu nguyen y nghia Id/ProgressKey qua cac ban cap nhat. Save version khong ho tro se bi tu choi; JSON loi duoc canh bao va khoi tao lai. Doi schema can migration rieng.
+- Giu nguyen y nghia Id/ProgressKey qua cac ban cap nhat. Save version khong ho tro se bi tu choi; Manager từ chối JSON lỗi hoặc rỗng và giữ nguyên key để phục hồi. Doi schema can migration rieng.
 - Save dung PlayerPrefs/JsonUtility, flush khi nhan reward, pause, quit va destroy. Co the mat thay doi gan nhat neu process bi kill truoc flush; goi Save() + PlayerPrefs.Save() o checkpoint cua game neu can.
-- RewardClaimed la callback dong bo, can dung mot adapter cap thuong khong throw. Save task va wallet la hai thao tac rieng, khong dam bao giao dich atomic neu crash giua chung. Game co kinh te server/yeu cau exactly-once can xu ly transaction tai game/backend.
+- `ClaimReward` từ chối giá hoặc số lượng không dương, mã rỗng và mã ví không hỗ trợ khi đã nối `RewardService`. Khi ví đầy, đối soát `SaveKey` và `Pending.Id` sau khi dọn túi rồi gọi `Recover` với đúng profile.
 
 ## Dung core khong co MonoBehaviour
 

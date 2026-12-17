@@ -1,0 +1,79 @@
+{
+  "version": "1.2.0",
+  "groups": [
+    {
+      "id": "Core",
+      "requires": [],
+      "packages": [
+        "com.cysharp.unitask"
+      ],
+      "folders": [
+        "Bootstrap",
+        "Pool",
+        "Identity",
+        "Timing",
+        "Async",
+        "Commands"
+      ],
+      "assembly": "FrameWork.Core"
+    },
+    {
+      "id": "Gameplay",
+      "requires": [],
+      "packages": [
+        "com.kyrylokuzyk.primetween"
+      ],
+      "folders": [
+        "HFSM",
+        "Stats",
+        "Movement",
+        "Targeting"
+      ],
+      "assembly": "FrameWork.Gameplay"
+    },
+    {
+      "id": "Foundation",
+      "requires": [],
+      "packages": [],
+      "folders": [
+        "Foundation"
+      ],
+      "assembly": "FrameWork.Foundation"
+    },
+    {
+      "id": "Base",
+      "requires": [
+        "Core",
+        "Gameplay"
+      ],
+      "packages": [
+        "com.unity.ugui"
+      ],
+      "folders": [],
+      "assembly": "FrameWork"
+    },
+    {
+      "id": "Features",
+      "requires": [
+        "Base"
+      ],
+      "packages": [],
+      "folders": [
+        "Features"
+      ],
+      "assembly": "FrameWork.Features"
+    },
+    {
+      "id": "Integrations",
+      "requires": [
+        "Foundation",
+        "Features"
+      ],
+      "packages": [],
+      "folders": [
+        "Integrations"
+      ],
+      "assembly": "FrameWork.Integrations"
+    }
+  ]
+}

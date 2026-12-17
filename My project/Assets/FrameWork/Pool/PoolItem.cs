@@ -7,7 +7,7 @@ namespace FrameWork
 	{
 		internal int PoolIndex = -1;
 		internal float ExpireTime;
-		internal IPool OwnerPool;
+		protected internal IPool OwnerPool;
 		internal bool RegisteredAutoReturn;
 
 		public virtual bool CanAutoReturn()

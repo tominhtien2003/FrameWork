@@ -293,10 +293,10 @@ namespace FrameWork
                 handle = default;
                 if (AudioManager.Instance == null) { owner.Warn(entry, "Cần AudioManager trong scene."); return false; }
                 handle = AudioManager.Instance.PlayFeedbackShot(entry.Clip, entry.Volume, entry.Pitch);
-                if (!handle.IsPlaying) owner.Warn(entry, "Không có nguồn SFX khả dụng hoặc clip chưa sẵn sàng.");
-                return handle.IsPlaying;
+                if (!handle.IsPlayingOrLoading) owner.Warn(entry, "Không có nguồn SFX khả dụng hoặc clip chưa sẵn sàng.");
+                return handle.IsPlayingOrLoading;
             }
-            public override bool IsComplete(double now) => !handle.IsPlaying;
+            public override bool IsComplete(double now) => !handle.IsPlayingOrLoading;
             public override void Stop() => handle.Stop();
         }
 

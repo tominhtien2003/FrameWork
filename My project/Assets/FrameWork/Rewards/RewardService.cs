@@ -22,10 +22,22 @@ namespace FrameWork
         public RewardService(InventoryService inventory) =>
             this.inventory = inventory ?? throw new ArgumentNullException(nameof(inventory));
 
-        public GrantResult TryGrant(string saveKey, PendingReward pending) => inventory.Grant(saveKey, pending);
+        private bool disposed;
+
+        private void EnsureActive()
+        {
+            if (disposed) throw new ObjectDisposedException(nameof(RewardService));
+        }
+
+        public GrantResult TryGrant(string saveKey, PendingReward pending)
+        {
+            EnsureActive();
+            return inventory.Grant(saveKey, pending);
+        }
 
         public bool Recover(IRewardSource source)
         {
+            EnsureActive();
             if (source == null) throw new ArgumentNullException(nameof(source));
             if (!source.CanRecover) return false;
             var pending = source.Pending;
@@ -41,6 +53,7 @@ namespace FrameWork
 
         public void Bind(DailyLoginManager login)
         {
+            EnsureActive();
             if (login == null) throw new ArgumentNullException(nameof(login));
             if (bindings.ContainsKey(login)) return;
             void Grant(int index, IReadOnlyList<TaskReward> items) => Deliver(login);
@@ -50,21 +63,25 @@ namespace FrameWork
 
         public void Bind(DailyTaskManager tasks)
         {
+            EnsureActive();
             if (tasks == null) throw new ArgumentNullException(nameof(tasks));
             if (bindings.ContainsKey(tasks)) return;
             void GrantTask(string key, IReadOnlyList<TaskReward> items) => Deliver(tasks);
             void GrantStars(string key, int amount) => Deliver(tasks);
             tasks.TaskRewardsClaimed += GrantTask;
             tasks.RewardClaimed += GrantStars;
+            tasks.AcceptsRewardKey += inventory.ContainsDefinition;
             bindings.Add(tasks, () =>
             {
                 tasks.TaskRewardsClaimed -= GrantTask;
                 tasks.RewardClaimed -= GrantStars;
+                tasks.AcceptsRewardKey -= inventory.ContainsDefinition;
             });
         }
 
         public void Bind(PopupWheelLuckySimple wheel)
         {
+            EnsureActive();
             if (wheel == null) throw new ArgumentNullException(nameof(wheel));
             if (bindings.ContainsKey(wheel)) return;
             bool attached = true;
@@ -86,6 +103,8 @@ namespace FrameWork
 
         public void Dispose()
         {
+            if (disposed) return;
+            disposed = true;
             foreach (var detach in bindings.Values) detach();
             bindings.Clear();
         }

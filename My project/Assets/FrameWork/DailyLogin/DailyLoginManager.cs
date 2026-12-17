@@ -15,11 +15,14 @@ namespace FrameWork
         private RewardJournal journal;
         public bool CanRecover => !_claiming;
         public string SaveKey => _saveKey ?? config?.SaveKey;
+        public bool HasPending { get { Initialize(); return journal.HasPending; } }
         public PendingReward Pending { get { Initialize(); return journal.Read(); } }
         public bool Acknowledge(int id)
         {
             Initialize();
-            return !_claiming && journal.Acknowledge(id);
+            if (_claiming || !journal.Acknowledge(id)) return false;
+            RewardJournal.Notify(Changed);
+            return true;
         }
         private bool _claiming;
         private float _nextDayCheck;
@@ -30,7 +33,7 @@ namespace FrameWork
         
         /// <summary>
         /// Một adapter của game cấp toàn bộ thưởng: index ngày (bắt đầu từ 0) và danh sách Key/Amount.
-        /// Callback đồng bộ, không ném exception. Trạng thái nhận đã ghi xuống PlayerPrefs trước khi gọi.
+        /// Callback đồng bộ. Nếu chưa cấp thưởng thành công, phải ném exception để giữ giao dịch chờ. Trạng thái nhận đã ghi xuống PlayerPrefs trước khi gọi.
         /// </summary>
         public event Action<int, IReadOnlyList<TaskReward>> RewardsClaimed;
 
@@ -47,6 +50,8 @@ namespace FrameWork
             }
             DailyLoginState saved = null;
             string json = PlayerPrefs.GetString(config.SaveKey, "");
+            if (PlayerPrefs.HasKey(config.SaveKey) && string.IsNullOrWhiteSpace(json))
+                throw new InvalidOperationException("Empty or invalid save: " + config.SaveKey);
             if (!string.IsNullOrEmpty(json))
             {
                 // Không tự xóa save lỗi vì có thể khiến phần thưởng đã nhận được nhận lại.
