@@ -16,7 +16,7 @@ Cập nhật ngày 17/12/2026. Đọc file này khi bắt đầu phiên mới đ
 
 ## Mang FrameWork sang project khác
 
-Xem [Framework Hub 1.2.0](FRAMEWORK_HUB.md) cho quy trình cài Assets hoặc UPM nhúng, quét project, Auto Setup, sửa reference và sinh tài liệu AI. Hub dùng chung Tools/Installer/Modules.json với importer. GameBootstrap.Context cung cấp ServiceScope có thể lồng nhau cho service do game sở hữu.
+Xem [Framework Hub 1.3.0](FRAMEWORK_HUB.md) cho quy trình cài Assets hoặc UPM nhúng, quét project, Auto Setup, sửa reference, sinh tài liệu AI và cài 15 vai trò Codex từ tab AI Agents. Hub dùng chung Tools/Installer/Modules.json với importer. GameBootstrap.Context cung cấp ServiceScope có thể lồng nhau cho service do game sở hữu.
 
 Mở Tools/FrameWork/Installer trên Windows với PowerShell 7 hoặc dùng script. Chọn nhóm bằng -Modules, mặc định Full có cả test. -EnableBackends thêm versionDefines. -Update dành cho bản có chỉ mục do Installer tạo, kiểm tra file sửa cục bộ và sao lưu asset cũ. Không có -Update thì script dừng nếu đã cài.
 
@@ -189,6 +189,12 @@ Mỗi chat mới trong repo này bắt đầu bằng việc đọc toàn bộ fi
 - Giữ lại bản build người dùng yêu cầu nhận. Giữ scene mẫu và mã nguồn test trong repo.
 
 ## Nhật ký thay đổi
+
+### 17/12/2026 — Framework Hub 1.3.0, AI Agents
+
+- Đóng gói 15 mẫu TOML trong Tools/Installer/Agents, thêm 11 vai trò vào .codex/agents của repo và giữ 4 vai trò gốc. Hub có tab AI Agents, danh mục, bảng phân công cho Lead, preview, kiểm tra xung đột và sao lưu khi cập nhật. Ghi phiên bản 1.3.0 trong Modules.json. Lead giữ quyền điều phối và ghi nhật ký.
+- Hoàn tất tương thích file cũ trong AgentInstaller, bảo vệ vùng Coding Rules trong AgentRouting, làm rõ hành vi preset trong AgentPanel và bổ sung test hồi quy trong AgentTests. Chỉ các phiên bản đã nhận diện mới được tái sử dụng; file tùy chỉnh không bị ghi đè. Cập nhật hướng dẫn FRAMEWORK_HUB.md và mục tổng quan này.
+- Test Installer đạt, Assets **112/112 Edit Mode và 163/163 Play Mode**, UPM nhúng bỏ ZString **43/43 Edit Mode (42 test Hub và 1 test tích hợp cài từ bốn agent gốc)** trên Unity 6000.6.9f1. Kiểm tra TOML của cả 15 vai trò và 15 mẫu. Chưa thử gọi từng vai trò từ Codex, giao diện Editor bằng tay hoặc Unity 6000.3.29f1. Các bản thử được dùng riêng và dọn sau kiểm tra.
 
 ### 17/12/2026 — Framework Hub 1.2.0, chín giai đoạn Coding Rules
 

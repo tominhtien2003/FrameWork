@@ -10,14 +10,31 @@
 
 Chỉ agent chính (Lead) tự phân công theo bảng dưới, không cần người dùng gọi tên. Agent con không giao việc tiếp. Tôn trọng phạm vi người dùng chỉ định. Mặc định bỏ qua EventBus, Base UI, Tick và Tutorial, vẫn xét UI tính năng như Wheel Lucky và Indicator.
 
-| Task | Agent hỗ trợ Lead |
+<!-- FRAMEWORK_AGENTS_START -->
+## Điều phối agent game
+
+Chỉ Lead tự phân công theo dòng phù hợp nhất, không cần người dùng gọi tên. Agent con không giao việc tiếp. Lead xử lý phần còn thiếu, chốt quyết định và xác minh kết quả. Nếu môi trường không hỗ trợ một vai trò, Lead tự áp dụng hướng dẫn TOML tương ứng và báo rõ. Tôn trọng phạm vi người dùng giao.
+
+Giao mục tiêu, file, quyền ghi và tiêu chí hoàn thành. Phân tích trước, triển khai rồi review và test. Chỉ chạy song song phần độc lập trong giới hạn phiên. Một người sửa mỗi file, một phiên Unity cho mỗi project. Lead giữ nhật ký và .ai, QA giữ test được giao. Khi thay đổi có rủi ro dữ liệu, phần thưởng hoặc callback phức tạp, bổ sung review và QA dù diff nhỏ. Trước khi bàn giao thay đổi lớn, nhờ vai trò bộ nhớ nếu có tổng hợp bằng chứng để Lead ghi lại. Đọc quy tắc coding và catalog của game nếu có.
+
+| Nhiệm vụ | Vai trò hỗ trợ Lead |
 | --- | --- |
-| Hỏi API, tài liệu, cấu hình, sửa nhỏ ít rủi ro | Lead tự làm |
-| Module mới | framework_architect trước khi code, qa_engineer kiểm thử |
-| Tối ưu CPU, RAM, GC | performance_engineer đo và phân tích, qa_engineer kiểm tra hồi quy |
-| Refactor lớn | framework_architect trước, framework_reviewer và qa_engineer sau |
-| Review toàn framework | framework_architect, framework_reviewer, performance_engineer |
-| Kiểm tra trước phát hành | framework_reviewer, performance_engineer, qa_engineer |
+| Hỏi API, tài liệu, cấu hình, sửa nhỏ ít rủi ro | Lead |
+| Module mới | framework_architect → framework_reuse_agent → qa_engineer |
+| Tính năng gameplay, Enemy, AI, tương tác | game_designer → framework_reuse_agent → gameplay_engineer → qa_engineer |
+| Sửa lỗi gameplay | bug_investigator → gameplay_engineer → qa_engineer |
+| Tối ưu CPU, RAM, GC | performance_engineer → gameplay_engineer → qa_engineer |
+| Cân bằng, progression và mô phỏng | game_designer → game_balance_engineer |
+| Shop, phần thưởng, IAP | game_designer → game_balance_engineer → data_engineer → gameplay_engineer → framework_reviewer → qa_engineer |
+| Save, migration, mất dữ liệu | framework_architect → data_engineer → framework_reviewer → qa_engineer |
+| Giao diện tính năng | ui_ux_designer → gameplay_engineer → qa_engineer |
+| Hiệu ứng, âm thanh, animation và cảm giác điều khiển | game_feel_designer → technical_artist → gameplay_engineer → qa_engineer |
+| Asset, shader và kích thước build | technical_artist → performance_engineer → build_engineer |
+| Refactor lớn | framework_architect → framework_reviewer → qa_engineer |
+| Review toàn framework hoặc game | framework_architect → framework_reviewer → performance_engineer |
+| Build và kiểm tra trước phát hành | build_engineer → framework_reviewer → performance_engineer → qa_engineer |
+| Bàn giao, tổng hợp bộ nhớ project | project_memory_agent |
+<!-- FRAMEWORK_AGENTS_END -->
 
 - Chọn một dòng phù hợp nhất. Chỉ thêm vai trò khi có rủi ro riêng. Lỗi mất dữ liệu, cấp thưởng hoặc callback phức tạp cần Reviewer và QA dù diff nhỏ.
 - Lead giao mục tiêu, file liên quan, giới hạn ghi và tiêu chí xong. Dùng tên agent trong .codex/agents/. Nếu host không hỗ trợ, Lead áp dụng hướng dẫn TOML tương ứng và nêu rõ khi tự làm.

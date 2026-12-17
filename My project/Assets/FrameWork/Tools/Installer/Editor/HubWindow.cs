@@ -10,6 +10,7 @@ namespace FrameWork.Installer
         readonly HashSet<string> selected = new HashSet<string>();
         Hub.Entry[] plan;
         int tab;
+        readonly AgentPanel agents = new AgentPanel();
         readonly CodingPanel coding = new CodingPanel();
         string report;
         Vector2 scroll;
@@ -28,7 +29,8 @@ namespace FrameWork.Installer
 
         void OnGUI()
         {
-            tab = GUILayout.Toolbar(tab,new[] { "Project", "Coding Rules" });
+            tab = GUILayout.Toolbar(tab,new[] { "Project", "Coding Rules", "AI Agents" });
+            if (tab == 2) { agents.Draw(); return; }
             if (tab == 1) { coding.Draw(); return; }
             if (GUILayout.Button("Quét lại") || plan == null) Refresh();
             EditorGUILayout.HelpBox(report, MessageType.Info);

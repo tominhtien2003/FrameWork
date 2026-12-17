@@ -1,4 +1,16 @@
-# Framework Hub 1.2.0
+# Framework Hub 1.3.0
+
+## AI Agents
+
+1. Trong project Unity đích, mở **Tools → FrameWork → Framework Hub → AI Agents**. Chọn MobileGame (15 vai trò), Core (4 vai trò gốc), Gameplay, Release hoặc Custom. Lead vẫn là người điều phối, không phải vai trò thứ 16 cần cài.
+2. Bấm **Validate** hoặc **Preview** trước khi **Install / Update**. Hub ghi vào thư mục Unity có Assets và ProjectSettings: các vai trò ở .codex/agents, dấu vết quản lý ở ProjectSettings/FrameWorkAgents.txt. Với repo này, phiên Codex ở thư mục cha đã có sẵn 15 vai trò; không cần cài trùng vào My project để dùng phiên đó.
+3. Có thể bật cập nhật bảng phân công trong vùng FRAMEWORK_AGENTS của AGENTS.md. Hub không đụng phần ngoài vùng đó và từ chối nếu marker trùng, không hợp lệ hoặc chồng vùng Coding Rules. Tắt tùy chọn để không ghi AGENTS.md. Preset chỉ chọn file cập nhật, không gỡ file hoặc vai trò đã cài khỏi bảng phân công. Nếu xóa file vai trò bằng tay, lần cập nhật bảng tiếp theo sẽ không liệt kê vai trò đã mất.
+4. Bốn bản agent gốc của repo được nhận diện và giữ nguyên nội dung. File tự chỉnh, trùng tên trong thư mục agent hoặc thay đổi từ lúc Preview sẽ chặn thao tác thay vì bị ghi đè. File quản lý được thay thế có bản sao ở .ai/AgentBackup-*. Xem Preview lại sau khi xử lý xung đột.
+5. Mở phiên Codex mới ở đúng workspace vừa cài. Bảng giúp Lead chọn vai trò để tự phân công nếu host hỗ trợ agent; không chạy model hoặc tự tạo agent từ Unity. Lead vẫn duyệt kết quả, quản lý file và chạy kiểm thử.
+
+### Kiểm thử AI Agents ngày 17/12/2026
+
+Windows Unity 6000.6.9f1. Ba mốc trước đạt 100/100, 104/104 và 107/107 Edit Mode; cả ba đều đạt 163/163 Play Mode. Bản cuối qua **112/112 Edit Mode, 163/163 Play Mode** (Assets) và **43/43 Edit Mode (42 test Hub và 1 test tích hợp cài từ bốn agent gốc)** (UPM nhúng bỏ ZString). PowerShell Installer đã qua hồi quy. Đã phân tích TOML của đủ 15 vai trò trong repo và 15 template Hub. Codex CLI đọc được cấu hình workspace, nhưng giao diện đọc cấu hình không liệt kê danh mục vai trò, nên chưa xác nhận gọi từng vai trò trong phiên thật. Chưa thử giao diện bằng tay hoặc Unity 6000.3.29f1.
 
 ## Coding Rules
 
