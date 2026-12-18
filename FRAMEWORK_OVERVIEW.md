@@ -53,7 +53,7 @@ Hub có Game Data Editor, Config Validator, Game Generator, Module Dashboard và
 | `Timing` | `TimerService`, `TimerHandle` và `Cooldown`. Có tài liệu riêng cho timer và cooldown. |
 | `Async` | `AsyncWait` và runner cho thao tác chờ bất đồng bộ. |
 | `Commands` | `CommandQueue` điều phối lệnh theo hàng đợi. |
-| `Pool` | `PoolManager`, `MT_PoolManager`, `PoolItem` cho tái sử dụng object. Warmup, ScheduleWarmup, PeakActive và ExhaustionCount. |
+| `Pool` | `PoolManager`, `MT_PoolManager`, `PoolItem` cho tái sử dụng object. Pool theo prefab hoặc slot đặt sẵn qua CreatePreplaced(slots). Warmup, ScheduleWarmup, PeakActive và ExhaustionCount. |
 
 ## Gameplay và tương tác
 
@@ -195,6 +195,8 @@ Mỗi chat mới trong repo này bắt đầu bằng việc đọc toàn bộ fi
 - Giữ lại bản build người dùng yêu cầu nhận. Giữ scene mẫu và mã nguồn test trong repo.
 
 ## Nhật ký thay đổi
+
+- 18/12/2026, Pool đặt sẵn. Thêm CreatePreplaced(slots) và FromPreplaced(slots) vào PoolManager.cs; giữ nguyên đường prefab. Bỏ qua slot bị hủy thay vì báo cạn sai, không sinh slot bù. Thêm AuthoredPoolTests, AuthoredPoolLostSlotTests, hai kiểu fixture và meta; cập nhật README Pool cùng bảng tổng quan này. Unity 6000.3.29f1 sandbox: 150/150 Edit Mode và 223/223 Play Mode; 1.000 vòng thuê/trả slot còn sống không GC.Alloc, có đối chứng dương. Chưa đo Android, không nhập thay đổi này sang 100Mile.
 
 - 18/12/2026 — Chuẩn bị commit Framework 2.3.0, các bản sửa sau review, test, tài liệu và ZIP. Giữ cấu hình camera URP của Game Systems Playground có trong ZIP. Không đưa UniversalRenderPipelineGlobalSettings.asset và SceneTemplateSettings.json vào commit. Cập nhật tổng quan và .ai/PROGRESS.md.
 

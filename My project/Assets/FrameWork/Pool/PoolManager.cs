@@ -36,6 +36,7 @@ namespace FrameWork
         private readonly T prefab;
         private readonly Transform parent;
         private readonly PoolExhaustionPolicy exhaustionPolicy;
+        private readonly bool preplaced;
 
         private readonly T[] objects;
         private readonly bool[] returning;
@@ -97,12 +98,62 @@ namespace FrameWork
             int initialSize,
             int capacity,
             PoolExhaustionPolicy exhaustionPolicy)
+            : this(ValidatePrefab(prefab, capacity), exhaustionPolicy)
         {
-            if (prefab == null)
+            this.prefab = prefab;
+            this.parent = parent;
+            Warmup(initialSize);
+        }
+
+        private static int ValidatePrefab(T prefab, int capacity)
+        {
+            if (prefab == null) throw new ArgumentNullException(nameof(prefab));
+            return capacity;
+        }
+
+        /// <summary>Borrow unique, inactive scene instances for a fixed, non-growing pool.</summary>
+        public static ComponentPool<T> FromPreplaced(T[] instances) => new ComponentPool<T>(instances);
+
+        private ComponentPool(T[] instances)
+            : this(instances?.Length ?? throw new ArgumentNullException(nameof(instances)), PoolExhaustionPolicy.ReturnNull)
+        {
+            preplaced = true;
+            for (int i = 0; i < instances.Length; i++)
             {
-                throw new ArgumentNullException(nameof(prefab));
+                T item = instances[i];
+                if (item == null || item.OwnerPool != null || item.gameObject.activeSelf ||
+                    !item.gameObject.scene.IsValid())
+                    throw new ArgumentException($"Expected an unowned, inactive scene item at index {i}.", nameof(instances));
+
+                for (int j = 0; j < i; j++)
+                    if (ReferenceEquals(instances[j], item))
+                        throw new ArgumentException($"Duplicate pool item at index {i}.", nameof(instances));
             }
 
+            int index = 0;
+            try
+            {
+                for (; index < instances.Length; index++) RegisterAt(instances[index], index);
+            }
+            catch
+            {
+                // A failed OnInit must not leave even the partially registered slot claimed.
+                for (int i = 0; i <= index; i++)
+                {
+                    T item = instances[i];
+                    if (item != null && ReferenceEquals(item.OwnerPool, this))
+                    {
+                        ResetAutoReturn(item);
+                        item.OwnerPool = null;
+                        item.PoolIndex = -1;
+                    }
+                }
+                throw;
+            }
+        }
+
+        private ComponentPool(int capacity, PoolExhaustionPolicy exhaustionPolicy)
+        {
             if (capacity < 1)
             {
                 throw new ArgumentOutOfRangeException(
@@ -111,8 +162,6 @@ namespace FrameWork
                     "Pool capacity must be greater than zero.");
             }
 
-            this.prefab = prefab;
-            this.parent = parent;
             this.exhaustionPolicy = exhaustionPolicy;
 
             objects = new T[capacity];
@@ -131,7 +180,6 @@ namespace FrameWork
                 autoReturnLookup[i] = -1;
             }
 
-            Warmup(initialSize);
         }
 
         #region CREATE
@@ -143,6 +191,7 @@ namespace FrameWork
         public void ScheduleWarmup(int targetCount, int perFrame = 1)
         {
             if (perFrame <= 0) throw new ArgumentOutOfRangeException(nameof(perFrame));
+            if (preplaced) return;
             warmupTarget = Mathf.Clamp(targetCount, 0, Capacity);
             warmupBudget = perFrame;
         }
@@ -150,6 +199,7 @@ namespace FrameWork
         /// <summary>Ensure at least this many slots, capped by Capacity. Repeated calls are idempotent.</summary>
         public void Warmup(int amount)
         {
+            if (preplaced) return;
             amount = Mathf.Clamp(amount, 0, objects.Length);
 
             for (int remaining = amount - Count; remaining > 0 && Count < amount; remaining--)
@@ -169,7 +219,7 @@ namespace FrameWork
         public int TrimInactive(int keep = 0)
         {
             if (keep < 0) throw new ArgumentOutOfRangeException(nameof(keep));
-            if (draining) return 0;
+            if (draining || preplaced) return 0;
             warmupTarget = 0;
             int removed = 0;
             for (int i = 0; i < count; i++)
@@ -224,7 +274,12 @@ namespace FrameWork
             }
 
             T obj = UnityEngine.Object.Instantiate(prefab, parent);
+            RegisterAt(obj, index);
+            return obj;
+        }
 
+        private void RegisterAt(T obj, int index)
+        {
             obj.PoolIndex = index;
             obj.OwnerPool = this;
             ResetAutoReturn(obj);
@@ -240,8 +295,6 @@ namespace FrameWork
             {
                 count = index + 1;
             }
-
-            return obj;
         }
 
         #endregion
@@ -312,21 +365,24 @@ namespace FrameWork
                     RemoveActive(i);
                 }
 
-                firstCandidate = i;
                 T obj = objects[i];
+                // A preplaced slot cannot be recreated; keep searching for a live one.
+                if (preplaced && obj == null) continue;
+                firstCandidate = i;
 
                 // Khôi phục slot nếu pooled object bị Destroy từ bên ngoài.
                 return obj != null ? obj : CreateAt(i);
             }
 
             // A destroyed active item may still be in the skipped prefix.
-            for (int i = 0; i < firstCandidate; i++)
+            int skipped = firstCandidate;
+            for (int i = 0; i < skipped; i++)
             {
                 if (returning[i] || objects[i] != null) continue;
                 RemoveActive(i);
-                return CreateAt(i);
+                if (!preplaced) return CreateAt(i);
             }
-            return Create();
+            return preplaced ? null : Create();
         }
 
         private T ForceReuseOldest()
@@ -748,6 +804,14 @@ namespace FrameWork
     {
         private readonly List<IManagedPool> managedPools =
             new List<IManagedPool>(4);
+
+        /// <summary>Use the scene's existing items without creating a group or instances.</summary>
+        public ComponentPool<T> CreatePreplaced<T>(T[] instances) where T : PoolItem
+        {
+            var pool = ComponentPool<T>.FromPreplaced(instances);
+            managedPools.Add(pool);
+            return pool;
+        }
 
         public ComponentPool<T> Create<T>(
             T prefab,
