@@ -11,3 +11,6 @@ BadgeService sao chép listeners để callback có thể hủy đăng ký. Nế
 
 13/12/2026 — Khi tạo MaskableGraphic tùy chỉnh, gắn CanvasRenderer và kiểm tra mesh sau Canvas.ForceUpdateCanvases. Dọn manager qua OnDestroy trước khi reset khóa demo để tránh ghi ngược.
 18/12/2026 — PlayerPrefs.GetInt trên Unity Windows có thể đọc chuỗi bad thành 6578530. Kiểm tra GetString khi nhập số nguyên. ProfilerRecorder.Reset dừng ghi, cần Start lại. Dùng mẫu cấp phát đối chứng trước khi kết luận GC.
+18/12/2026 — Chạy toàn bộ Edit Mode Unity 6000.3.29f1 với đồ họa, ProjectSettings do cùng tài khoản chạy Unity tạo, thêm Editor/Data/DotNetSdk của Unity 6000.6.9f1 vào PATH của tiến trình cho Roslyn. Chỉ copy Installer sẽ thiếu GameBootstrap và AudioManager.prefab cho HubTests.
+18/12/2026 — Bài học từ Bridge 2.5 đã gỡ. Unity từ chối tạo scene additive khi scene chưa có tên và chưa lưu. BridgeTests cô lập root theo GUID.
+18/12/2026 — Dùng Hub.AgentNames và AgentFile khi cài ngoài Unity. Chuẩn hóa xuống dòng trong các block mới để PreviewAgents trả 0 thay đổi trên project mới.

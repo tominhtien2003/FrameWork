@@ -1,4 +1,13 @@
-# Framework Hub 2.3.0
+# Framework Hub 2.4.1
+
+## Cài FrameWork và AI một lần trên Windows
+
+Giải nén ZIP ra ngoài game. Đóng Unity của project đích, chạy **Install.cmd** và nhập thư mục chứa Assets, Packages, ProjectSettings. Cần PowerShell 7 trong PATH. Mở lại Unity và phiên Codex mới tại gốc game. Không cần vào Hub để cài AI lần nữa.
+
+- Project mới nhận sáu nhóm module không kèm test, 15 vai trò Codex, quy trình Quick/Standard/Production và Quality Gate. Bộ cài sinh Knowledge Base, 12 tài liệu Coding Rules theo preset Default, .editorconfig, AGENTS.md và tám file bộ nhớ riêng của game. Không sao chép lịch sử repo nguồn.
+- Lần sau chỉ bổ sung phần AI còn thiếu. Giữ file bộ nhớ, .codex/config.toml, agent tùy chỉnh, .editorconfig và cấu hình coding. Nếu trùng vai trò hoặc tên file, ưu tiên bản có sẵn. AGENTS.md chỉ nối vùng thiếu. Chỉ mục agent chỉ bổ sung hash cho vai trò mới. Trang Knowledge do máy sinh có thể cập nhật khi hash xác nhận chưa sửa tay.
+- Với bản do importer quản lý, nhận diện Assets/UPM và giữ nhóm đang cài. Nếu cần nâng cấp, importer kiểm tra hash và sao lưu bản cũ. Không tự hạ cấp hay ghi đè bản chép tay. Cấu hình sai phiên bản hoặc marker hỏng làm dừng cài đặt. Nếu lỗi ghi AI sau bước cài framework, phần AI được hoàn tác theo khả năng và có thể chạy lại.
+- Xem trước bằng `pwsh -NoProfile -File ./Setup.ps1 -ProjectPath "D:\GameUnity\MyGame" -WhatIf`. Chỉ dùng Import-FrameWork.ps1 khi muốn tự chọn module và tự cài AI. Các mục dưới đây dành cho tùy chỉnh sau cài đặt.
 
 ## Kiểm tra dữ liệu thưởng
 
@@ -111,6 +120,47 @@ Mở Game Data Editor từ Hub. Dùng cột đầu id, ví dụ Knight_1. Tên G
 Module Dashboard hiển thị phụ thuộc và service trong Play Mode. Chọn các nhóm muốn giữ và mở Installer từ repo nguồn. Bật Cập nhật và Thay bộ module để gỡ các nhóm còn lại. Chạy Xem trước rồi kiểm tra code, prefab và scene của game. Lệnh tương ứng dùng -Update -ReplaceModules -Modules kèm tên nhóm. Chỉ hỗ trợ cây file có chỉ mục nguyên vẹn. Installer sao lưu thư mục cũ. Package dùng chung vẫn được giữ.
 
 Game Generator tạo khung mới tại Assets/0_Game theo preset. Tên bắt đầu bằng chữ ASCII hoặc dấu gạch dưới. Trình tạo giữ nguyên thư mục đã tồn tại. Mỗi khung có scene, prefab, config, lớp feature, tài liệu và test riêng.
+
+## Framework Knowledge Base
+
+Unity tạo `.ai/Framework/Knowledge/` tại gốc project có Assets và ProjectSettings. Mỗi lần nạp lại assembly hoặc import, di chuyển, xóa file trong FrameWork, Editor gom sự kiện và quét lại cây nguồn. Chỉ trang đổi nội dung được ghi lại. Có thể gọi **Tools/FrameWork/Rebuild Knowledge Base** để đồng bộ thủ công.
+
+Khi Unity đóng, agent chạy PowerShell 7 trước khi tra cứu. Ví dụ từ gốc Unity
+
+```powershell
+pwsh -NoProfile -File "Assets/FrameWork/Tools/Installer/Knowledge.ps1" "enemy đuổi theo người chơi"
+```
+
+Với UPM nhúng, thay `Assets/FrameWork` bằng `Packages/com.framework.game`. Bỏ đối số cuối để chỉ cập nhật. Trong repo phát triển, project nằm trong `My project`. Không cần tiến trình nền hoặc API mạng.
+
+- Tra theo cụm từ Việt, Anh hoặc tên kiểu public. Lệnh trả đường dẫn tối đa bốn trang. AI Development hiển thị các đường dẫn này và lọc mục không khớp ở phần API, prefab, script. Nếu chưa khớp, tìm theo tên file trong source hoặc tìm từ khóa trong INDEX.md. Không cần đưa cả thư mục vào ngữ cảnh.
+- Mỗi trang liệt kê đường dẫn tương đối từ FrameWork, tên kiểu và phương thức public nhận diện bằng mẫu văn bản, mã băm nguồn và test có nhắc kiểu. Đây là đầu mối tra cứu. Kiểm tra chữ ký, define, trạng thái runtime và test trong source. Chỉ mục có thể bỏ sót khai báo đặc biệt hoặc liệt kê code chưa bật.
+- Từ khóa và hướng dẫn tích hợp do người phát triển hoặc agent bảo trì tại `Tools/Installer/Editor/KnowledgeHints.txt`. Mỗi dòng gồm tên nhóm, từ khóa cách nhau bằng dấu phẩy và hướng dẫn, phân cách ba trường bằng dấu |. Thư mục mới tự có trang theo quy tắc nhóm dù chưa có gợi ý.
+- Lưu ghi chú riêng ngoài các trang sinh tự động. Nếu trang đã sửa tay trùng tên với trang cần ghi, bộ sinh dừng và báo đường dẫn. Chuyển nội dung cần giữ sang file riêng rồi đưa trang về bản sinh ban đầu trước khi chạy lại.
+
+## Quy trình AI và Quality Gate 2.4
+
+Trong chat, Lead tự chọn mức theo yêu cầu và phạm vi thực tế. Với project đích, chọn cập nhật bảng phân công trong AI Agents khi cài hoặc nâng cấp. Không cần đổi model, thêm agent hay tạo file kế hoạch cho từng việc. Khi có việc dang dở, ghi một dòng trạng thái, bằng chứng và việc còn chờ vào .ai/TASKS.md.
+
+| Mức | Phạm vi | Kiểm tra |
+| --- | --- | --- |
+| Quick | Hỏi API, tài liệu, sửa nhỏ an toàn | Lead kiểm tra nguồn hoặc diff. Hub chỉ dẫn tối đa một trang, bỏ quét API, asset và phụ thuộc. |
+| Standard | Tính năng, lỗi thông thường, yêu cầu chưa rõ | Tiêu chí nghiệm thu, rà thay đổi, kiểm thử liên quan. |
+| Production | Save, giao dịch, thưởng, callback, phát hành | Thêm review và QA, ca lỗi rủi ro cao và hồi quy. Phát hành cần bằng chứng từ build và thiết bị. |
+
+Trong AI Development, nhập nhiệm vụ và tiêu chí nếu có rồi xem trước. Hub dùng từ khóa, tiêu chí và đường dẫn asset được chọn. Mục Quality Gate ban đầu là WAIT. Đây là kế hoạch, không tự chạy model hoặc test. Lead đánh giá lại khi diff thay đổi. Nếu thiếu vai trò, Lead đảm nhiệm phần còn lại.
+
+Để tổng hợp kết quả, agent có thể gọi PowerShell 7 tại gốc Unity. Ví dụ dưới dùng tên file kết quả minh họa, cần thay bằng báo cáo của đúng lượt chạy.
+
+```powershell
+$tool = 'Assets/FrameWork/Tools/Installer/Workflow.ps1'
+& $tool -Task 'Thêm enemy' -TestResults 'Logs/EditMode.xml' -Evidence @{
+    Acceptance = 'PASS: EnemyTests.Chase kiểm tra khoảng cách'
+    Review = 'PASS: đã rà nhánh mất mục tiêu trong Enemy.cs'
+}
+```
+
+Dùng `-Paths` cho danh sách file, `-Production` để nâng mức. Có thể truyền nhiều XML NUnit. Test thất bại ưu tiên FAIL, thiếu bằng chứng hoặc bất kỳ ca nào bị bỏ qua hay chưa kết luận thì WAIT. PASS chỉ có giá trị trong phạm vi đã kiểm tra. Script tổng hợp bằng chứng do agent cung cấp, không xác thực nội dung nhận xét, độ mới của XML hay thay cho phê duyệt phát hành. Không dùng mã thoát của lệnh để quyết định phát hành.
 
 ## AI Development
 

@@ -1,8 +1,10 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+#if UNITY_EDITOR
 using UnityEngine;
 using UnityEditor;
+#endif
 
 namespace FrameWork.Installer
 {
@@ -29,6 +31,7 @@ namespace FrameWork.Installer
 
         public static string AgentFile(string id) => id.Replace('_','-') + ".toml";
 
+#if UNITY_EDITOR
         public static Dictionary<string,string> AgentCatalog()
         {
             var result = new Dictionary<string,string>();
@@ -43,5 +46,6 @@ namespace FrameWork.Installer
             }
             return result;
         }
+#endif
     }
 }

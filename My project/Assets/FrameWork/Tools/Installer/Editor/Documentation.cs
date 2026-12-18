@@ -15,7 +15,7 @@ namespace FrameWork.Installer
             if ((a < 0) != (b < 0) || a > b || a != original.LastIndexOf(Start, StringComparison.Ordinal)
                 || b != original.LastIndexOf(End, StringComparison.Ordinal)) throw new InvalidOperationException("Invalid AGENTS markers");
             var profile = CodingConfig.Load();
-            string block = Start + "\nĐọc .ai/Framework/INDEX.md và CodingRules/CODING_STANDARDS.md cùng quy tắc liên quan. "
+            string block = Start + "\nTra từ khóa trong .ai/Framework/Knowledge/INDEX.md và chỉ đọc trang module liên quan. Nếu thiếu, tra source. Đọc .ai/Framework/CodingRules/CODING_STANDARDS.md cùng quy tắc liên quan. "
                 + (profile.reuse ? "Ưu tiên dùng lại module, prefab và service hiện có. " : "")
                 + (profile.tests ? "Thêm test hồi quy. " : "") + "Giữ code game ngoài Framework.\n" + End;
             return a < 0 ? original + "\n" + block + "\n" : original.Substring(0,a) + block + original.Substring(b + End.Length);

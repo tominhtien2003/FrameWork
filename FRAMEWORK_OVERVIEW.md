@@ -16,7 +16,9 @@ Cập nhật ngày 18/12/2026. Đọc file này khi bắt đầu phiên mới đ
 
 ## Mang FrameWork sang project khác
 
-Xem [Framework Hub 2.3.0](FRAMEWORK_HUB.md) cho quy trình cài Assets hoặc UPM nhúng, quét project, Auto Setup, sửa reference, sinh tài liệu AI và cài 15 vai trò Codex từ tab AI Agents. Hub dùng chung Tools/Installer/Modules.json với importer. GameBootstrap.Context cung cấp ServiceScope có thể lồng nhau cho service do game sở hữu.
+Đóng Unity của game, chạy Install.cmd và nhập đường dẫn project. Bản 2.4.1 tự cấu hình AI, giữ tùy chỉnh và bộ nhớ cũ. Mở Codex tại gốc game. Các lệnh Import-FrameWork.ps1 bên dưới dùng khi muốn cài thủ công.
+
+Xem [Framework Hub 2.4.1](FRAMEWORK_HUB.md) cho quy trình cài Assets hoặc UPM nhúng, quét project, Auto Setup, sửa reference, sinh tài liệu AI và cài 15 vai trò Codex từ tab AI Agents. Hub dùng chung Tools/Installer/Modules.json với importer. GameBootstrap.Context cung cấp ServiceScope có thể lồng nhau cho service do game sở hữu.
 
 Mở Tools/FrameWork/Installer trên Windows với PowerShell 7 hoặc dùng script. Chọn nhóm bằng -Modules, mặc định Full có cả test. -EnableBackends thêm versionDefines. -Update dành cho bản có chỉ mục do Installer tạo, kiểm tra file sửa cục bộ và sao lưu asset cũ. Không có -Update thì script dừng nếu đã cài.
 
@@ -123,6 +125,10 @@ Khi dùng Inventory, đăng ký RewardService.Bind làm handler duy nhất. Gọ
 
 ## Công cụ Unity Editor
 
+- Hub 2.4 chọn Quick, Standard hoặc Production theo nhiệm vụ. AI Development xem trước tiêu chí, Workflow.ps1 tổng hợp bằng chứng và XML NUnit. Xem FRAMEWORK_HUB.md.
+
+- [Framework Knowledge Base](FRAMEWORK_HUB.md#framework-knowledge-base) tự cập nhật theo import. Agent tra theo nhiệm vụ qua Tools/Installer/Knowledge.ps1 và chỉ đọc trang liên quan tại My project/.ai/Framework/Knowledge/.
+
 - Framework Hub → Coding Rules quản lý bảy preset và quy tắc riêng trong ProjectSettings/FrameWorkCoding.json. AI Documentation sinh 12 nhóm tài liệu, cập nhật vùng quản lý của AGENTS.md và .editorconfig. Có bốn mẫu script và Code Validator chạy Roslyn theo yêu cầu trong Assets/0_Game.
 
 | Thư mục | Đã có |
@@ -195,6 +201,28 @@ Mỗi chat mới trong repo này bắt đầu bằng việc đọc toàn bộ fi
 - Giữ lại bản build người dùng yêu cầu nhận. Giữ scene mẫu và mã nguồn test trong repo.
 
 ## Nhật ký thay đổi
+
+- 18/12/2026 — Thêm Install.cmd, Setup.ps1, Initialize-FrameWorkAI.ps1, Test-AISetup.ps1 và FrameWork-2.4.1-Installer.zip (README trong gói). Sửa Tools/Installer/Modules.json, Editor/{AgentCatalog,CodingConfig,CodingDocuments,CodingPresets,CodingStandards,EditorRules,FrameworkKnowledge}.cs để dùng chung mã với PowerShell. Làm mới Knowledge, FRAMEWORK_HUB.md, tổng quan, nhật ký và .ai/{ARCHITECTURE, DECISIONS, LESSONS, PROGRESS, TASKS}. Tạo và dọn fixture Test-AISetup cùng Temp/AI241, AI241Unity, AI241Final. Kiểm tra cài mới, chạy lại, giữ cấu hình, marker sai, nâng cấp 2.4.0 Assets/UPM, ZIP 1.005 file. Unity 6000.3.29f1 đạt 45/45 Edit Mode chọn lọc. Chưa thử phiên Codex mới hoặc Play Mode.
+
+- 18/12/2026 — Ghi kết quả đối chiếu ZIP 2.4.0 và bước cấu hình AI cho game mới vào .ai/PROGRESS.md và nhật ký. Chỉ đọc gói cài đặt, không sửa ZIP.
+
+- 18/12/2026 — Trở về 2.4.0. Xóa ZIP 2.5, Tools/Installer/Bridge.ps1, Editor/BridgeInbox.cs, Editor/EditorBridge.cs, Tests/BridgeTests.cs và meta. Khôi phục Modules.json, Agents/Delegation.txt, Editor/DevelopmentPanel.cs, Editor/KnowledgeHints.txt và FRAMEWORK_HUB.md từ ZIP 2.4. Làm mới Knowledge, gỡ chỉ dẫn Bridge và bổ sung quy tắc tiết kiệm ngữ cảnh trong AGENTS.md. Cập nhật tổng quan, nhật ký và .ai/{ARCHITECTURE, DECISIONS, LESSONS, PROGRESS, TASKS}. Đối chiếu 1.005 file khớp bản 2.4, thử truy vấn và phân loại ba mức. Không chạy lại Unity.
+
+- 18/12/2026 — Hub 2.5.0. Thêm Tools/Installer/Bridge.ps1, Editor/{BridgeInbox, EditorBridge}.cs, Tests/BridgeTests.cs và meta. Sửa DevelopmentPanel.cs, Modules.json, KnowledgeHints.txt, Agents/Delegation.txt, AGENTS.md, Knowledge tự sinh, FRAMEWORK_HUB.md, tổng quan, nhật ký và .ai/{ARCHITECTURE, DECISIONS, LESSONS, PROGRESS, TASKS}. Tạo FrameWork-2.5.0-Installer.zip, giữ 2.4. Đã tạo và dọn Temp/Bridge25 gồm probe, bản giải nén và project cài thử. Unity 6000.3.29f1 đạt 48/48 Edit Mode chọn lọc sau khi cô lập object test theo GUID. Thử chín lệnh thật gồm Play/Stop, quyền đọc, tên request sai và ID trùng. Hồi quy importer đạt, ZIP cài sáu nhóm, đối chiếu 1.013 file. Chưa thử UI thủ công hay chạy toàn bộ test 2.5.
+
+- 18/12/2026 — Hub 2.4.0. Thêm Tools/Installer/Editor/ProductionWorkflow.cs, Workflow.ps1, Tests/WorkflowTests.cs và meta. Cập nhật Modules.json, ContextBuilder, DevelopmentPanel, KnowledgeHints, Agents/Delegation.txt, AGENTS.md, trang Knowledge tự sinh, FRAMEWORK_HUB.md, tổng quan, nhật ký và .ai/{ARCHITECTURE, CONVENTIONS, DECISIONS, PROGRESS, TASKS, LESSONS}. Tạo FrameWork-2.4.0-Installer.zip, giữ bản 2.3.0. Đã tạo và dọn Temp/Workflow24, Temp/Workflow24Full và project test importer. Sau khi bổ sung tài nguyên, đồ họa, quyền ghi và SDK 8 cho môi trường test, đạt 166/166 Edit Mode Unity 6000.3.29f1. Kiểm tra PASS, FAIL, WAIT với XML, hồi quy importer, đối chiếu 1.005 file ZIP và cài sáu nhóm thành công. Chưa chạy Play Mode, phiên agent mới hoặc đo token thực tế.
+
+- 18/12/2026 — Ghi đề xuất thử quy trình sản xuất game bằng AI vào .ai/PROGRESS.md và nhật ký. Đã đọc ReleaseCheck.cs và báo cáo review, chưa chạy build.
+
+- 18/12/2026 — Framework Knowledge Base. Thêm Tools/Installer/Editor/{FrameworkKnowledge.cs, KnowledgeUpdater.cs, KnowledgeHints.txt}, Knowledge.ps1, Tests/KnowledgeTests.cs và meta. Sửa ContextBuilder.cs, Documentation.cs, Agents/Delegation.txt và AGENTS.md. Sinh 56 trang ở My project/.ai/Framework/Knowledge, gồm INDEX, _Root và 54 nhóm. Cập nhật FRAMEWORK_HUB.md, tổng quan, nhật ký và .ai/{ARCHITECTURE, DECISIONS, PROGRESS, TASKS, BUGS}. Đối chiếu 445 file và truy vấn PowerShell, kể cả cấu trúc UPM cài một phần. Tạo và dọn project Temp/Knowledge1218. Unity 6000.3.29f1 đạt 30/30 Edit Mode chọn lọc sau khi thay delayCall bằng update, gồm probe import, đổi tên và xóa. Chưa chạy Unity UPM, đo token thật hoặc đóng gói lại ZIP.
+
+- 18/12/2026 — Bổ sung quy tắc phân tích vòng đời và lỗi vào AGENTS.md, Tools/Installer/Agents/Delegation.txt. Ghi năm luồng trong .ai/ARCHITECTURE.md, cập nhật .ai/PROGRESS.md và nhật ký. Đối chiếu tĩnh, chưa chạy Unity.
+
+- 18/12/2026 — Bổ sung tự tra cứu và dùng lại API, prefab theo hành vi trong AGENTS.md và Tools/Installer/Agents/Delegation.txt. Cập nhật .ai/PROGRESS.md, .ai/DECISIONS.md và nhật ký. Mẫu khớp repo, chưa thử phiên mới hoặc đóng gói lại ZIP.
+
+- 18/12/2026 — Ghi quyết định giữ một project trong .ai/DECISIONS.md, cập nhật .ai/PROGRESS.md và nhật ký. Đã kiểm tra AgentPanel và TOML, chọn submodule mới là đề xuất.
+
+- 18/12/2026 — Ghi đề xuất nhiều game vào .ai/PROGRESS.md và nhật ký. Đã đối chiếu FRAMEWORK_HUB.md, chưa sửa runtime hoặc chạy Unity.
 
 - 18/12/2026, Pool đặt sẵn. Thêm CreatePreplaced(slots) và FromPreplaced(slots) vào PoolManager.cs; giữ nguyên đường prefab. Bỏ qua slot bị hủy thay vì báo cạn sai, không sinh slot bù. Thêm AuthoredPoolTests, AuthoredPoolLostSlotTests, hai kiểu fixture và meta; cập nhật README Pool cùng bảng tổng quan này. Unity 6000.3.29f1 sandbox: 150/150 Edit Mode và 223/223 Play Mode; 1.000 vòng thuê/trả slot còn sống không GC.Alloc, có đối chứng dương. Chưa đo Android, không nhập thay đổi này sang 100Mile.
 

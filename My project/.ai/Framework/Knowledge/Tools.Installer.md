@@ -1,0 +1,85 @@
+<!-- FrameWork Knowledge v1 0942f4fb882b42a0ec0c10a604ecd03a0536080d06ba4ca053f0a625646facf3 -->
+# Tools.Installer
+
+Hub.Root hỗ trợ Assets và UPM. So sánh Hub.Read với Hub.Catalog vì nhóm khai báo có thể chưa cài.
+
+- Tools/Installer/Agents/Delegation.txt
+- Tools/Installer/Agents/bug-investigator.toml.txt
+- Tools/Installer/Agents/build-engineer.toml.txt
+- Tools/Installer/Agents/data-engineer.toml.txt
+- Tools/Installer/Agents/framework-architect.toml.txt
+- Tools/Installer/Agents/framework-reuse-agent.toml.txt
+- Tools/Installer/Agents/framework-reviewer.toml.txt
+- Tools/Installer/Agents/game-balance-engineer.toml.txt
+- Tools/Installer/Agents/game-designer.toml.txt
+- Tools/Installer/Agents/game-feel-designer.toml.txt
+- Tools/Installer/Agents/gameplay-engineer.toml.txt
+- Tools/Installer/Agents/performance-engineer.toml.txt
+- Tools/Installer/Agents/project-memory-agent.toml.txt
+- Tools/Installer/Agents/qa-engineer.toml.txt
+- Tools/Installer/Agents/technical-artist.toml.txt
+- Tools/Installer/Agents/ui-ux-designer.toml.txt
+- Tools/Installer/Analyzer/Rules.cs.txt
+- Tools/Installer/Analyzer/Rules.csproj.txt
+- Tools/Installer/Editor/AgentCatalog.cs #faff023a8784 Hub AgentFile AgentCatalog
+- Tools/Installer/Editor/AgentInstaller.cs #8261ed1c8c49 Hub AgentPlan Apply PreviewAgents
+- Tools/Installer/Editor/AgentPanel.cs #af46011ec173 Draw
+- Tools/Installer/Editor/AgentRouting.cs #0442e8bb571b Hub MergeDelegation
+- Tools/Installer/Editor/CodingAnalyzer.cs #0d6ff4097471 Hub Analyze ValidateGame ReviewGame
+- Tools/Installer/Editor/CodingConfig.cs #460925b10bd5 Hub CodingConfig Identifier Validate Parse Load Save
+- Tools/Installer/Editor/CodingDocuments.cs #12930ae859d6 Hub Rules
+- Tools/Installer/Editor/CodingPanel.cs #338d4702e589 Draw
+- Tools/Installer/Editor/CodingPresets.cs #7ff8dace51b3 Hub PresetGuide SelectPreset
+- Tools/Installer/Editor/CodingReport.cs #cd4310065295 Hub FormatReport
+- Tools/Installer/Editor/CodingStandards.cs #9386cac2c2fb Hub Standards
+- Tools/Installer/Editor/ContextBuilder.cs #f7e15c38633f ContextBuilder Build
+- Tools/Installer/Editor/Dependencies.cs #63067e124718 Hub Installed MissingPackages Dependencies
+- Tools/Installer/Editor/DevelopmentPanel.cs #6c4e367bc8d1 DevelopmentPanel Merge TestSource Draw
+- Tools/Installer/Editor/Documentation.cs #18173ee7eace Hub MergeRules Documents CheckUnchanged
+- Tools/Installer/Editor/EditorRules.cs #96714b8ab4b0 Hub MergeEditorConfig
+- Tools/Installer/Editor/FrameWork.Installer.Editor.asmdef #519c4cda8bd8
+- Tools/Installer/Editor/FrameworkKnowledge.cs #6e2c4e5b46c1 FrameworkKnowledge Owned Build Find
+- Tools/Installer/Editor/GameConfigValidator.cs #a7a20a2cc1dd GameConfigValidator ValidateFiles OnPreprocessBuild
+- Tools/Installer/Editor/GameDataWindow.cs #7e0e70dce433 GameDataWindow Open
+- Tools/Installer/Editor/GameGenerator.cs #c8f7bcb28f38 GameGenerator Preview Generate GameGeneratorWindow Open
+- Tools/Installer/Editor/GameTable.cs #2afd321405f4 GameTable Row Parse Csv Validate GenerateIds Diff
+- Tools/Installer/Editor/Health.cs #e362e8d61d08 Hub Fix ToString Repairs RewardIssues Health
+- Tools/Installer/Editor/Hub.cs #b5b3a9ce184e Hub Catalog
+- Tools/Installer/Editor/HubWindow.cs #0771f0ff27a9 HubWindow Open
+- Tools/Installer/Editor/InstallerWindow.cs #47ec0610a5cf InstallerWindow Configure
+- Tools/Installer/Editor/KnowledgeHints.txt
+- Tools/Installer/Editor/KnowledgeUpdater.cs #1bbf6911ccd2
+- Tools/Installer/Editor/Manifest.cs #4d0ea3887d27 Hub Read Resolve
+- Tools/Installer/Editor/ModuleDashboard.cs #f2ba9584927f ModuleDashboard Preview Blockers Open
+- Tools/Installer/Editor/ProductionWorkflow.cs #9e8748c43cab ProductionWorkflow Select Gates Evaluate Report
+- Tools/Installer/Editor/ProjectScanner.cs #29bbc58206ef Hub Scan Components
+- Tools/Installer/Editor/Recipes.cs #1bed4a53e814 Hub
+- Tools/Installer/Editor/ReleaseCheck.cs #2d64a4264ffd ReleaseCheck Inspect Run OnPostprocessBuild
+- Tools/Installer/Editor/ReuseResolver.cs #539d4265cdf3 Hub Entry Decide Plan
+- Tools/Installer/Editor/ScriptTemplates.cs #97c95b4a53ab Hub ScriptKind Template CreateScript
+- Tools/Installer/Editor/Setup.cs #139944ff94ff Hub Apply
+- Tools/Installer/Knowledge.ps1 #272d46ed2cee
+- Tools/Installer/Modules.json #e61a81d39895
+- Tools/Installer/Tests/AgentTests.cs #21c9e35cc37c
+- Tools/Installer/Tests/CodingTests.cs #e1fc18495e1b
+- Tools/Installer/Tests/DevelopmentTests.cs #95bcf5e464bb
+- Tools/Installer/Tests/FrameWork.Installer.Editor.Tests.asmdef #8c131e70c546
+- Tools/Installer/Tests/GameTableTests.cs #3138886f8ff9
+- Tools/Installer/Tests/GeneratorTests.cs #8f6f0cbc07fe
+- Tools/Installer/Tests/HubTests.cs #3f50fb4f0fbb
+- Tools/Installer/Tests/KnowledgeTests.cs #bbd6c048c64a
+- Tools/Installer/Tests/ReleaseTests.cs #402a21f3f46a
+- Tools/Installer/Tests/WorkflowTests.cs #a61a0e0ff21f
+- Tools/Installer/Workflow.ps1 #650a23b2d506
+
+## Test nhắc tên kiểu
+- Tests/Runtime/ShopProgressionTests.cs
+- Tools/Installer/Tests/AgentTests.cs
+- Tools/Installer/Tests/CodingTests.cs
+- Tools/Installer/Tests/DevelopmentTests.cs
+- Tools/Installer/Tests/GameTableTests.cs
+- Tools/Installer/Tests/GeneratorTests.cs
+- Tools/Installer/Tests/HubTests.cs
+- Tools/Installer/Tests/KnowledgeTests.cs
+- Tools/Installer/Tests/ReleaseTests.cs
+- Tools/Installer/Tests/WorkflowTests.cs

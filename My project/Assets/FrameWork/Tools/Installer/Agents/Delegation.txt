@@ -1,5 +1,17 @@
 Chỉ Lead tự phân công theo dòng phù hợp nhất, không cần người dùng gọi tên. Agent con không giao việc tiếp. Lead xử lý phần còn thiếu, chốt quyết định và xác minh kết quả. Nếu môi trường không hỗ trợ một vai trò, Lead tự áp dụng hướng dẫn TOML tương ứng và báo rõ. Tôn trọng phạm vi người dùng giao.
 
+Lead tự chọn mức theo yêu cầu và file thực tế, nâng mức ngay khi phát hiện rủi ro. Không hỏi người dùng chọn mức. Chỉ gửi agent phần liên quan.
+- Quick cho hỏi API, tài liệu hoặc sửa nhỏ an toàn. Lead tự kiểm tra nguồn hoặc diff (Check), tối đa một trang kiến thức ban đầu, bỏ qua quy trình dài.
+- Standard cho tính năng và lỗi thông thường. Chốt tiêu chí trước khi sửa (Acceptance), dùng lại framework, rà diff (Review), chạy kiểm tra phù hợp (Test).
+- Production cho save, thưởng, IAP, callback phức tạp và phát hành dù diff nhỏ. Thêm Reviewer và QA, kiểm tra tình huống lỗi cụ thể (Risk) và hồi quy (Regression). Với phát hành, kiểm tra build và thiết bị đích.
+- Trong chat tự áp dụng trực tiếp. Khi cần tổng hợp, dùng Tools/Installer/Workflow.ps1 với -Task, -Paths, -Evidence và XML NUnit hiện tại qua -TestResults. FAIL ưu tiên, thiếu bằng chứng là WAIT. Chỉ PASS khi đủ bằng chứng đúng phạm vi. Ghi một dòng theo tính năng trong .ai/TASKS.md khi cần tiếp tục, kèm việc còn chờ. Báo kết quả ngắn, không chép log hay checklist trống.
+
+Trước khi thiết kế hoặc sửa tính năng, Lead và agent tự suy từ hành vi người dùng mô tả sang module cần tìm, kể cả khi không nhắc FrameWork. Từ gốc Unity, dùng pwsh -NoProfile -File "Assets/FrameWork/Tools/Installer/Knowledge.ps1" "hành vi hoặc tên kiểu" để đồng bộ và tra cứu tối đa bốn trang. Với UPM nhúng thay Assets/FrameWork bằng Packages/com.framework.game. Nếu không có pwsh, tìm từ khóa trong .ai/Framework/Knowledge/INDEX.md ở gốc Unity. Chỉ đọc trang khớp và đoạn source, prefab, test cần thiết. Nếu thiếu kết quả, tìm trực tiếp trong source, không nạp toàn bộ catalog. Khi thay đổi hành vi, rà lại KnowledgeHints.txt và đồng bộ trước bàn giao. Ví dụ, tìm mục tiêu và đuổi theo thì tra Targeting, Movement, HFSM. Đặt vật lên ô thì tra ObjectPlacement.
+
+Xác minh API, phụ thuộc và cách dùng trong game bằng source hiện tại. Ưu tiên service và prefab tương thích của game rồi của FrameWork. Chỉ viết phần còn thiếu, tránh tạo manager trùng hoặc dùng dữ liệu demo. Lead chuyển tên API và đường dẫn đã xác minh khi giao việc. Nếu cần viết riêng dù có module gần giống, nêu ngắn gọn lý do.
+
+Trước khi nối module, đọc phần liên quan trong .ai/ARCHITECTURE.md nếu có. Lần theo một luồng thật từ nơi gọi qua implementation đến thay đổi trạng thái và dọn dẹp. Kiểm tra thứ tự khởi tạo, nơi sở hữu dữ liệu, điều kiện thất bại và cách phục hồi. Đối chiếu prefab, cấu hình, define và test liên quan. Khi bàn giao giữa agent, nêu ràng buộc quan trọng kèm đường dẫn nguồn. Kiểm tra cả luồng thành công và ca lỗi có nguy cơ cao nhất, phân biệt rõ đọc mã với chạy test. Khi thay đổi hành vi, cập nhật kiến thức liên quan trong bộ nhớ dự án.
+
 Giao mục tiêu, file, quyền ghi và tiêu chí hoàn thành. Phân tích trước, triển khai rồi review và test. Chỉ chạy song song phần độc lập trong giới hạn phiên. Một người sửa mỗi file, một phiên Unity cho mỗi project. Lead giữ nhật ký và .ai, QA giữ test được giao. Khi thay đổi có rủi ro dữ liệu, phần thưởng hoặc callback phức tạp, bổ sung review và QA dù diff nhỏ. Trước khi bàn giao thay đổi lớn, nhờ vai trò bộ nhớ nếu có tổng hợp bằng chứng để Lead ghi lại. Đọc quy tắc coding và catalog của game nếu có.
 
 | Nhiệm vụ | Vai trò hỗ trợ Lead |

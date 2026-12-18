@@ -89,13 +89,15 @@ namespace FrameWork.Installer
                 GUILayout.Label("Nhiệm vụ và asset đã chọn trong Project");
                 EditorGUI.BeginChangeCheck();
                 task = EditorGUILayout.TextArea(task, GUILayout.MinHeight(42));
+                GUILayout.Label("Mỗi dòng là một tiêu chí nghiệm thu");
+                criteria = EditorGUILayout.TextArea(criteria, GUILayout.MinHeight(50));
                 if (EditorGUI.EndChangeCheck()) preview = null;
                 if (GUILayout.Button("Xem trước " + PathName))
                 {
                     preview = null;
                     original = Read();
                     var paths = Selection.assetGUIDs.Select(guid => AssetDatabase.GUIDToAssetPath(guid)).ToArray();
-                    preview = Merge(original, ContextBuilder.Build(task, paths));
+                    preview = Merge(original, ContextBuilder.Build(task, paths, criteria));
                 }
                 if (preview != null)
                 {
@@ -111,8 +113,6 @@ namespace FrameWork.Installer
                     report = issues.Length + " phát hiện\n" + string.Join("\n", issues.Select(x => $"{x.path}:{x.line} {x.id} {x.message}"));
                 }
                 name = EditorGUILayout.TextField("Tên tính năng", name);
-                GUILayout.Label("Mỗi dòng là một tiêu chí nghiệm thu");
-                criteria = EditorGUILayout.TextArea(criteria, GUILayout.MinHeight(50));
                 if (GUILayout.Button("Tạo khung test Edit Mode")) GenerateTests();
             }
             catch (Exception e) when (!(e is ExitGUIException)) { report = e.Message; }

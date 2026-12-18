@@ -1,0 +1,58 @@
+<!-- FrameWork Knowledge v1 0fafa36a55e372c5c07ef492d757ae3ec6fd903e2241686d1e1b83e0d8c1a0dd -->
+# FrameWork
+
+- Async.md | chờ bất đồng bộ,đợi khung hình,async,await,delay |AsyncWait
+- AudioManager.md | âm thanh,nhạc nền,phát tiếng,audio,music,sound |AudioManager,AudioPlaybackHandle
+- Badges.md | chấm đỏ,huy hiệu,thông báo,badge,red dot |Badge,BadgeCatalog,BadgeDisplayMode,BadgeKeyAttribute,BadgeKeys,BadgeService,BadgeState,BadgeView,DailyLoginBadge,DailyTaskBadge
+- Bootstrap.md | khởi tạo,vòng đời,phạm vi dịch vụ,bootstrap,service scope |BootstrapState,GameBootstrap,IGameService,ServiceScope
+- ButtonEditor.md | nút inspector,nút kiểm thử,inspector button |ButtonAttribute
+- CameraEffects.md | rung màn hình,rung camera,tỉ lệ camera,camera shake,aspect ratio |CameraAspectFitter,CameraShake,CameraShakeHandle,FitMode
+- Commands.md | hàng đợi lệnh,tuần tự,command queue,enqueue |CommandQueue
+- Conditions.md | điều kiện,mở khóa,condition,gate,unlock |ConditionComparison,ConditionContext,ConditionGate,ConditionMode,ConditionRule,ConditionSet,ConditionSource
+- DailyLogin.md | điểm danh,nhận thưởng hằng ngày,thưởng hàng ngày,đăng nhập hằng ngày,daily login,check in |DailyLoginConfig,DailyLoginDay,DailyLoginDayStatus,DailyLoginManager,DailyLoginService,DailyLoginState
+- Data.md | dữ liệu người chơi,số dư,cài đặt,playerprefs,save key |DataController,PendingReward,PrefData
+- Editor.md | trình chỉnh sửa,ngăn thuộc tính,inspector,property drawer |ButtonInspector,ComponentButtonInspector,FeedbackTimeline,ScriptableObjectButtonInspector,UIButtonCustomEditor
+- EventBus.md | phát sự kiện,đăng ký sự kiện,event bus,subscribe |EventBus,EventSubscription,IGameEvent
+- Features.md | chiến đấu,sát thương,đợt quái,cửa hàng,nhiệm vụ,sản xuất,tương tác,ví tiền,cân bằng,combat,damage,wave,shop,quest,production,buff,wallet,progression,interaction,balance |Ability,AchievementService,ActionTemplates,BalanceConfig,BalanceResult,BalanceSimulator,BalanceWindow,BuffKind,BuffPolicy,BuffService,Combatant,CraftRecipe,DeviceBenchmark,EconomyTemplates,Entry,FeaturesPlayground,ITemplateGame,InteractionService,LootTable,OfflineRewardService,ProductionQueue,Progression,QuestService,Report,ShopService,TemplatePlayground,UpgradeService,WalletService,WaveDemoItem,WaveSpawner,WheelSimulation
+- Feedback.md | phản hồi,hiệu ứng va chạm,hạt,feedback,vfx,particles |Feedback,FeedbackEntry,FeedbackHaptic,FeedbackLibrary,FeedbackPlacedMode,FeedbackPreset,FeedbackReplay,FeedbackTrigger,FeedbackType,FeedbackVfx,FeedbackVfxEnd,FeedbackVfxMode,FeedbackVfxPool
+- Foundation.md | lưu game,khôi phục,hồ sơ,tải cảnh,tài nguyên,cấu hình,save,backup,migration,profile,scene,resources,addressables,config |AddressablesProvider,ConfigStore,FoundationPlayground,GameConfig,ICloudProfile,IResourceProvider,ResourceLease,ResourceService,ResourcesProvider,SaveService,SceneService
+- GameTime.md | thời gian game,tạm dừng,ngày máy chủ,game time,pause,server clock |GameClock,GameTime,GameTimeController
+- HFSM.md | trạng thái,đổi hành vi,trí tuệ nhân tạo,enemy ai,đuổi theo,state machine,transition |BotBrain,BotTickManager,Hfsm,HfsmState,Transition
+- Haptics.md | rung điện thoại,rung thiết bị,haptic,vibration |HapticManager
+- Identity.md | định danh,thực thể,runtime id,entity,guid |IRuntimeEntity,RuntimeId
+- Indicator.md | chỉ báo,nút tương tác,nhấn giữ,tương tác gần,indicator,hold,click,line of sight |IndicatorAction,IndicatorButtonView,IndicatorContainerView,IndicatorDemo,IndicatorManager,IndicatorTarget
+- Integrations.md | quảng cáo,thanh toán,mua hàng,phân tích,ads,iap,purchase,analytics |AnalyticsService,IAdProvider,IAnalyticsProvider,IPurchaseLauncher,IRemoteConfigProvider,IStoreProvider,IntegrationPlayground,Purchase,PurchaseService,RemoteConfigService,RewardedAds,WheelAdsBridge
+- Inventory.md | túi đồ,vật phẩm,trang bị,kho đồ,inventory,item,equipment,stack |Equipment,InventoryService,ItemInstance
+- Localization.md | đa ngôn ngữ,bản dịch,đổi ngôn ngữ,localization,translation |LocalizationCsv,LocalizationManager,LocalizationTable,LocalizedText
+- Movement.md | di chuyển,đuổi theo,truy đuổi,chạy theo,navigation,chase,move,navmesh |MovementController,MovementStatus,MovementSystem,NavMeshMovement,TweenMovement
+- Movement.Waypoints.md | tuần tra,đường đi,điểm dừng,patrol,route,waypoint |RouteFailure,RouteFollower,RouteFollowerStatus,Waypoint,WaypointRoute,WaypointRouteMode
+- ObjectPlacement.md | đặt vật,xây nhà,xây dựng,lưới ô,giữ chỗ,placement,build house,grid,reservation |ObjectPlacementPlayground,PlacementBoard,PlacementController,PlacementGrid,PlacementItem,PlacementLayout,PlacementObject,PlacementPreview,PlacementReservation,PlacementStatus
+- Plugins.md | cầu nối native,rung ios,thư viện ngoài,native plugin,unsafe |
+- Pool.md | tái sử dụng đối tượng,đặt sẵn,sinh đạn,bắn đạn,object pool,spawn,despawn,preplaced |ComponentPool,IManagedPool,IPool,MT_PoolManager,PoolExhaustionPolicy,PoolItem,PoolManager
+- Rewards.md | cấp thưởng,nhận thưởng,thưởng chờ,chống trùng,reward,grant,pending,receipt |GrantResult,IRewardSource,RewardService
+- SceneExample.md | cảnh mẫu,ví dụ tích hợp,scene example,playground,demo |GameSystemsPlayground,GameplayPlayground,RewardDial,RewardPlayground
+- SpineAnimation.md | hoạt ảnh xương,hoạt ảnh nhân vật,spine,skeleton animation |SpineAnimationBase
+- Stats.md | chỉ số,máu,tấn công,thuộc tính,stats,health,modifier |StatBlock,StatDefinition,StatService
+- Targeting.md | tìm mục tiêu,đuổi theo,kẻ địch gần nhất,quét mục tiêu,target,nearest enemy,spatial grid |ScanTarget,SpatialGrid,TargetScanHit,TargetScanPhysics,TargetScanner,TargetTagSource
+- Tasks.md | nhiệm vụ ngày,tiến độ nhiệm vụ,daily task,progress |DailyTaskConfig,DailyTaskManager,DailyTaskService,DailyTaskState,TaskAdProgress,TaskBoardMode,TaskDefinition,TaskProgress,TaskProgressKey,TaskReward,TaskRewardKey
+- Tests.md | kiểm thử,hồi quy,kiểm tra lỗi,regression,edit mode,play mode |
+- Tick.md | nhịp cập nhật,lập lịch cập nhật,tick scheduler,update loop |DisposableAction,ITickSystem,ITickable,TickGroup,TickScheduler
+- Timing.md | hẹn giờ,đếm ngược,hồi chiêu,timer,countdown,cooldown |Cooldown,TimerHandle,TimerService
+- Tools.md | công cụ biên tập,tiện ích unity,editor tools,utility |
+- Tools.AllocationReport.md | báo cáo cấp phát,bộ nhớ,gc allocation,callsite |AllocationCallsiteReportWindow
+- Tools.Animation.md | gắn xương,tư thế chữ t,bone binder,t pose |BoneBinder,TPoseResetter
+- Tools.AssetAndPivot.md | kích thước tài nguyên,đổi điểm xoay,asset size,pivot |AssetSizeViewerWindow,PivotWrapperWindow
+- Tools.Common.md | kiểm tra trường,tiện ích editor,field inspector,editor utility |FieldInspectorWindow,ReferenceIssue,ToolEditorUtility
+- Tools.Installer.md | cài đặt,nhập framework,tạo game,quy tắc code,điều phối agent,tri thức,installer,hub,agent,knowledge base,game generator,quality gate,workflow,quy trình |AgentPlan,CodingConfig,ContextBuilder,DevelopmentPanel,Entry,Fix,FrameworkKnowledge,GameConfigValidator,GameDataWindow,GameGenerator,GameGeneratorWindow,GameTable,Hub,HubWindow,InstallerWindow,ModuleDashboard,ProductionWorkflow,ReleaseCheck,Row,ScriptKind
+- Tools.QuickActions.md | thao tác nhanh,phím tắt,quick actions,shortcut |ContextKind,QuickActionsWindow
+- Tools.ReferenceFinder.md | tìm tham chiếu,phụ thuộc tài nguyên,reference finder,asset dependency |ReferenceFinderWindow
+- Tools.SceneDiagnostics.md | kiểm tra cảnh,thiếu tham chiếu,va chạm,collider viewer,missing reference |ColliderViewerWindow,MissingReferenceScannerWindow
+- TutorialConvert.md | hướng dẫn người chơi,tân thủ,bước hướng dẫn,tutorial,onboarding |ITutorialCompletionStore,ITutorialCondition,ITutorialContinueSource,ITutorialView,PlayerPrefsTutorialCompletionStore,TutorialCompletionData,TutorialCompletionType,TutorialContinueCondition,TutorialEvent,TutorialManager,TutorialPathTarget,TutorialPathVisual,TutorialSequenceSO,TutorialSignal,TutorialSignalCondition,TutorialStepData,TutorialTarget,TutorialTargetHub,TutorialTargetID,TutorialUIView
+- Tweening.md | chuyển động nội suy,hoạt ảnh giao diện,tween,animation track |TransformTweenProperty,TransformTweenTrack,TweenAnimator,TweenPlayTrigger,TweenReplayBehaviour
+- UI.md | giao diện,cửa sổ,màn hình,thông báo,user interface,popup,view |ApplyEffectType,PopupOpenMode,UIButtonCustom,UIFade,UIFadeTransition,UIFallbackEase,UIManager,UINotify,UINotifyMess,UIPopup,UIScaleMotion,UIScaleTransition,UIService,UISlideDistanceMode,UISlideEdge,UISlideMotion,UISlideTransition,UIState,UITransition,UIView
+- UI.FloatingText.md | chữ nổi,số sát thương,floating text,damage number |FloatingTextManager,FloatingTextView
+- UI.RewardFly.md | bay thưởng,xu bay,coin fly,reward fly |RewardFlyManager,RewardFlyView
+- UI.Setup.md | vùng an toàn,tai thỏ,co giãn màn hình,safe area,canvas scaler |CanvasScalerFitter,MobileSafeArea
+- UI.Tools.md | chủ đề giao diện,màu giao diện,ui theme,theme binding |Role,UITheme,UIThemeBinding,UIToolsWindow
+- UI.Wheel Lucky.md | vòng quay,quay thưởng,may mắn,lucky wheel,spin |ItemWheelLuckyView,LuckyWheelConfig,LuckyWheelSlot,PopupWheelLuckySimple,WheelReward
+- _Root.md |  |

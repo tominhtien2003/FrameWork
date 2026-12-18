@@ -25,3 +25,8 @@
 
 13/12/2026 — Đã thêm 16 ca GameSystemsTests và scene tích hợp. Chờ thử giao diện trên thiết bị và tích hợp nguồn UTC thật nếu game cần.
 18/12/2026 — Đã rà soát và chạy hồi quy sau roadmap. Còn xác minh Player trên thiết bị, UPM, cấu hình không ZString, dữ liệu và SDK thật cho bản sửa mới.
+18/12/2026 — Đã triển khai Knowledge Base và lọc context. Khi thêm module, bổ sung từ khóa và ràng buộc trong KnowledgeHints.txt. Chờ kiểm tra Unity UPM và lượng token thực tế.
+18/12/2026 — Hub 2.4.0 hoàn thành Quick, Standard, Production và Quality Gate. Bằng chứng trong PROGRESS.md. Theo dõi độ phù hợp phân loại trên nhiệm vụ thật.
+18/12/2026 — Đã triển khai Bridge 2.5 cho scene hiện hành. Chưa triển khai dựng prefab, config và nối reference tự động của 2.6.
+18/12/2026 — Đã gỡ Unity Editor Bridge và ZIP 2.5. Đóng hướng Bridge, giữ Workflow 2.4 cùng Knowledge Base.
+18/12/2026 — Hoàn tất AI Auto Setup 2.4.1 và ZIP. Có thể kiểm tra tiếp việc gọi 15 vai trò trên host Codex trong phiên mới ở game đích.

@@ -1,8 +1,6 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using UnityEngine;
-using UnityEditor;
 
 namespace FrameWork.Installer
 {
@@ -32,10 +30,11 @@ namespace FrameWork.Installer
                     throw new ArgumentException("Invalid coding profile, namespace, prefix or custom text.");
             }
 
+#if UNITY_EDITOR
             public static CodingConfig Parse(string json)
             {
                 var profile = new CodingConfig { version = 0 };
-                JsonUtility.FromJsonOverwrite(json, profile);
+                UnityEngine.JsonUtility.FromJsonOverwrite(json, profile);
                 profile.Validate();
                 return profile;
             }
@@ -50,12 +49,13 @@ namespace FrameWork.Installer
                 var temp = path + "." + Guid.NewGuid().ToString("N");
                 try
                 {
-                    System.IO.File.WriteAllText(temp, JsonUtility.ToJson(this,true));
+                    System.IO.File.WriteAllText(temp, UnityEngine.JsonUtility.ToJson(this,true));
                     if (System.IO.File.Exists(path)) System.IO.File.Replace(temp,path,temp + ".bak");
                     else System.IO.File.Move(temp,path);
                 }
                 finally { if (System.IO.File.Exists(temp)) System.IO.File.Delete(temp); }
             }
+#endif
         }
     }
 }
