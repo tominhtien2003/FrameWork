@@ -1,4 +1,4 @@
-<!-- FrameWork Knowledge v1 693b0e5e12afa27f80242524c2ea5471a6d27e15c2d1d086c452fc1dd76314b0 -->
+<!-- FrameWork Knowledge v1 f25afdd8143783c8bdaba5526083e5fbb56a4b987f95188f030073393d7526b2 -->
 # Localization
 
 Đối chiếu khóa LocalizationTable trước khi gọi LocalizedText.SetKey. ClearNumber khi bỏ tham số số.
@@ -11,6 +11,9 @@
 - Localization/LocalizationTable.cs #00b3e0410886 LocalizationTable
 - Localization/LocalizedText.cs #5b543a36d503 LocalizedText SetKey SetNumber ClearNumber
 - Localization/README.md
+
+## API contracts
+- @LocalizationManager|lời thoại,tiếng nhật,tiếng hàn,tiếng pháp,tiếng trung,chuyển ngữ,bản địa hóa,dịch thuật,ngôn ngữ,tiếng việt,tiếng anh,bản địa hóa,đa ngữ|Kiểm tra khóa thiếu và chuyển ngôn ngữ.
 
 ## Test nhắc tên kiểu
 - Tests/Editor/LocalizationCsvTests.cs

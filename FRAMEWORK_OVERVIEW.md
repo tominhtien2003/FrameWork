@@ -1,6 +1,6 @@
 # Unity FrameWork
 
-Cập nhật ngày 18/12/2026. Đọc file này khi bắt đầu phiên mới để biết framework có gì, tìm code ở đâu, mở scene nào và tiếp tục phần nào. Các đường dẫn trong bảng module tính từ `My project/Assets/FrameWork`.
+Cập nhật ngày 20/12/2026. Đọc file này khi bắt đầu phiên mới để biết framework có gì, tìm code ở đâu, mở scene nào và tiếp tục phần nào. Các đường dẫn trong bảng module tính từ `My project/Assets/FrameWork`.
 
 ## Project và điểm vào
 
@@ -16,9 +16,9 @@ Cập nhật ngày 18/12/2026. Đọc file này khi bắt đầu phiên mới đ
 
 ## Mang FrameWork sang project khác
 
-Đóng Unity của game, chạy Install.cmd và nhập đường dẫn project. Bản 2.4.1 tự cấu hình AI, giữ tùy chỉnh và bộ nhớ cũ. Mở Codex tại gốc game. Các lệnh Import-FrameWork.ps1 bên dưới dùng khi muốn cài thủ công.
+Đóng Unity của game, chạy Install.cmd và nhập đường dẫn project. Bản 2.7.0 tự cấu hình AI, giữ tùy chỉnh và bộ nhớ cũ. Mở Codex tại gốc game. Các lệnh Import-FrameWork.ps1 bên dưới dùng khi muốn cài thủ công.
 
-Xem [Framework Hub 2.4.1](FRAMEWORK_HUB.md) cho quy trình cài Assets hoặc UPM nhúng, quét project, Auto Setup, sửa reference, sinh tài liệu AI và cài 15 vai trò Codex từ tab AI Agents. Hub dùng chung Tools/Installer/Modules.json với importer. GameBootstrap.Context cung cấp ServiceScope có thể lồng nhau cho service do game sở hữu.
+Xem [Framework Hub 2.7.0](FRAMEWORK_HUB.md) cho quy trình cài Assets hoặc UPM nhúng, quét project, Auto Setup, sửa reference, sinh tài liệu AI và cài 15 vai trò Codex từ tab AI Agents. Hub dùng chung Tools/Installer/Modules.json với importer. GameBootstrap.Context cung cấp ServiceScope có thể lồng nhau cho service do game sở hữu.
 
 Mở Tools/FrameWork/Installer trên Windows với PowerShell 7 hoặc dùng script. Chọn nhóm bằng -Modules, mặc định Full có cả test. -EnableBackends thêm versionDefines. -Update dành cho bản có chỉ mục do Installer tạo, kiểm tra file sửa cục bộ và sao lưu asset cũ. Không có -Update thì script dừng nếu đã cài.
 
@@ -125,6 +125,10 @@ Khi dùng Inventory, đăng ký RewardService.Bind làm handler duy nhất. Gọ
 
 ## Công cụ Unity Editor
 
+Từ bản 2.6.0, [Prefab Factory](My%20project/Assets/FrameWork/Features/README.md) tạo Player, Melee và Turret 3D kèm cấu hình và tùy chọn sinh test.
+
+Module Dashboard có Dependency Graph và Impact Analysis theo assembly. Xem [hướng dẫn CLI và giới hạn](FRAMEWORK_HUB.md) cho Impact.ps1 và Workflow.ps1 -Paths trong mã nguồn.
+
 - Hub 2.4 chọn Quick, Standard hoặc Production theo nhiệm vụ. AI Development xem trước tiêu chí, Workflow.ps1 tổng hợp bằng chứng và XML NUnit. Xem FRAMEWORK_HUB.md.
 
 - [Framework Knowledge Base](FRAMEWORK_HUB.md#framework-knowledge-base) tự cập nhật theo import. Agent tra theo nhiệm vụ qua Tools/Installer/Knowledge.ps1 và chỉ đọc trang liên quan tại My project/.ai/Framework/Knowledge/.
@@ -201,6 +205,17 @@ Mỗi chat mới trong repo này bắt đầu bằng việc đọc toàn bộ fi
 - Giữ lại bản build người dùng yêu cầu nhận. Giữ scene mẫu và mã nguồn test trong repo.
 
 ## Nhật ký thay đổi
+
+- 20/12/2026 — Chốt ZIP FrameWork 2.7.0 AI-Native cùng danh mục API, định tuyến, kiểm tra tái sử dụng, ví dụ biên dịch được và Verify. Bộ cài cuối: 1.043 tệp, 879/879 hash tệp cài, đủ sáu nhóm và 15 vai trò; cài lặp không thêm file AI. Unity 6000.3.29f1: 211/211 Edit Mode có chọn lọc, 229/229 Play Mode, chạy Verify thêm 1/1. NUnit thiếu thời điểm hoặc danh sách ca vẫn WAIT. Bộ 50 câu chưa dùng để chỉnh từ khóa đạt đủ API 32/50 bằng từ khóa, 50/50 khi đưa vào lựa chọn của agent; riêng lựa chọn agent khớp đúng tập API 30/50. Đây là điểm định tuyến, không phải 50 tính năng đã triển khai. Không sửa 100 Mile Down.
+
+- 20/12/2026 — Tạo FrameWork-2.6.0-Installer.zip (1.033 file), cập nhật README.txt trong gói, Tools/Installer/Modules.json, FRAMEWORK_HUB.md, tổng quan và .ai/{PROGRESS,TASKS}. Tạo và dọn Temp/Release260 gồm README, bản giải nén, project mới, manifest test, Check260, GameChecks, prefab, config, test sinh tự động, log và XML. Unity 6000.3.29f1 mở bản cài mặc định, cài lặp giữ manifest, 869/869 hash khớp. Thêm Test Framework 1.6.0 vào project tạm, mở menu Factory, kiểm tra chống ghi đè và tầm đánh sai. Bổ sung ReturnAll trong lớp pool thử nghiệm. Edit Mode 3/3, Play Mode 2/2. Dịch vụ cloud Unity lỗi kết nối.
+
+- 20/12/2026 — Thêm Features/{ActorConfig,FactoryActor,Editor/PrefabFactory}.cs, Features/Tests/Editor (asmdef và PrefabFactoryTests), Tests/Runtime/FactoryActorTests.cs cùng meta. Sửa Features/{Combat.cs,Editor/FrameWork.Features.Editor.asmdef,README.md}, Tools/Installer/Editor/{HubWindow.cs,KnowledgeHints.txt}. Đồng bộ Knowledge/{Features,INDEX,Targeting,Tests,Tools.Installer}, tổng quan và .ai/{ARCHITECTURE,PROGRESS,TASKS,BUGS}. Tạo và dọn ProbeFactory20.cs, Assets/0_Game với prefab, config và test tạm, Temp/FactoryKnowledge20 và log/XML Factory*. Khôi phục define Android trong ProjectSettings.asset. Unity 6000.3.29f1 Edit 5/5, Play 5/5 chọn lọc. ZIP cũ giữ nguyên.
+
+- 20/12/2026 — Đóng gói FrameWork-2.5.0-Installer.zip với Dependency Graph và Impact Analysis. Sửa Tools/Installer/Modules.json, FRAMEWORK_HUB.md, README.txt trong ZIP, tổng quan và .ai/{PROGRESS,TASKS}. Tạo và dọn Temp/Release250 gồm README, bản giải nén, project Unity mới và log. Đối chiếu 1.019 file, Install.cmd cài đủ sáu nhóm, 15 TOML, Unity 6000.3.29f1 biên dịch thành công. CLI thấy 19 assembly, cài lặp không đổi manifest. Dịch vụ cloud Unity báo lỗi kết nối. Chưa thử Play Mode trong game mới.
+
+- 20/12/2026 — Thêm Tools/Installer/{Editor/DependencyGraph.cs,Impact.ps1,Tests/DependencyGraphTests.cs} và meta. Nối Editor/ModuleDashboard.cs, Workflow.ps1, Editor/KnowledgeHints.txt. Đồng bộ Knowledge/{Features,Tools.Installer,INDEX}.md, FRAMEWORK_HUB.md, tổng quan và .ai/{ARCHITECTURE,PROGRESS,TASKS,LESSONS}. Tạo và dọn Temp/ImpactKnowledge19, ImpactUPM19 và log/XML Impact19, Impact19Retry. Khôi phục define Android trong ProjectSettings.asset do Unity tự sửa. CLI Assets và fixture UPM đạt. Installer Edit Mode 95/97 lần đầu, 97/97 với SDK 8.0.318. Gọi được 15/15 vai trò trong repo. Chưa thử UI thủ công, game đích hay đóng gói lại.
+
 
 - 18/12/2026 — Thêm Install.cmd, Setup.ps1, Initialize-FrameWorkAI.ps1, Test-AISetup.ps1 và FrameWork-2.4.1-Installer.zip (README trong gói). Sửa Tools/Installer/Modules.json, Editor/{AgentCatalog,CodingConfig,CodingDocuments,CodingPresets,CodingStandards,EditorRules,FrameworkKnowledge}.cs để dùng chung mã với PowerShell. Làm mới Knowledge, FRAMEWORK_HUB.md, tổng quan, nhật ký và .ai/{ARCHITECTURE, DECISIONS, LESSONS, PROGRESS, TASKS}. Tạo và dọn fixture Test-AISetup cùng Temp/AI241, AI241Unity, AI241Final. Kiểm tra cài mới, chạy lại, giữ cấu hình, marker sai, nâng cấp 2.4.0 Assets/UPM, ZIP 1.005 file. Unity 6000.3.29f1 đạt 45/45 Edit Mode chọn lọc. Chưa thử phiên Codex mới hoặc Play Mode.
 

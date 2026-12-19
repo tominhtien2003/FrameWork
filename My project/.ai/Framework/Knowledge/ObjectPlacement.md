@@ -1,4 +1,4 @@
-<!-- FrameWork Knowledge v1 c0301919ceefb809a655864e1bb6277af4281afd0b9fbf42291801b057f7efa4 -->
+<!-- FrameWork Knowledge v1 a380f380e90118c8e4cda8ceaef8438c5f1b96daa7a0fee60f0d5ebf71e8d1d0 -->
 # ObjectPlacement
 
 PlacementController.TryPlace cần parent hoạt động nếu có. Với pool dùng TryReserveCurrent và Release khi lấy vật lỗi hoặc trả vật.
@@ -15,6 +15,9 @@ PlacementController.TryPlace cần parent hoạt động nếu có. Với pool d
 - ObjectPlacement/README.md
 - ObjectPlacement/Tests/Editor/FrameWork.ObjectPlacement.Tests.asmdef #387cab9605be
 - ObjectPlacement/Tests/Editor/PlacementBoardTests.cs #8994e46cc33e
+
+## API contracts
+- @PlacementBoard|công trình,xây chồng,tháp pháo,lên lưới,xuống lưới,xoay tháp,kéo thả,xây tháp,đặt lên,đặt bẫy,ô đất,đặt nhà,đặt tháp,đặt công trình,đặt lên ô,mảnh đất,cây trồng,đặt cây,ô bị chiếm,chiếm ô,ô lưới,ô đã bị chiếm,đặt trụ,lưới xây dựng,xoay công trình|Giải phóng reservation khi thất bại.
 
 ## Test nhắc tên kiểu
 - ObjectPlacement/Tests/Editor/PlacementBoardTests.cs

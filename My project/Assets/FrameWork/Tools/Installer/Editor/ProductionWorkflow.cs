@@ -8,7 +8,7 @@ namespace FrameWork.Installer
     // Shared by Hub and offline agents. The Lead may raise the level after reading the diff.
     public static class ProductionWorkflow
     {
-        const string Risk = @"save\w*|autosave\w*|migration|migrate|profile|playerprefs|prefdata|lưu game|lưu dữ liệu|mất dữ liệu|dữ liệu người chơi|khôi phục dữ liệu|chuyển đổi dữ liệu|reward\w*|pendingreward|thưởng|shop\w*|wallet\w*|inventory\w*|giao dịch|thanh toán|purchase\w*|iap|dailylogin\w*|dailytask\w*|(?:popup)?luckywheel\w*|(?:popup)?wheellucky\w*|điểm danh|vòng quay|mua hàng|callback|release\w*|phát hành|build|production|refactor lớn";
+        const string Risk = @"save\w*|autosave\w*|migration|migrate|profile|playerprefs|prefdata|cửa hàng|phát quà|nhận quà|tặng quà|mua gói|quảng cáo|vàng|kim cương|ví tiền|túi đồ|túi đầy|hồ sơ|tệp lưu|thoát game|lưu lại|lưu trạng thái|sao lưu|lưu tiến trình|lưu game|lưu dữ liệu|mất dữ liệu|dữ liệu người chơi|khôi phục dữ liệu|chuyển đổi dữ liệu|reward\w*|pendingreward|thưởng|shop\w*|wallet\w*|inventory\w*|giao dịch|thanh toán|purchase\w*|iap|dailylogin\w*|dailytask\w*|(?:popup)?luckywheel\w*|(?:popup)?wheellucky\w*|điểm danh|vòng quay|mua hàng|callback|release\w*|phát hành|build|production|refactor lớn";
         const string Small = @"hỏi|api|tài liệu|documentation|docs|readme|typo|chính tả|đổi nhãn|giải thích|cấu hình|sửa nhỏ|tooltip|comment";
         const string Work = @"triển khai|tạo|thêm|viết code|sửa logic|implement|create|add|refactor|sửa lỗi|fix bug|tối ưu|gameplay|tính năng|feature|kiểm thử|test|thay đổi api";
 

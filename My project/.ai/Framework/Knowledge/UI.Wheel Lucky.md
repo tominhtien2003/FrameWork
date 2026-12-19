@@ -1,4 +1,4 @@
-<!-- FrameWork Knowledge v1 aafda7199fe3b98e159ec2540c5b644180abac86dfd0b7ac9c514b848eacf842 -->
+<!-- FrameWork Knowledge v1 b12db64bf5a094bff6a130d80b793f3f4e0a3193d31d161453064e4c28474803 -->
 # UI.Wheel Lucky
 
 PopupWheelLuckySimple cần một handler quảng cáo và một nơi cấp thưởng. Kiểm tra pending trước lượt tiếp theo.
@@ -12,6 +12,9 @@ PopupWheelLuckySimple cần một handler quảng cáo và một nơi cấp thư
 - UI/Wheel Lucky/Polygon 1.png
 - UI/Wheel Lucky/PopupWheelLuckySimple.cs #2eaae4cac159 PopupWheelLuckySimple GetCurrentSlotIndex Acknowledge RebuildSlots Spin ResolveAd RefreshUI RequestClose
 - UI/Wheel Lucky/ic_ads.png
+
+## API contracts
+- @LuckyWheelConfig|quay trúng,vòng quay,vòng thưởng,ô quà,vòng xoay,kim quay,quay số,vòng xoay,vòng quay,quay may mắn,quay miễn phí,lượt quay|Kiểm tra trọng số và giao dịch nhận.
 
 ## Test nhắc tên kiểu
 - Tests/Editor/WheelSimulationTests.cs

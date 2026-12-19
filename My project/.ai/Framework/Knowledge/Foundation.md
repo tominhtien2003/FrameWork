@@ -1,4 +1,4 @@
-<!-- FrameWork Knowledge v1 89359e5be7c82a1b00e5c935d37b3a9100d6c40c9ed73b9b96b5829b619c8288 -->
+<!-- FrameWork Knowledge v1 bd28953e133cafa69962d25d21d03979bd65fc19e5061ea95158cdf0af841e3e -->
 # Foundation
 
 Tra SaveService theo profile, SceneService cho cảnh và ResourceService cho asset. Kiểm tra backend và bản sao lưu trước khi chuyển dữ liệu.
@@ -13,6 +13,12 @@ Tra SaveService theo profile, SceneService cho cảnh và ResourceService cho as
 - Foundation/ResourceService.cs #1fbf492ffd03 IResourceProvider ResourcesProvider LoadAsync Release Collect ResourceLease Dispose ResourceService
 - Foundation/SaveService.cs #f36a3fa6f679 ICloudProfile SaveService LoadAsync Get Set Reset ImportLegacy AutoSaveAsync SaveAsync UploadAsync RestoreCloudAsync
 - Foundation/SceneService.cs #6367989ab50c SceneService LoadAsync UnloadAsync
+
+## API contracts
+- @SaveService|ghi nhớ,thoát game,thoát trò chơi,thoát ứng dụng,mở lại game,lần chơi sau,lưu trạng thái,lưu lại,lưu tiến trình,bản lưu,tự lưu,lưu tự động,dữ liệu hỏng,dự phòng,hồ sơ,tệp lưu,file lưu,save game,autosave,sao lưu,dữ liệu cũ,đồng bộ đám mây,khôi phục dữ liệu,save manager|Thử migration trên bản sao và xác minh backup.
+- @SceneService|chuyển cảnh,đổi cảnh,màn tiếp theo,màn mới,tải màn,chuyển màn,load scene|Kiểm tra scene đích và lỗi tải.
+- @ResourceService|tải asset,tải prefab,giải phóng tài nguyên,tải bất đồng bộ,quản lý tài nguyên|Giải phóng lease đúng chủ sở hữu.
+- @ConfigStore|cấu hình,cấu hình game,config store|Kiểm tra giá trị thiếu hoặc sai kiểu.
 
 ## Test nhắc tên kiểu
 - Tests/Runtime/RoadmapPhase2Tests.cs

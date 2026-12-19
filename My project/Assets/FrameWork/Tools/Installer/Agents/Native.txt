@@ -1,0 +1,13 @@
+## FrameWork AI 2.7
+
+Tự diễn giải yêu cầu thành hành vi. Đọc tên module và kiểu trong .ai/Framework/Knowledge/INDEX.md khi cần. Chọn tối đa ba kiểu public theo nghĩa của yêu cầu rồi dùng -Intent để đối chiếu. Đừng chỉ dựa vào từ khóa. Nếu chưa biết kiểu, chạy Assist một lần để tìm gợi ý. Không dùng tên không xác định trong mã.
+Trước khi thêm chức năng hoặc class, chạy từ gốc Unity bằng PowerShell 7. Với UPM nhúng thay Assets/FrameWork bằng Packages/com.framework.game.
+
+```powershell
+$tools = 'Assets/FrameWork/Tools/Installer'
+& "$tools/Assist.ps1" -Task 'hành vi người chơi' -ProposedType 'TênLớpDựKiến'
+```
+
+Ví dụ chọn địch gần nhất rồi áp sát dùng -Intent TargetScanner,MovementController. Assist đã đồng bộ Knowledge. Chỉ mở trang khớp, ưu tiên game trước module framework. Dùng -Map để liệt kê tài nguyên khi cần. CONFLICT yêu cầu kiểm tra trùng, REVIEW_GAME chỉ là gợi ý tĩnh. Với UNMAPPED, tìm nơi gọi và asset thật. Xác minh chữ ký, define, package, thiết lập scene, lỗi và dọn dẹp. Ràng buộc theo module cần đối chiếu thêm. Nêu lý do nếu phải viết mới. Dùng -Paths cho Impact trước và sau sửa. Đối chiếu API với mã nguồn và ví dụ NativeExamples.cs.txt. Không suy ra tính khả dụng từ tên kiểu.
+
+Dùng Verify.ps1 với -Unity, -Task, -Mode và -RequiredTests (tên NUnit đầy đủ) để tạo bằng chứng mới. Đóng Unity của project trước khi chạy. Test thiếu thì WAIT. Khi lỗi compile, kiểm tra lỗi đầu tiên và package. Khi lỗi test, sửa nguyên nhân rồi chạy lại ca đó và hồi quy liên quan. Nếu cần quyền truy cập hoặc SDK thật, ghi rõ việc chưa kiểm tra. Không báo PASS từ dự đoán của bộ định tuyến. Xem hướng dẫn trong FRAMEWORK_HUB.md của gói.

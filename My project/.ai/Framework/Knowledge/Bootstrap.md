@@ -1,4 +1,4 @@
-<!-- FrameWork Knowledge v1 7f1ef29e066e86d38642fab326023e729d342b8863ab9f76494444ab10cb8611 -->
+<!-- FrameWork Knowledge v1 d260e173f1770d9d60f25ee7b4477dfc6afb902bcacb7a9d322cdfa622e54c9d -->
 # Bootstrap
 
 GameBootstrap.Initialize rồi StartServices. Release hủy Context cũ, cần lấy lại sau khi khởi động.
@@ -7,6 +7,9 @@ GameBootstrap.Initialize rồi StartServices. Release hủy Context cũ, cần l
 - Bootstrap/GameBootstrap.cs #345f86589dbe BootstrapState GameBootstrap Get TryGet Initialize StartServices Release
 - Bootstrap/IGameService.cs #b795a7e665b8 IGameService
 - Bootstrap/ServiceScope.cs #bc5b6a242b46 ServiceScope CreateChild Register TryGet Get Dispose
+
+## API contracts
+- @ServiceScope|đăng ký dịch vụ,khởi động game,khởi tạo dịch vụ|Dọn theo scope.
 
 ## Test nhắc tên kiểu
 - Tests/Runtime/HubScopeTests.cs

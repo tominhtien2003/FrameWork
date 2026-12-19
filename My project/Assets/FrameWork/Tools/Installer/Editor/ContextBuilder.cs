@@ -14,7 +14,7 @@ namespace FrameWork.Installer
         static readonly (string pattern, string label)[] Routes =
         {
             ("save|migration|mất dữ liệu|lưu game|lưu dữ liệu|profile", "Save"),
-            ("shop|reward|thưởng|iap|wallet|purchase|thanh toán|giao dịch", "Shop"),
+            ("shop|reward|thưởng|iap|wallet|purchase|thanh toán|giao dịch|cửa hàng|quảng cáo|nhận quà|phát quà|mua gói|ví tiền", "Shop"),
             ("bug|lỗi|fix", "Sửa lỗi"),
             ("cpu|ram|gc|performance|tối ưu", "Tối ưu"),
             ("balance|progression|cân bằng|mô phỏng", "Cân bằng"),
@@ -97,6 +97,7 @@ namespace FrameWork.Installer
                 !x.Contains("/Tests/") && !x.Contains("/Editor/")), 8);
 
             result.AppendLine("## Change Impact");
+            if (changed.Count > 0) result.AppendLine(DependencyGraph.Scan().Report(changed.ToArray()));
             foreach (var item in changed) result.Append("- ").AppendLine(item);
             if (changed.Count > 0)
                 Section("Asset phụ thuộc", paths.Where(x => !changed.Contains(x) &&

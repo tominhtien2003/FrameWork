@@ -1,0 +1,314 @@
+[
+  {
+    "task": "Cho sói chọn con mồi gần nhất trong bán kính 12 mét rồi chạy theo đến sát bên.",
+    "expected": [
+      "Targeting",
+      "Movement"
+    ]
+  },
+  {
+    "task": "Tháp canh chỉ nhắm lính phe địch còn ít máu nhất.",
+    "expected": [
+      "Targeting"
+    ]
+  },
+  {
+    "task": "Lính gác đi tuần qua bốn cổng rồi quay lại theo chiều ngược.",
+    "expected": [
+      "Movement.Waypoints"
+    ]
+  },
+  {
+    "task": "Boss chuyển từ ngủ sang cảnh giác rồi nổi giận khi mất nửa máu.",
+    "expected": [
+      "HFSM"
+    ]
+  },
+  {
+    "task": "Cho nhân vật tự tìm đường vòng qua vách đá tới chỗ vừa chạm.",
+    "expected": [
+      "Movement"
+    ]
+  },
+  {
+    "task": "Nếu lính mất dấu người chơi thì chuyển về trạng thái tuần tra theo tuyến cũ.",
+    "expected": [
+      "HFSM",
+      "Movement.Waypoints"
+    ]
+  },
+  {
+    "task": "Kéo nhà kho lên bản đồ, tô đỏ các ô đã có công trình và cấm xây chồng.",
+    "expected": [
+      "ObjectPlacement"
+    ]
+  },
+  {
+    "task": "Xoay tháp pháo chiếm hai ô trước khi xác nhận đặt xuống lưới.",
+    "expected": [
+      "ObjectPlacement"
+    ]
+  },
+  {
+    "task": "Đến gần rương mới hiện nút mở, phải giữ đủ hai giây mới được mở.",
+    "expected": [
+      "Indicator"
+    ]
+  },
+  {
+    "task": "Ẩn biểu tượng nói chuyện trên đầu NPC khi người chơi đứng sau tường.",
+    "expected": [
+      "Indicator"
+    ]
+  },
+  {
+    "task": "Dùng lại các viên đạn đã bay khỏi màn hình để tránh tạo mới liên tục.",
+    "expected": [
+      "Pool"
+    ]
+  },
+  {
+    "task": "Mỗi đợt sinh 30 quái, quái chết trả về kho để đợt sau dùng lại.",
+    "expected": [
+      "Features",
+      "Pool"
+    ]
+  },
+  {
+    "task": "Cho kiếm lửa cộng 15 điểm tấn công khi mặc và gỡ đúng phần cộng khi tháo.",
+    "expected": [
+      "Inventory",
+      "Stats"
+    ]
+  },
+  {
+    "task": "Gộp bình hồi máu thành chồng tối đa 20 lọ trong túi.",
+    "expected": [
+      "Inventory"
+    ]
+  },
+  {
+    "task": "Báo hết chỗ nếu nhặt thêm đá mà mọi ngăn đều đầy.",
+    "expected": [
+      "Inventory"
+    ]
+  },
+  {
+    "task": "Tăng máu tối đa 10% sau khi áp dụng toàn bộ điểm cộng cố định.",
+    "expected": [
+      "Stats"
+    ]
+  },
+  {
+    "task": "Khiên hấp thụ sát thương trước, phần dư mới trừ vào máu.",
+    "expected": [
+      "Features"
+    ]
+  },
+  {
+    "task": "Đặt thời gian hồi cho nút lướt là ba giây, bấm liên tục cũng không dùng sớm được.",
+    "expected": [
+      "Timing"
+    ]
+  },
+  {
+    "task": "Đếm ngược 90 giây cho một hiệp và dừng đếm khi mở menu tạm dừng.",
+    "expected": [
+      "Timing",
+      "GameTime"
+    ]
+  },
+  {
+    "task": "Đồng bộ giờ trong game với máy chủ thay vì dựa vào đồng hồ điện thoại.",
+    "expected": [
+      "GameTime"
+    ]
+  },
+  {
+    "task": "Chỉ mở cửa ải khi đạt cấp 8 và đã thắng màn trước.",
+    "expected": [
+      "Conditions"
+    ]
+  },
+  {
+    "task": "Cho thợ rèn dùng hai quặng và một gỗ để chế tạo kiếm.",
+    "expected": [
+      "Features"
+    ]
+  },
+  {
+    "task": "Xếp ba đơn sản xuất bánh mì, đơn sau chờ đơn trước hoàn tất.",
+    "expected": [
+      "Features"
+    ]
+  },
+  {
+    "task": "Tính vàng tích lũy lúc người chơi vắng mặt, giới hạn tám tiếng.",
+    "expected": [
+      "Features"
+    ]
+  },
+  {
+    "task": "Cửa hàng trừ 100 xu rồi thêm chìa khóa vào túi nếu còn chỗ.",
+    "expected": [
+      "Features",
+      "Inventory"
+    ]
+  },
+  {
+    "task": "Mỗi lần tiêu diệt quái tăng một bước trong nhiệm vụ ngày hạ 10 con.",
+    "expected": [
+      "Tasks"
+    ]
+  },
+  {
+    "task": "Hiện chấm đỏ trên tab nhiệm vụ ngày khi có mục đã xong chưa nhận quà.",
+    "expected": [
+      "Badges",
+      "Tasks"
+    ]
+  },
+  {
+    "task": "Làm lịch điểm danh bảy ngày, mỗi ngày chỉ được lấy quà một lần.",
+    "expected": [
+      "DailyLogin"
+    ]
+  },
+  {
+    "task": "Bật dấu thông báo trên biểu tượng điểm danh khi có quà hôm nay.",
+    "expected": [
+      "Badges",
+      "DailyLogin"
+    ]
+  },
+  {
+    "task": "Chặn cấp thưởng hai lần khi cùng một biên nhận được gửi lại.",
+    "expected": [
+      "Rewards"
+    ]
+  },
+  {
+    "task": "Nếu túi đầy lúc phát quà thì giữ phần thưởng chờ người chơi dọn chỗ.",
+    "expected": [
+      "Inventory",
+      "Rewards"
+    ]
+  },
+  {
+    "task": "Vòng quay may mắn phải dừng đúng ô giải đã chọn trước khi quay.",
+    "expected": [
+      "UI.Wheel Lucky"
+    ]
+  },
+  {
+    "task": "Sau khi nhận xu, cho các đồng vàng bay từ rương lên thanh tiền ở góc phải.",
+    "expected": [
+      "UI.RewardFly"
+    ]
+  },
+  {
+    "task": "Hiện số sát thương màu đỏ bay lên từ đầu quái rồi mờ dần.",
+    "expected": [
+      "UI.FloatingText"
+    ]
+  },
+  {
+    "task": "Rung nhẹ camera khi đại bác khai hỏa.",
+    "expected": [
+      "CameraEffects"
+    ]
+  },
+  {
+    "task": "Điện thoại rung ngắn lúc người chơi đỡ đòn thành công.",
+    "expected": [
+      "Haptics"
+    ]
+  },
+  {
+    "task": "Phát tia lửa và bụi tại vị trí búa chạm đất.",
+    "expected": [
+      "Feedback"
+    ]
+  },
+  {
+    "task": "Giảm âm lượng nhạc nền khi vào hội thoại và khôi phục khi kết thúc.",
+    "expected": [
+      "AudioManager"
+    ]
+  },
+  {
+    "task": "Đổi tên vật phẩm và mô tả kỹ năng sang tiếng Anh khi người chơi đổi ngôn ngữ.",
+    "expected": [
+      "Localization"
+    ]
+  },
+  {
+    "task": "Chạy hoạt ảnh Spine trúng đòn một lần rồi trở về tư thế chờ.",
+    "expected": [
+      "SpineAnimation"
+    ]
+  },
+  {
+    "task": "Cho bảng chiến thắng phóng to từ giữa màn hình và nảy nhẹ khi xuất hiện.",
+    "expected": [
+      "Tweening"
+    ]
+  },
+  {
+    "task": "Tải màn kế tiếp sau khi người chơi đi qua cổng dịch chuyển.",
+    "expected": [
+      "Foundation"
+    ]
+  },
+  {
+    "task": "Tự phục hồi hồ sơ từ bản sao dự phòng nếu tệp lưu chính bị hỏng.",
+    "expected": [
+      "Foundation"
+    ]
+  },
+  {
+    "task": "Giải phóng tài nguyên trang phục đã tải qua Addressables khi rời phòng thay đồ.",
+    "expected": [
+      "Foundation"
+    ]
+  },
+  {
+    "task": "Lưu mức âm lượng người chơi đã chọn bằng PlayerPrefs để lần sau mở lại.",
+    "expected": [
+      "Data"
+    ]
+  },
+  {
+    "task": "Nếu quảng cáo nhận quà bị hủy giữa chừng thì không phát kim cương.",
+    "expected": [
+      "Integrations",
+      "Rewards"
+    ]
+  },
+  {
+    "task": "Khôi phục giao dịch mua gói bỏ quảng cáo sau khi cài lại game.",
+    "expected": [
+      "Integrations"
+    ]
+  },
+  {
+    "task": "Tạo sẵn địch cận chiến với cấu hình máu và tốc độ dùng chung cho nhiều màn.",
+    "expected": [
+      "Features"
+    ]
+  },
+  {
+    "task": "Khi xe tới mỗi điểm giao hàng thì dừng ba giây trước khi đi tiếp.",
+    "expected": [
+      "Movement.Waypoints",
+      "Timing"
+    ]
+  },
+  {
+    "task": "Mỗi lần trúng đòn chí mạng vừa rung màn hình vừa bật số sát thương nổi.",
+    "expected": [
+      "CameraEffects",
+      "UI.FloatingText"
+    ]
+  }
+]

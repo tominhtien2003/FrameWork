@@ -1,4 +1,4 @@
-<!-- FrameWork Knowledge v1 21a8e2e0483a1321f6f2f66b038fb67dfc30ff2a518edb9cdaea082f9c124cac -->
+<!-- FrameWork Knowledge v1 ec2d893d5975da0b8aeb7f39dc1364e5ddefc9b879654db89ad9a9daec2317bc -->
 # DailyLogin
 
 Gọi DailyLoginService.RefreshDay khi đổi ngày. Dùng SaveKey riêng và phục hồi thưởng chờ sau khởi tạo.
@@ -8,6 +8,9 @@ Gọi DailyLoginService.RefreshDay khi đổi ngày. Dùng SaveKey riêng và ph
 - DailyLogin/DailyLoginService.cs #eaff7e72eb33 DailyLoginService GetDay GetStatus RefreshDay Claim CaptureState
 - DailyLogin/DailyLoginState.cs #182f5d99f357 DailyLoginDayStatus DailyLoginState
 - DailyLogin/README.md
+
+## API contracts
+- @DailyLoginService|đăng nhập mỗi ngày,đăng nhập hàng ngày,chuỗi đăng nhập,quà mỗi ngày,quà hàng ngày,ngày liên tiếp,điểm danh,quà đăng nhập,đăng nhập liên tiếp|Chọn mốc ngày và tránh nhận hai lần.
 
 ## Test nhắc tên kiểu
 - Tests/Runtime/FrameworkFeatureTests.cs

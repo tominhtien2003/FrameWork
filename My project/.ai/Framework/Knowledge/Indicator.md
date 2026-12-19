@@ -1,4 +1,4 @@
-<!-- FrameWork Knowledge v1 0bb265a6efa55969331311f6f0494bea7f0f7f5ffbb951d6ee0d77ecd35dd7f1 -->
+<!-- FrameWork Knowledge v1 c3830ca699b28f1b5a7d9c5396ad047814cefe29ad6da9e3be4c4dac9ccbb8af -->
 # Indicator
 
 Kiểm tra tầm, ưu tiên và vật cản của IndicatorManager. Phân biệt Display thủ công với EnableAutomaticSelection.
@@ -23,6 +23,9 @@ Kiểm tra tầm, ưu tiên và vật cản của IndicatorManager. Phân biệt
 - Indicator/UI/OtomanopeeOne-Regular SDF.asset
 - Indicator/UI/OtomanopeeOne-Regular.ttf
 - Indicator/UI/red notice ad 1.png
+
+## API contracts
+- @IndicatorTarget|hiển thị nút,nút bấm,mũi tên,chỉ hướng,ngoài khung hình,gợi ý tương tác,biểu tượng tương tác,nói chuyện,đầu npc,sau tường,giữ phím,bấm giữ,nhấn phím,giữ nút,nhấn giữ,hiện nút,tương tác gần,đến gần,tiến lại gần,đi vào vùng|Kiểm tra phạm vi và hủy giữ khi rời tầm. Xác minh riêng hành vi ngoài màn hình.
 
 ## Test nhắc tên kiểu
 - Tests/Runtime/FeatureViewTests.cs

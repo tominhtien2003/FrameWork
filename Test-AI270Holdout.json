@@ -1,0 +1,127 @@
+[
+  {
+    "task": "Cho tháp canh ưu tiên con quái còn ít máu nhất trong tầm bắn.",
+    "expected": [
+      "Targeting"
+    ]
+  },
+  {
+    "task": "Lính gác đi tuần qua bốn cổng rồi quay lại theo đường cũ.",
+    "expected": [
+      "Movement.Waypoints"
+    ]
+  },
+  {
+    "task": "Chó săn tự đánh hơi con mồi gần nhất rồi chạy theo đến khi cách nó hai mét.",
+    "expected": [
+      "Targeting",
+      "Movement"
+    ]
+  },
+  {
+    "task": "Tôi muốn gom các trạng thái né đòn và phản công của trùm vào chung một trạng thái chiến đấu.",
+    "expected": [
+      "HFSM"
+    ]
+  },
+  {
+    "task": "Kéo nửa chồng thuốc sang ô trống trong túi đồ được không?",
+    "expected": [
+      "Inventory"
+    ]
+  },
+  {
+    "task": "Mưa đạn làm máy khựng, cho dùng lại những viên đạn đã bay khỏi màn hình đi.",
+    "expected": [
+      "Pool"
+    ]
+  },
+  {
+    "task": "Khi kéo chuồng gà lên ruộng, tô đỏ những ô đã có công trình.",
+    "expected": [
+      "ObjectPlacement"
+    ]
+  },
+  {
+    "task": "Bùa tăng 20% tốc đánh trong tám giây, hết hạn thì gỡ phần cộng thêm.",
+    "expected": [
+      "Stats",
+      "Timing"
+    ]
+  },
+  {
+    "task": "Cho người chơi ghép ba mảnh đồng thành một chiếc khiên ở lò rèn.",
+    "expected": [
+      "Features"
+    ]
+  },
+  {
+    "task": "Lúc mở bản đồ thì dừng thời gian trong trận, đóng lại thì chạy tiếp ở tốc độ cũ.",
+    "expected": [
+      "GameTime"
+    ]
+  },
+  {
+    "task": "Thoát game giữa chừng rồi mở lại vẫn phải nhớ màn vừa mở khóa.",
+    "expected": [
+      "Foundation"
+    ]
+  },
+  {
+    "task": "Xem hết quảng cáo mới được nhận thêm một lượt hồi sinh.",
+    "expected": [
+      "Integrations",
+      "Rewards"
+    ]
+  },
+  {
+    "task": "Đồng đội chạy ra ngoài khung hình thì hiện mũi tên ở mép màn hình chỉ về phía họ.",
+    "expected": [
+      "Indicator"
+    ]
+  },
+  {
+    "task": "Mở rương xong cho mấy đồng xu bay vào biểu tượng ví ở góc trên.",
+    "expected": [
+      "UI.RewardFly"
+    ]
+  },
+  {
+    "task": "Đòn chí mạng cần có số sát thương màu cam nổi lên trên đầu quái rồi mờ dần.",
+    "expected": [
+      "UI.FloatingText"
+    ]
+  },
+  {
+    "task": "Cho vòng quay chậm dần và dừng đúng ô quà mà máy chủ đã chọn.",
+    "expected": [
+      "UI.Wheel Lucky"
+    ]
+  },
+  {
+    "task": "Đổi sang tiếng Nhật trong cài đặt thì lời thoại đang hiện cũng phải đổi theo.",
+    "expected": [
+      "Localization"
+    ]
+  },
+  {
+    "task": "Khi thủ lĩnh giậm chân, rung nhẹ máy quay và phát tiếng đất nứt.",
+    "expected": [
+      "CameraEffects",
+      "AudioManager"
+    ]
+  },
+  {
+    "task": "Vào game đủ bảy ngày liên tiếp thì được nhận rương vàng, mỗi ngày chỉ điểm danh một lần.",
+    "expected": [
+      "DailyLogin"
+    ]
+  },
+  {
+    "task": "Khi làm xong nhiệm vụ hằng ngày mà chưa nhận quà thì hiện chấm đỏ trên nút nhiệm vụ.",
+    "expected": [
+      "Tasks",
+      "Badges"
+    ]
+  }
+]

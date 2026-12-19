@@ -1,4 +1,4 @@
-# Framework Hub 2.4.1
+# Framework Hub 2.7.0
 
 ## Cài FrameWork và AI một lần trên Windows
 
@@ -177,3 +177,48 @@ Khi đã cài Features, Game Generator gắn TemplatePlayground và config CSV v
 Tools/FrameWork/Release Check ghi Library/FrameWorkRelease.txt. Kiểm tra scene, cấu hình bảng, Android ARM64 IL2CPP và dấu hiệu provider giả. Dò theo tên file chỉ là cảnh báo, vẫn cần thử SDK thật. Khi build, Library/FrameWorkBuild.txt ghi kích thước đầu ra và danh sách phụ thuộc từ scene đã bật.
 
 Gắn DeviceBenchmark vào scene thử của Development Build. Sau 60 frame làm nóng, bộ đo thu 300 frame, xuất JSON FrameWorkBenchmark-*.json ở Application.persistentDataPath. Giá trị -1 nghĩa là bộ đếm không khả dụng hoặc không đủ mẫu. Kiểm tra lại trên thiết bị mục tiêu. Không bật benchmark trong bản phát hành.
+
+## Dependency Graph và Impact Analysis trong mã nguồn
+
+Mở **Tools/FrameWork/Module Dashboard**. Bỏ chọn mọi nhóm để xem toàn bộ cạnh. Chọn nhóm để phân tích assembly chính, hoặc chọn script trong Project và bấm **Phân tích script trong Project**. Bấm **Quét module** sau khi thay đổi asmdef hoặc asmref. Có thể sao chép báo cáo.
+
+Chạy từ gốc Unity bằng PowerShell 7. Với UPM nhúng, dùng Packages/com.framework.game thay cho Assets/FrameWork.
+
+```powershell
+$tools = 'Assets/FrameWork/Tools/Installer'
+& "$tools/Impact.ps1"
+& "$tools/Impact.ps1" -Paths 'FrameWork.Core','FrameWork.Gameplay'
+& "$tools/Workflow.ps1" -Task 'Sửa Pool' -Paths 'Assets/FrameWork/Pool/FrameWork.Core.asmref'
+```
+
+`A -> B` nghĩa là A tham chiếu B. Khi sửa B, `B <- A <- C` chỉ ra đường ngắn nhất đến C. Với nhiều nguồn, mỗi assembly xuất hiện một lần theo nguồn gần nhất. Requires liệt kê tham chiếu trực tiếp. Unmapped cần kiểm tra đầu vào. Unresolved báo tham chiếu FrameWork hoặc GUID chưa tìm thấy.
+
+Đây là dự báo tĩnh trong thư mục framework, gồm mọi nền tảng và define. Chỉ gợi ý test có TestAssemblies đã cài. Kiểm tra riêng mã game ngoài thư mục, tài nguyên, dữ liệu lưu và liên kết lúc chạy. Workflow giữ nguyên yêu cầu bằng chứng. Báo cáo không tự chạy test.
+
+## Prefab Factory 3D
+
+Với nhóm Features, mở **Tools/FrameWork/Prefab Factory**. Tạo Player tên Hero và Melee tên Guard. Đặt hai prefab cách nhau 4 đơn vị rồi bấm Play. Để thử Turret, đặt tầm đánh 6 và bán kính quét 10. Chọn tên riêng cho mỗi mẫu. Factory lưu tại `Assets/0_Game/Prefabs/<Tên>/`. Cài Unity Test Framework trước khi bật tùy chọn sinh test. Xem hướng dẫn chi tiết tại Features/README.md trong FrameWork.
+
+## AI-Native 2.7
+
+Install.cmd khởi tạo AGENTS.md và thêm hướng dẫn FRAMEWORK_NATIVE nếu thiếu. GEMINI.md mới trỏ đến AGENTS.md, file đã có được giữ nguyên. Host khác có thể mở AGENTS.md trực tiếp. Cấu hình tùy chỉnh và marker có sẵn giữ nguyên. Cần PowerShell 7. Chạy từ thư mục gốc Unity. Với UPM nhúng đổi Assets/FrameWork thành Packages/com.framework.game.
+
+```powershell
+$tools = 'Assets/FrameWork/Tools/Installer'
+& "$tools/Assist.ps1" 'Địch tìm người chơi rồi chạy theo' -ProposedType EnemyDetectionManager
+& "$tools/Assist.ps1" 'Nâng cấp trang bị' -Paths 'Assets/FrameWork/Inventory/InventoryService.cs' -Json
+& "$tools/Assist.ps1" -Map
+```
+
+- Assist cập nhật Knowledge, lập bản đồ trong bộ nhớ cho lần chạy và trả tối đa bốn trang, Quick một trang. Dùng -Task với mảng câu hỏi để quét một lần, -Json trả mỗi dòng một kết quả. -Map liệt kê kiểu, tài nguyên, script, scene và service suy từ tên. Quét văn bản có thể gặp comment, không thay thế kiểm tra prefab, đăng ký dịch vụ và liên kết động trong Hub.
+- Kiểm tra ứng viên game trước. CONFLICT báo trùng tên hoặc tham chiếu cần xem xét. UNMAPPED cần tra thêm mã. Gợi ý API dựa trên kiểu khai báo, chưa chắc được biên dịch với define hiện tại. Xem trường requires. Đọc nguồn trước khi sử dụng. Xem ví dụ NUnit trong NativeExamples.cs.txt. Thêm từ khóa theo module trong Editor/KnowledgeHints.txt hoặc dòng Kiểu|cụm từ cách nhau bằng dấu phẩy|ràng buộc trong Editor/Capabilities.txt. Chỉ kiểu có trong bản cài mới vào registry.
+- Với test Unity không tham số, đóng Editor của game và chạy lệnh dưới sau khi thay đường dẫn Unity và tên test bằng ca thật. Verify lưu XML và log mới trong Logs/Framework-*. Không truyền Test thủ công cho Workflow. XML ngoài thiếu -RequiredTests hoặc -StartedUtc chỉ cho WAIT hoặc FAIL. Chưa có chứng cứ review hay tiêu chí nghiệm thu vẫn WAIT. Với Quick dùng Check trong Workflow. Không dùng kết quả cũ sau khi đổi mã.
+- Nếu lỗi CS0246 hoặc CS0012, kiểm tra nhóm module, asmdef và define. Khi thiếu test, kiểm tra com.unity.test-framework và assembly test. Bản cài mặc định loại Tests. Nếu NUnit báo lỗi, chạy lại ca lỗi sau khi sửa và kiểm tra phạm vi ảnh hưởng. Không sửa ghi chú do người dùng sở hữu khi Knowledge báo xung đột.
+
+```powershell
+& "$tools/Verify.ps1" -Unity 'C:/Unity/Editor/Unity.exe' -Task 'Kiểm thử gameplay' -Mode PlayMode -RequiredTests 'Game.Tests.EnemyTests.ReturnsToPool'
+```
+
+### Chọn API theo hành vi
+
+Đọc INDEX.md, suy ra tối đa ba kiểu thật phù hợp với hành vi rồi gọi `& "$tools/Assist.ps1" -Task 'Chọn con mồi và chạy tới' -Intent TargetScanner,MovementController`. Chỉ kiểu khớp đúng một module đã cài mới được ưu tiên. Tên lạ nằm trong unresolved. Khi xử lý một mảng yêu cầu, truyền -IntentByTask với bảng ánh xạ từ nguyên văn yêu cầu sang mảng tên kiểu. Assist không tự gọi dịch vụ AI. Agent đang thực hiện nhiệm vụ chịu trách nhiệm suy luận và đánh giá mức phù hợp trước khi sửa.

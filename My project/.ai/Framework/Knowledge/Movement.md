@@ -1,4 +1,4 @@
-<!-- FrameWork Knowledge v1 47cc472fe0a146ae9e313c0f84417016a6c8a8a01cc904b91b75e3867693c7db -->
+<!-- FrameWork Knowledge v1 7fc4411defc3871712074652ba6bb31c41fabaa38ce77da7452bc29534db68f8 -->
 # Movement
 
 Kiểm tra backend NavMeshMovement hoặc TweenMovement của MovementController. Xử lý MoveTo trả false khi không thể di chuyển.
@@ -10,6 +10,10 @@ Kiểm tra backend NavMeshMovement hoặc TweenMovement của MovementController
 - Movement/README.md
 - Movement/TweenMovement.cs #796571df1773 TweenMovement MoveToOver Stop
 - Movement.Waypoints.md
+
+## API contracts
+- @MovementController|đuổi,chạy theo,bám theo,đi tới,đi đến,chạy tới,chạy đến,đổi tốc độ,tiến tới,đi theo,chạy về,lái xe,di chuyển,dừng di chuyển,chạy đuổi,né vật cản,đích đến,tìm đường|Kiểm tra ActiveSystem và kết quả MoveTo.
+- @NavMeshMovement|nav mesh,đích đến,tìm đường,tránh vật cản,đi vòng|Cần NavMesh hợp lệ.
 
 ## Test nhắc tên kiểu
 - Tests/Runtime/FrameworkFeatureTests.cs

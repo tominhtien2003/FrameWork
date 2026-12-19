@@ -30,3 +30,8 @@
 18/12/2026 — Đã triển khai Bridge 2.5 cho scene hiện hành. Chưa triển khai dựng prefab, config và nối reference tự động của 2.6.
 18/12/2026 — Đã gỡ Unity Editor Bridge và ZIP 2.5. Đóng hướng Bridge, giữ Workflow 2.4 cùng Knowledge Base.
 18/12/2026 — Hoàn tất AI Auto Setup 2.4.1 và ZIP. Có thể kiểm tra tiếp việc gọi 15 vai trò trên host Codex trong phiên mới ở game đích.
+20/12/2026 — Hoàn thành graph tĩnh và kiểm tra gọi 15 vai trò trên host hiện tại. Chưa thử giao diện thủ công hoặc phiên Codex mới ở game đích. ZIP 2.4.1 giữ nguyên.
+20/12/2026 — Hoàn tất đóng gói và cài thử ZIP 2.5.0 trên project mới. Chưa thử Play Mode hay phiên Codex riêng ở game đích.
+20/12/2026 — Đã làm Prefab Factory 3D cho Player thụ động, Melee và Turret. Chưa có trong ZIP 2.5.0.
+20/12/2026 — Hoàn tất ZIP 2.6.0, cài mới, cài lặp và kiểm tra Prefab Factory trong Editor qua batchmode. Chưa kiểm tra giao diện bằng tay hoặc Player trên thiết bị.
+20/12/2026 — Đã chốt và kiểm thử ZIP FrameWork 2.7.0 AI-Native. Còn kiểm chứng luồng agent tự chạy trên project mới từ yêu cầu tới thay đổi và test; ưu tiên giảm gợi ý API dư trên bộ câu mới. Chưa cài 2.7.0 vào 100 Mile Down.

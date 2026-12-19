@@ -1,4 +1,4 @@
-<!-- FrameWork Knowledge v1 5b1d442f977494c61a37adf0a78dd113a0e35d3bb1b0f97d9cd39d1a07549f24 -->
+<!-- FrameWork Knowledge v1 406e74ab0ae77950a2e63e2077d876291318f25a51a2cf36d28a01698635790d -->
 # Tests
 
 Tra HubScopeTests và RewardSafetyTests theo rủi ro. Xác minh đúng assembly và phân biệt đọc test với chạy test.
@@ -16,6 +16,7 @@ Tra HubScopeTests và RewardSafetyTests theo rủi ro. Xác minh đúng assembly
 - Tests/Runtime/CombatInteractionTests.cs #a1acde78aeb6
 - Tests/Runtime/CyclicReferenceProbe.cs #59e4a2188417
 - Tests/Runtime/DeviceBenchmarkTests.cs #a27c6ec22b30
+- Tests/Runtime/FactoryActorTests.cs #a2c246f97068
 - Tests/Runtime/FeatureViewTests.cs #26b3f50c9ce1
 - Tests/Runtime/FrameWork.Runtime.Tests.asmdef #a326a9222045
 - Tests/Runtime/FrameworkFeatureTests.cs #e5f3f9b3ae4f

@@ -1,5 +1,5 @@
 {
     "name": "FrameWork.Features.Editor",
-    "references": ["FrameWork", "FrameWork.Features"],
+    "references": ["FrameWork", "FrameWork.Features", "FrameWork.Core", "FrameWork.Gameplay"],
     "includePlatforms": ["Editor"]
 }

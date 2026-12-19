@@ -107,7 +107,7 @@ function New-FrameworkAIPlan([string]$Root,[string]$Tools) {
     $old = if ([IO.File]::Exists($guide)) { [IO.File]::ReadAllText($guide) } else { '' }
     $blocks = @()
     $ranges = @()
-    foreach ($tag in 'FRAMEWORK_AGENTS','FRAMEWORK_RULES','FRAMEWORK_MEMORY') {
+    foreach ($tag in 'FRAMEWORK_AGENTS','FRAMEWORK_RULES','FRAMEWORK_MEMORY','FRAMEWORK_NATIVE') {
         $start = "<!-- $($tag)_START -->"
         $end = "<!-- $($tag)_END -->"
         if ($old.Contains($start) -or $old.Contains($end)) {
@@ -125,6 +125,7 @@ function New-FrameworkAIPlan([string]$Root,[string]$Tools) {
         }
         $body = switch ($tag) {
             FRAMEWORK_AGENTS { "## Điều phối agent game`n`n" + [IO.File]::ReadAllText("$Tools/Agents/Delegation.txt").TrimEnd() }
+            FRAMEWORK_NATIVE { [IO.File]::ReadAllText("$Tools/Agents/Native.txt").TrimEnd() }
             FRAMEWORK_RULES { 'Ưu tiên quy tắc riêng của game. Đọc .ai/Framework/CodingRules/CODING_STANDARDS.md và chỉ mở quy tắc liên quan. Tôn trọng ProjectSettings/FrameWorkCoding.json.' }
             FRAMEWORK_MEMORY { 'Đầu phiên đọc .ai/PROJECT.md và mục mới nhất trong .ai/PROGRESS.md. Đọc TASKS.md khi tiếp tục việc cũ. Tìm một nơi gọi tương tự, kiểm tra API thật. Rà diff, chạy test sát thay đổi trước, mở rộng theo rủi ro. Chỉ đọc đoạn log có nguyên nhân. Cập nhật tiến độ và file bộ nhớ liên quan sau việc có ý nghĩa. Chỉ lưu thông tin đã xác minh, không chép source, log hoặc bí mật.' }
         }
@@ -138,6 +139,7 @@ function New-FrameworkAIPlan([string]$Root,[string]$Tools) {
         $extra = (($blocks -join "`n`n") + "`n").Replace("`r`n","`n").Replace("`n",$nl)
         Add-FrameworkText 'AGENTS.md' $extra -Append
     }
+    Add-FrameworkText 'GEMINI.md' "Đọc AGENTS.md ở gốc game và làm theo hướng dẫn FrameWork. Dùng .ai/Framework/Knowledge/INDEX.md nếu không có PowerShell 7.`n"
     return $plan
 }
 

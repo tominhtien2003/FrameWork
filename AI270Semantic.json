@@ -1,0 +1,304 @@
+[
+  {
+    "id": 1,
+    "types": [
+      "PlacementController"
+    ]
+  },
+  {
+    "id": 2,
+    "types": [
+      "InventoryService"
+    ]
+  },
+  {
+    "id": 3,
+    "types": [
+      "DailyLoginService"
+    ]
+  },
+  {
+    "id": 4,
+    "types": [
+      "IndicatorManager"
+    ]
+  },
+  {
+    "id": 5,
+    "types": [
+      "SaveService"
+    ]
+  },
+  {
+    "id": 6,
+    "types": [
+      "CraftRecipe"
+    ]
+  },
+  {
+    "id": 7,
+    "types": [
+      "RewardFlyManager"
+    ]
+  },
+  {
+    "id": 8,
+    "types": [
+      "DailyTaskService"
+    ]
+  },
+  {
+    "id": 9,
+    "types": [
+      "LocalizationManager"
+    ]
+  },
+  {
+    "id": 10,
+    "types": [
+      "BadgeService"
+    ]
+  },
+  {
+    "id": 11,
+    "types": [
+      "RouteFollower"
+    ]
+  },
+  {
+    "id": 12,
+    "types": [
+      "CameraShake"
+    ]
+  },
+  {
+    "id": 13,
+    "types": [
+      "AudioManager"
+    ]
+  },
+  {
+    "id": 14,
+    "types": [
+      "GameTimeController"
+    ]
+  },
+  {
+    "id": 15,
+    "types": [
+      "TimerService"
+    ]
+  },
+  {
+    "id": 16,
+    "types": [
+      "ComponentPool"
+    ]
+  },
+  {
+    "id": 17,
+    "types": [
+      "AnalyticsService"
+    ]
+  },
+  {
+    "id": 18,
+    "types": [
+      "SaveService"
+    ]
+  },
+  {
+    "id": 19,
+    "types": [
+      "StatService"
+    ]
+  },
+  {
+    "id": 20,
+    "types": [
+      "MovementController"
+    ]
+  },
+  {
+    "id": 21,
+    "types": [
+      "PlacementBoard"
+    ]
+  },
+  {
+    "id": 22,
+    "types": [
+      "FloatingTextManager"
+    ]
+  },
+  {
+    "id": 23,
+    "types": [
+      "LocalizedText"
+    ]
+  },
+  {
+    "id": 24,
+    "types": [
+      "TimerService"
+    ]
+  },
+  {
+    "id": 25,
+    "types": [
+      "SceneService"
+    ]
+  },
+  {
+    "id": 26,
+    "types": [
+      "RewardedAds"
+    ]
+  },
+  {
+    "id": 27,
+    "types": [
+      "PopupWheelLuckySimple"
+    ]
+  },
+  {
+    "id": 28,
+    "types": [
+      "AudioManager"
+    ]
+  },
+  {
+    "id": 29,
+    "types": [
+      "BadgeService"
+    ]
+  },
+  {
+    "id": 30,
+    "types": [
+      "Feedback"
+    ]
+  },
+  {
+    "id": 31,
+    "types": [
+      "TargetScanner"
+    ]
+  },
+  {
+    "id": 32,
+    "types": [
+      "RouteFollower"
+    ]
+  },
+  {
+    "id": 33,
+    "types": [
+      "ComponentPool"
+    ]
+  },
+  {
+    "id": 34,
+    "types": [
+      "PlacementBoard"
+    ]
+  },
+  {
+    "id": 35,
+    "types": [
+      "TimerService"
+    ]
+  },
+  {
+    "id": 36,
+    "types": [
+      "Hfsm"
+    ]
+  },
+  {
+    "id": 37,
+    "types": [
+      "StatService"
+    ]
+  },
+  {
+    "id": 38,
+    "types": [
+      "FloatingTextManager"
+    ]
+  },
+  {
+    "id": 39,
+    "types": [
+      "GameTimeController"
+    ]
+  },
+  {
+    "id": 40,
+    "types": [
+      "DailyTaskService"
+    ]
+  },
+  {
+    "id": 41,
+    "types": [
+      "TargetScanner",
+      "MovementController"
+    ]
+  },
+  {
+    "id": 42,
+    "types": [
+      "MovementController"
+    ]
+  },
+  {
+    "id": 43,
+    "types": [
+      "Hfsm"
+    ]
+  },
+  {
+    "id": 44,
+    "types": [
+      "IndicatorManager"
+    ]
+  },
+  {
+    "id": 45,
+    "types": [
+      "InventoryService"
+    ]
+  },
+  {
+    "id": 46,
+    "types": [
+      "CameraShake"
+    ]
+  },
+  {
+    "id": 47,
+    "types": [
+      "Feedback"
+    ]
+  },
+  {
+    "id": 48,
+    "types": [
+      "ShopService"
+    ]
+  },
+  {
+    "id": 49,
+    "types": [
+      "PurchaseService"
+    ]
+  },
+  {
+    "id": 50,
+    "types": [
+      "RewardService",
+      "RewardFlyManager"
+    ]
+  }
+]

@@ -1,4 +1,4 @@
-<!-- FrameWork Knowledge v1 6cd4369ed7b2237faf4058221261d99954d9a5769ce0d87155d7d8d4fa646709 -->
+<!-- FrameWork Knowledge v1 d82237f3d25b5fbdf715c36b7da5eceab05812c7b36e20db66d6e33d1ff75656 -->
 # Feedback
 
 Dùng Feedback.TryPlay và kiểm tra kết quả. Xác minh khóa FeedbackLibrary và prefab VFX trước khi phát.
@@ -9,6 +9,9 @@ Dùng Feedback.TryPlay và kiểm tra kết quả. Xác minh khóa FeedbackLibra
 - Feedback/FeedbackPreset.cs #964330259f77 FeedbackPreset
 - Feedback/FeedbackVfx.cs #e0ce9595b61f FeedbackVfx CanAutoReturn OnInit OnGet OnReturn Play Stop
 - Feedback/FeedbackVfxPool.cs #daab48f7fc4e FeedbackVfxPool Initialize Rent OwnsActive Return
+
+## API contracts
+- @Feedback|tia sáng,pháo hoa,khói bụi,hạt sáng,tia lửa,khói,bụi,hiệu ứng va chạm,vụ nổ,hiệu ứng,va chạm,vfx,phản hồi cú đánh|Kiểm tra replay và dọn hiệu ứng.
 
 ## Test nhắc tên kiểu
 - Tests/Editor/FrameworkInspectorTests.cs

@@ -65,6 +65,8 @@ namespace FrameWork
             this.range = range;
         }
 
+        internal void ResetCooldown() => readyAt = 0f;
+
         public bool TryCast(Combatant caster, Combatant target, float distance, float now, bool critical = false)
         {
             if (caster == null || target == null || !caster.IsAlive || !target.IsAlive ||

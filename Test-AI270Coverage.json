@@ -1,0 +1,252 @@
+[
+  {
+    "id": 1,
+    "test": "MeleeChasesAndKillsPlayerThenPoolGetRestoresHealth",
+    "scope": "partial"
+  },
+  {
+    "id": 2,
+    "test": "BuiltInScoresUseHealthAndPriorityAndSkipNaN",
+    "scope": "partial"
+  },
+  {
+    "id": 3,
+    "test": "PausingAtCheckpointKeepsOwnershipUntilResume",
+    "scope": "partial"
+  },
+  {
+    "id": 4,
+    "test": "AutomaticTransitionRequiresGuardAndMatchingSource",
+    "scope": "partial"
+  },
+  {
+    "id": 5,
+    "test": "NavMeshPauseResumeAndStopRetainBaseSpeedAndClearThePath",
+    "scope": "partial"
+  },
+  {
+    "id": 6,
+    "test": "PausingAtCheckpointKeepsOwnershipUntilResume",
+    "scope": "partial"
+  },
+  {
+    "id": 7,
+    "test": "PlacementMoveUndoRedoAndJsonRestoreRotatedOccupancy",
+    "scope": "partial"
+  },
+  {
+    "id": 8,
+    "test": "PlacementMoveUndoRedoAndJsonRestoreRotatedOccupancy",
+    "scope": "partial"
+  },
+  {
+    "id": 9,
+    "test": "IndicatorButtonBindsIconClickHoldAndAuto",
+    "scope": "partial"
+  },
+  {
+    "id": 10,
+    "test": "StableIndicatorRechecksVisibilityWhenAnObstacleAppears",
+    "scope": "direct"
+  },
+  {
+    "id": 11,
+    "test": "WarmPoolBurstsReuseEverySlot",
+    "scope": "partial"
+  },
+  {
+    "id": 12,
+    "test": "WaveWaitsForIntervalAndCapacityWithoutLosingPendingSpawns",
+    "scope": "partial"
+  },
+  {
+    "id": 13,
+    "test": "LevelGearBuffAndNextDayUnlockUntilRestart",
+    "scope": "partial"
+  },
+  {
+    "id": 14,
+    "test": "InventoryUsesStackBoundariesAndPersistsOnlyAcceptedChanges",
+    "scope": "partial"
+  },
+  {
+    "id": 15,
+    "test": "InventoryUsesStackBoundariesAndPersistsOnlyAcceptedChanges",
+    "scope": "partial"
+  },
+  {
+    "id": 16,
+    "test": "StatsApplyFlatPercentAndMultiplierBeforeClamping",
+    "scope": "partial"
+  },
+  {
+    "id": 17,
+    "test": "",
+    "scope": "none"
+  },
+  {
+    "id": 18,
+    "test": "CooldownAllowsCastAtFloatDeadline",
+    "scope": "partial"
+  },
+  {
+    "id": 19,
+    "test": "PauseFreezesGameplayButNotCalendarAndResumeUsesLatestSpeed",
+    "scope": "partial"
+  },
+  {
+    "id": 20,
+    "test": "ServerClockUsesElapsedTimeAndBoundsOfflineDuration",
+    "scope": "direct"
+  },
+  {
+    "id": 21,
+    "test": "NestedConditionsUseLiveValuesAndAllocateNothingAfterWarmup",
+    "scope": "partial"
+  },
+  {
+    "id": 22,
+    "test": "CraftReusesFreedSlotAndRejectsPartialCommits",
+    "scope": "partial"
+  },
+  {
+    "id": 23,
+    "test": "QueueRestoresOnlyUncollectedOrdersAndKeepsSequentialDeadlines",
+    "scope": "partial"
+  },
+  {
+    "id": 24,
+    "test": "OfflineCapDiscardsExcessAndRejectsClockRollback",
+    "scope": "partial"
+  },
+  {
+    "id": 25,
+    "test": "FailedPurchaseDoesNotConsumeMoneyOrOrder",
+    "scope": "partial"
+  },
+  {
+    "id": 26,
+    "test": "ProgressBurstDefersJsonUntilLateUpdateAndFlushesOnDisable",
+    "scope": "partial"
+  },
+  {
+    "id": 27,
+    "test": "BadgeHidesClaimableRewardUntilAcknowledged",
+    "scope": "partial"
+  },
+  {
+    "id": 28,
+    "test": "ReloadUnderEarlierClockDoesNotReopenClaimsOrResetStars",
+    "scope": "partial"
+  },
+  {
+    "id": 29,
+    "test": "BadgeHidesClaimableRewardUntilAcknowledged",
+    "scope": "partial"
+  },
+  {
+    "id": 30,
+    "test": "GrantIsAtomicRetryableAndDeduplicatedBySaveKeyAfterReload",
+    "scope": "direct"
+  },
+  {
+    "id": 31,
+    "test": "FullInventoryKeepsLoginPendingAcrossReloadUntilSpaceIsAvailable",
+    "scope": "direct"
+  },
+  {
+    "id": 32,
+    "test": "WheelRejectsStaleAdsAndPreservesRewardUntilDisable",
+    "scope": "partial"
+  },
+  {
+    "id": 33,
+    "test": "HiddenNestedCanvasCancelsArrivals",
+    "scope": "partial"
+  },
+  {
+    "id": 34,
+    "test": "DisabledCanvasCannotConsumeFloatingTextCapacity",
+    "scope": "partial"
+  },
+  {
+    "id": 35,
+    "test": "StoppingOneShakePreservesOtherAxes",
+    "scope": "partial"
+  },
+  {
+    "id": 36,
+    "test": "",
+    "scope": "none"
+  },
+  {
+    "id": 37,
+    "test": "",
+    "scope": "none"
+  },
+  {
+    "id": 38,
+    "test": "",
+    "scope": "none"
+  },
+  {
+    "id": 39,
+    "test": "LocalizationFormatsTranslationAndPreservesMissingKey",
+    "scope": "partial"
+  },
+  {
+    "id": 40,
+    "test": "",
+    "scope": "none"
+  },
+  {
+    "id": 41,
+    "test": "",
+    "scope": "none"
+  },
+  {
+    "id": 42,
+    "test": "MissingSceneIsRejectedBeforeChangingActiveScene",
+    "scope": "partial"
+  },
+  {
+    "id": 43,
+    "test": "CorruptPrimaryRecoversPreviousCompleteSnapshot",
+    "scope": "direct"
+  },
+  {
+    "id": 44,
+    "test": "ResourceCacheRetainsSharedAssetUntilLastLeaseIsDisposed",
+    "scope": "partial"
+  },
+  {
+    "id": 45,
+    "test": "",
+    "scope": "none"
+  },
+  {
+    "id": 46,
+    "test": "CancelledAdIgnoresLateSuccessAndReleasesBusyState",
+    "scope": "partial"
+  },
+  {
+    "id": 47,
+    "test": "",
+    "scope": "none"
+  },
+  {
+    "id": 48,
+    "test": "MeleeChasesAndKillsPlayerThenPoolGetRestoresHealth",
+    "scope": "partial"
+  },
+  {
+    "id": 49,
+    "test": "PausingAtCheckpointKeepsOwnershipUntilResume",
+    "scope": "partial"
+  },
+  {
+    "id": 50,
+    "test": "DisabledCanvasCannotConsumeFloatingTextCapacity",
+    "scope": "partial"
+  }
+]

@@ -1,0 +1,7 @@
+{
+    "name": "FrameWork.PrefabFactory.Editor.Tests",
+    "references": ["FrameWork.Features.Editor", "FrameWork.Features", "FrameWork.Gameplay", "FrameWork.Core"],
+    "includePlatforms": ["Editor"],
+    "optionalUnityReferences": ["TestAssemblies"],
+    "autoReferenced": false
+}

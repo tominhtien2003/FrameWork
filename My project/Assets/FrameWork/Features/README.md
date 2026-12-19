@@ -34,3 +34,15 @@ Tools/FrameWork/Game Balance Simulator so sánh hai cấu hình A và B. Đặt 
 Trong project có Features, dùng Game Generator tạo game mới. Mở Scenes/Main.unity rồi Play. Ba mẫu thời gian thực có tám chặng. Survivor bắn trước khi mục tiêu tới, Tower Defense xây và nâng tháp, Runner đổi làn. Idle Tycoon chạy hai mẻ để nâng cấp. Farming trồng rồi bán lúa. RPG luyện cấp, nhận ấn và mở kho. Merge ghép đá thành ngọc rồi đúc vương miện.
 
 Các mẫu là vòng chơi ngắn dùng IMGUI. Cột preset trong bảng Start chọn trò chơi. num_level dành cho game mở rộng. Khóa demo có GUID riêng và được xóa khi chơi lại hoặc hủy object bình thường.
+
+## Prefab Factory 3D
+
+Mở **Tools/FrameWork/Prefab Factory** hoặc nút cùng tên trong Hub khi đã cài Features. Chọn tên riêng cho từng prefab. Factory lưu prefab và ActorConfig tại `Assets/0_Game/Prefabs/<Tên>/`. Thư mục có sẵn được giữ nguyên. Tùy chọn tạo test cần Unity Test Framework và sinh một assembly Edit Mode theo tên prefab. Test tìm prefab qua GUID, kiểm tra cấu hình và reference sau khi import.
+
+1. Tạo **Player** tên Hero. Đây là mục tiêu có HP, chưa có điều khiển. Đặt Hero ở (0, 1, 0).
+2. Tạo **Melee** tên Guard, bán kính 10, tầm đánh 1.5. Đặt ở (4, 1, 0). Bấm Play để xem Guard tiến đến Hero và đánh theo hồi chiêu.
+3. Tạo **Turret** tên Tower, đặt tầm đánh 6 và bán kính quét 10. Tower đứng yên, chỉ bắn trong tầm. Xem HP bằng FactoryActor.Hp hoặc ScanTarget.HealthFraction.
+
+Giữ collider và component trên root khi thay hình khối bằng model con. Hai mẫu tấn công chỉ chọn FactoryActor vai trò Player ở team 0. Đuổi thẳng trong không gian 3D, không tìm đường hay tránh vật cản. Chỉnh config trước khi chạy hoặc trước lượt thuê mới. Gọi FactoryActor.TakeDamage để trừ máu. Khi HP về 0, actor trả về pool sở hữu hoặc tắt GameObject nếu đặt trực tiếp. PoolManager.Create và CreatePreplaced đều dùng được với FactoryActor.
+
+API Editor dùng PrefabFactory.Preview(id, settings) và PrefabFactory.Generate(id, settings, createTest). settings là ActorConfig. Không tạo trong Play Mode hoặc Prefab Mode.

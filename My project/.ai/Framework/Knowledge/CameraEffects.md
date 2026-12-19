@@ -1,4 +1,4 @@
-<!-- FrameWork Knowledge v1 0f5fda8f3a08b82be85b67d3697b2ee01ed7ce64ce8b50b2fa495a1e2ee01f46 -->
+<!-- FrameWork Knowledge v1 378c0f14a12778ac87db160f2a38e948d7684a7b4f2800150763ca619a23badb -->
 # CameraEffects
 
 Giữ CameraShakeHandle để Stop đúng hiệu ứng. Kiểm tra CameraAspectFitter nếu thay đổi tỷ lệ.
@@ -9,6 +9,10 @@ Giữ CameraShakeHandle để Stop đúng hiệu ứng. Kiểm tra CameraAspectF
 - CameraEffects/CameraShakeHandle.cs #a1cc6a4e15c0 CameraShakeHandle Stop Equals GetHashCode
 - CameraEffects/CameraShakeLateRunner.cs #ada4265ced58
 - CameraEffects/CameraShakeRunner.cs #806b2cb298f0
+
+## API contracts
+- @CameraShake|rung nhẹ máy quay,máy quay rung,rung khung hình,rung màn hình,rung camera,rung máy quay,camera rung,rung nhẹ camera,giật camera|Hủy hiệu ứng của chủ cũ.
+- @CameraAspectFitter|tỷ lệ camera,khung hình camera|Thử nhiều tỉ lệ màn hình.
 
 ## Test nhắc tên kiểu
 - Tests/Runtime/RoadmapPhase1Tests.cs

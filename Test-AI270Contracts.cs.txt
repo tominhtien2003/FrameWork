@@ -1,0 +1,57 @@
+using System;
+using System.IO;
+using System.Linq;
+using System.Collections.Generic;
+using NUnit.Framework;
+using UnityEngine;
+
+namespace FrameWork.Installer.Tests
+{
+    public sealed class NativePlanChecks
+    {
+        [Serializable] public class Plan
+        {
+            public string set, task, gate;
+            public int id;
+            public string[] actual, types, guarded;
+        }
+        [Serializable] public class Input { public Plan[] plans; }
+        static IEnumerable<TestCaseData> Scenarios()
+        {
+            var data = JsonUtility.FromJson<Input>(File.ReadAllText("ProjectSettings/NativePlans.json"));
+            foreach (var p in data.plans)
+                yield return new TestCaseData(p).SetName(p.set + "_" + p.id);
+        }
+
+        static readonly HashSet<string> PublicTypes = new HashSet<string>(
+            AppDomain.CurrentDomain.GetAssemblies().Where(a => !a.IsDynamic &&
+                (a.GetName().Name == "FrameWork" || a.GetName().Name.StartsWith("FrameWork.")) &&
+                !a.GetName().Name.Contains("Tests"))
+            .SelectMany(a => a.GetExportedTypes()).Select(t => t.Name.Split('`')[0]));
+
+        [TestCaseSource(nameof(Scenarios))]
+        public void CheckPlan(Plan p)
+        {
+            Assert.AreEqual("WAIT", p.gate);
+            Assert.LessOrEqual(p.actual.Length, 4);
+            foreach (var type in p.types)
+            {
+                if (!PublicTypes.Contains(type) && p.guarded.Contains(type))
+                {
+                    TestContext.WriteLine("Conditional API unavailable: " + type);
+                    continue;
+                }
+                Assert.IsTrue(PublicTypes.Contains(type), type);
+            }
+            if (p.set == "Agent")
+            {
+                Assert.IsNotEmpty(p.types);
+                foreach (var page in p.actual) Assert.IsTrue(File.Exists(".ai/Framework/Knowledge/" + page + ".md"));
+                return;
+            }
+            CollectionAssert.AreEqual(p.actual, FrameworkKnowledge.Find(".ai/Framework/Knowledge", p.task)
+                .Take(p.actual.Length == 1 && ProductionWorkflow.Select(p.task) == "Quick" ? 1 : 4)
+                .Select(Path.GetFileNameWithoutExtension));
+        }
+    }
+}

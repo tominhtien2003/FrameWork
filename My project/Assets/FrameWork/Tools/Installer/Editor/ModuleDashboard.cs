@@ -13,6 +13,14 @@ namespace FrameWork.Installer
         readonly Dictionary<string,string[]> blockers = new Dictionary<string,string[]>();
         Vector2 scroll;
         bool upgrade;
+        string impact;
+        DependencyGraph graph;
+
+        void Analyze()
+        {
+            graph ??= DependencyGraph.Scan();
+            impact = graph.Report(manifest.groups.Where(g => selected.Contains(g.id)).Select(g => g.assembly).ToArray());
+        }
 
         public static string[] Preview(params string[] groups) => Hub.Resolve(groups);
 
@@ -27,6 +35,8 @@ namespace FrameWork.Installer
 
         void Refresh()
         {
+            graph = null;
+            impact = null;
             manifest = Hub.Read();
             installed = Hub.Installed();
             selected.IntersectWith(manifest.groups.Select(g => g.id));
@@ -53,6 +63,7 @@ namespace FrameWork.Installer
                 bool after = EditorGUILayout.ToggleLeft(g.id + (installed.Contains(g.id) ? " (đã cài)" : ""), before);
                 if (after != before)
                 {
+                    impact = null;
                     if (after) selected.Add(g.id); else selected.Remove(g.id);
                     plan = Preview(selected.ToArray());
                 }
@@ -65,6 +76,19 @@ namespace FrameWork.Installer
                             EditorUtility.DisplayDialog(g.id, "Không có module phụ thuộc trong catalog. Kiểm tra mã game, scene và prefab trước khi gỡ thủ công. Assembly bị ảnh hưởng: " + g.assembly, "OK");
                     if (users.Length > 0) GUILayout.Label("Chặn gỡ vì " + string.Join(", ", users));
                 }
+            }
+            if (GUILayout.Button(selected.Count == 0 ? "Dependency Graph · Tất cả assembly" : "Impact Analysis · Nhóm đã chọn"))
+                Analyze();
+            if (GUILayout.Button("Phân tích script trong Project"))
+            {
+                var files = Selection.assetGUIDs.Select(AssetDatabase.GUIDToAssetPath).ToArray();
+                graph ??= DependencyGraph.Scan();
+                impact = files.Length == 0 ? "Chọn script trong Project." : graph.Report(files);
+            }
+            if (impact != null)
+            {
+                EditorGUILayout.HelpBox(impact, MessageType.Info);
+                if (GUILayout.Button("Sao chép báo cáo")) EditorGUIUtility.systemCopyBuffer = impact;
             }
             upgrade = EditorGUILayout.ToggleLeft("Cập nhật và sao lưu", upgrade);
             EditorGUILayout.HelpBox("Thứ tự cài gồm phụ thuộc: " + string.Join(", ", plan) +

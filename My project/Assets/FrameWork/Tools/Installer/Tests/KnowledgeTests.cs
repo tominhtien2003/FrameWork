@@ -32,6 +32,22 @@ namespace FrameWork.Installer.Tests
                 $"public class RentalService\n{{\n    public void {method}() {{ }}\n}}\n");
         }
 
+        [Test]
+        public void ContractsAreBoundToInstalledTypesAndSupportUnaccentedQueries()
+        {
+            WriteHints("Pool|spawn|Giới hạn");
+            File.WriteAllLines(Path.Combine(source, "Tools/Installer/Editor/Capabilities.txt"), new[]
+            {
+                "RentalService|thuê vật|Kiểm tra tồn kho",
+                "AbsentService|vật giả|Không cài"
+            });
+            Build();
+            CollectionAssert.AreEqual(new[] { "Pool.md" }, FrameworkKnowledge.Find(output, "thue vat"));
+            CollectionAssert.IsEmpty(FrameworkKnowledge.Find(output, "vật giả"));
+            StringAssert.Contains("Kiểm tra tồn kho", File.ReadAllText(pool));
+            StringAssert.DoesNotContain("AbsentService", File.ReadAllText(pool));
+        }
+
         void Build() => FrameworkKnowledge.Build(source, output);
 
         void WriteHints(params string[] rows)

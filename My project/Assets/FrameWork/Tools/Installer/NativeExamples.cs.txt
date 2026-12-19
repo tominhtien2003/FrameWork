@@ -1,0 +1,52 @@
+using NUnit.Framework;
+using UnityEngine;
+
+namespace FrameWork.Examples
+{
+    public sealed class NativeExamples
+    {
+        [Test] public void Combatant_Ability()
+        {
+            var attacker = new Combatant(10, mana: 5);
+            var target = new Combatant(20, defense: 1);
+            var ability = new Ability(8, 2, 1, 3);
+            Assert.IsFalse(ability.TryCast(attacker, target, 4, 0));
+            Assert.IsTrue(ability.TryCast(attacker, target, 2, 0));
+            Assert.IsFalse(ability.TryCast(attacker, target, 2, .5f));
+            Assert.AreEqual(13, target.Hp);
+            Assert.AreEqual(3, attacker.Mana);
+        }
+
+        [Test] public void StatService()
+        {
+            var stats = new FrameWork.StatService();
+            stats.Define("attack", 10);
+            int sword = stats.AddFlat("attack", 15, "sword");
+            Assert.AreEqual(25, stats.Get("attack"));
+            Assert.IsTrue(stats.Remove(sword));
+            Assert.AreEqual(10, stats.Get("attack"));
+        }
+
+        [Test] public void SpatialGrid()
+        {
+            var grid = new SpatialGrid<int>(4);
+            var found = new System.Collections.Generic.List<int>();
+            grid.Upsert(1, Vector3.right);
+            grid.Upsert(2, Vector3.right * 20);
+            Assert.AreEqual(1, grid.Query(Vector3.zero, 12, found));
+            Assert.AreEqual(1, found[0]);
+            Assert.IsTrue(grid.Remove(1));
+        }
+
+        [Test] public void Cooldown()
+        {
+            object dash = new object();
+            try
+            {
+                Assert.IsTrue(FrameWork.Cooldown.TryStart(dash, 3));
+                Assert.IsFalse(FrameWork.Cooldown.TryStart(dash, 3));
+            }
+            finally { FrameWork.Cooldown.Clear(dash); }
+        }
+    }
+}

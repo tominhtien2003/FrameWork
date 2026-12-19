@@ -1,4 +1,4 @@
-<!-- FrameWork Knowledge v1 92d028410cf700c10a91121dc68664c59b1485fc3bd60b14b394a9d8e4c542bc -->
+<!-- FrameWork Knowledge v1 a4aa389294a66a2af48a5f5c1f8da18c98dd2ed38244c58c26ece60e2673f1c6 -->
 # Badges
 
 Đối chiếu khóa BadgeCatalog trước khi dùng Badge.SetCount. Tránh giữ số đếm cũ khi chuyển profile.
@@ -14,6 +14,9 @@
 - Badges/Integrations/DailyTaskBadge.cs #fbaa502fb928 DailyTaskBadge Refresh
 - Badges/README.md
 - Badges/Resources/BadgeCatalog.asset
+
+## API contracts
+- @BadgeService|chấm tròn,dấu chấm đỏ,dấu chấm,chấm nhỏ,dấu đỏ,chấm thông báo,báo đỏ,badge|Kiểm tra trạng thái khi hết mục có thể nhận.
 
 ## Test nhắc tên kiểu
 - Tests/Runtime/FeatureViewTests.cs

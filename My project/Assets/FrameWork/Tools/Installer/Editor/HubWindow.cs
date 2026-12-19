@@ -43,6 +43,9 @@ namespace FrameWork.Installer
             {
                 foreach (string item in new[] { "Game Generator", "Module Dashboard" })
                     if (GUILayout.Button(item)) EditorApplication.ExecuteMenuItem("Tools/FrameWork/" + item);
+                if (System.Type.GetType("FrameWork.PrefabFactory, FrameWork.Features.Editor") != null &&
+                    GUILayout.Button("Prefab Factory"))
+                    EditorApplication.ExecuteMenuItem("Tools/FrameWork/Prefab Factory");
                 if (System.Type.GetType("FrameWork.BalanceWindow, FrameWork.Features.Editor") != null &&
                     GUILayout.Button("Balance Simulator"))
                     EditorApplication.ExecuteMenuItem("Tools/FrameWork/Game Balance Simulator");

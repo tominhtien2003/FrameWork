@@ -1,4 +1,4 @@
-<!-- FrameWork Knowledge v1 90340313d7149e2907cd05c14b8ccde254781ed3ad2f931bab1047254bb2b4c3 -->
+<!-- FrameWork Knowledge v1 2c59ec6d7dcf9d58cf73e2fd684c3878ba085013009c563fb54a51c48a5fff6a -->
 # AudioManager
 
 AudioManager.Crossfade cần AudioSource dự phòng. Kiểm tra kết quả trước khi đổi trạng thái phát.
@@ -8,6 +8,9 @@ AudioManager.Crossfade cần AudioSource dự phòng. Kiểm tra kết quả tr�
 - AudioManager/AudioMixer.mixer
 - AudioManager/AudioPlaybackHandle.cs #1796edfaf8a7 AudioPlaybackHandle Stop
 - AudioManager/FeedbackUsage.md
+
+## API contracts
+- @AudioManager|âm thanh,phát tiếng,nhạc nền,tiếng động,tiếng va chạm,im lặng,tắt tiếng,phát nhạc,tiếng bước chân,tiếng súng,nhạc,âm lượng,sfx,hiệu ứng âm thanh|Dừng đúng handle và kiểm tra khi tắt âm.
 
 ## Test nhắc tên kiểu
 - Tests/Runtime/ReviewGameplayTests.cs

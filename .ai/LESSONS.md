@@ -14,3 +14,4 @@ BadgeService sao chép listeners để callback có thể hủy đăng ký. Nế
 18/12/2026 — Chạy toàn bộ Edit Mode Unity 6000.3.29f1 với đồ họa, ProjectSettings do cùng tài khoản chạy Unity tạo, thêm Editor/Data/DotNetSdk của Unity 6000.6.9f1 vào PATH của tiến trình cho Roslyn. Chỉ copy Installer sẽ thiếu GameBootstrap và AudioManager.prefab cho HubTests.
 18/12/2026 — Bài học từ Bridge 2.5 đã gỡ. Unity từ chối tạo scene additive khi scene chưa có tên và chưa lưu. BridgeTests cô lập root theo GUID.
 18/12/2026 — Dùng Hub.AgentNames và AgentFile khi cài ngoài Unity. Chuẩn hóa xuống dòng trong các block mới để PreviewAgents trả 0 thay đổi trên project mới.
+20/12/2026 — Khi test Roslyn báo No .NET SDKs were found, kiểm tra dotnet --version trước khi chạy Unity. Có thể đưa Editor/Data/DotNetSdk của Unity 6000.6.9f1 lên đầu PATH riêng cho tiến trình test 6000.3.29f1.

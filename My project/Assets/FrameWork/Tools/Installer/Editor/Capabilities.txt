@@ -1,0 +1,63 @@
+TargetScanner|tìm địch,quét địch,trong tầm,ngắm bắn,chọn đối thủ,chọn địch,địch gần nhất,tìm quái,quái gần nhất,tìm player,tìm người chơi,mục tiêu,trong phạm vi,xa nhất,phạm vi phát hiện,tầm nhìn,lọc phe,đối thủ gần nhất,phát hiện địch,phát hiện player,con mồi,gần nhất,ưu tiên địch,ít máu nhất,lọc theo layer,enemy detection,enemy detector|Kiểm tra false, team mask, marker và PhysicsBufferFull.
+SpatialGrid|truy vấn vùng,lân cận,lưới không gian,bán kính|Cập nhật vị trí khi di chuyển và gỡ khi despawn.
+MovementController|đuổi,chạy theo,bám theo,đi tới,đi đến,chạy tới,chạy đến,đổi tốc độ,tiến tới,đi theo,chạy về,lái xe,di chuyển,dừng di chuyển,chạy đuổi,né vật cản,đích đến,tìm đường|Kiểm tra ActiveSystem và kết quả MoveTo.
+NavMeshMovement|nav mesh,đích đến,tìm đường,tránh vật cản,đi vòng|Cần NavMesh hợp lệ.
+RouteFollower|đi tuần,đi tuần tra,điểm giao hàng,dọc tuyến,đảo chiều,điểm tuần tra,đi theo tuyến,đi theo đường,trạm dừng,điểm kiểm tra,đường đua,đường dẫn,điểm trên đường,lộ trình,điểm mốc,waypoints,đi qua các điểm|Xử lý RouteFailure và dừng khi chủ thể bị vô hiệu.
+Hfsm|chuyển từ,cảnh giác,mất dấu,đổi pha,chuyển pha,chuyển trạng thái,thay đổi hành vi,hành vi,đứng yên sang,idle,state,phân cấp,hfsm,đuổi đánh|Chọn trạng thái đầu và guard trước khi chạy.
+PoolManager|pool,pooling,tái sử dụng,dùng lại,trả về kho,dùng lại đạn,tái dùng,thu hồi đạn,tái chế,thu hồi đối tượng,trả lại,không tạo mới,trả đạn,tạo sẵn,không instantiate,đạn bay,viên đạn,đối tượng có sẵn,thuê lại,enemy pool manager|Chọn CreatePreplaced cho slot sẵn có. Kiểm tra hết slot.
+PoolItem|trả về pool,trả pool,tự trả,tự thu hồi,đạn hết hạn|Hủy lịch cũ khi đổi chủ.
+Combatant|sát thương,tấn công,đánh trúng,gây damage,đánh quái,hấp thụ,nhận đòn,mất máu,trừ máu,hồi máu,hồi sinh,hp,phòng thủ,chí mạng,giáp,đánh thường,health system|Heal không hồi sinh. Dùng Revive nếu đã chết.
+Ability|kỹ năng,chiêu thức,tung chiêu,tiêu hao mana,tầm đánh,mana,skill|Kiểm tra TryCast, mana, khoảng cách và giờ trong game,đồng hồ.
+WaveSpawner|mỗi đợt,đợt sinh,từng đợt,đợt tấn công,đợt kẻ địch,đợt tiếp theo,làn sóng,wave,đợt địch,đợt lính,đợt quái,sinh quái,quái theo đợt,quái xuất hiện|Truyền pool, vùng và seed. Tick theo thời gian game.
+PrefabFactory|tạo prefab,prefab factory,trụ súng,cận chiến,quái cận chiến,enemy cận chiến,trụ phòng thủ|Chỉ Editor, tạo Player thụ động, Melee hoặc Turret 3D.
+BuffService|hiệu ứng tạm thời,tăng sức mạnh,cộng dồn hiệu ứng,debuff,bùa lợi,buff|Chọn Refresh hoặc Stack và gọi Tick.
+WalletService|vàng,xu,kim cương,tiền tệ,ví tiền,gold manager,cộng tiền,trừ tiền,coin|Dùng ID giao dịch ổn định, kiểm tra thử lại.
+ShopService|mua đồ,mua vật phẩm,mua bằng,mua bán,shop,gian hàng,cửa hàng|Kiểm tra thiếu tiền và túi đầy.
+LootTable|rơi đồ,rơi vật phẩm,tỉ lệ rơi,tỷ lệ rơi,rơi vàng,rớt đồ,chiến lợi phẩm,loot,ngẫu nhiên theo trọng số|Phân biệt chọn kết quả với cấp thưởng.
+QuestService|nhiệm vụ,chuỗi nhiệm vụ,quest,nhiệm vụ chính|Tách tiến độ và nhận thưởng.
+OfflineRewardService|offline,vắng mặt,ngoại tuyến,khi quay lại|Kiểm tra giới hạn thời gian và nhận lặp.
+CraftRecipe|ghép,lò rèn,nguyên liệu,rèn đồ,chế tạo,ghép đồ,công thức,craft|Kiểm tra nguyên liệu và kết quả khi đầy túi.
+ProductionQueue|sản xuất,hàng đợi sản xuất,xưởng,hàng chờ,nhà máy|Xử lý thiếu nguyên liệu và sản phẩm chưa thu.
+Progression|thăng cấp,tăng cấp,level,lên cấp,kinh nghiệm,cấp độ,xp,level up|Kiểm tra giới hạn cấp.
+UpgradeService|nâng cấp,cường hóa|Kiểm tra chi phí và cấp tối đa.
+AchievementService|thành tựu,thành tích|Tách mở khóa và nhận thưởng.
+InteractionService|tương tác,mở rương,nhặt đồ|Xác nhận mục tiêu còn hợp lệ trước khi áp dụng.
+StatBlock|thuộc tính cơ bản,tốc độ tối đa,tốc đánh,sức mạnh,tốc độ đánh,sát thương cơ bản,máu tối đa,chỉ số gốc,chỉ số nhân vật,cộng dồn,bổ trợ|Định nghĩa khóa trước SetBase.
+TimerService|giây,thời hạn,bộ hẹn giờ,giới hạn thời gian,cứ mỗi,đếm giờ,hẹn giờ,bộ đếm,định kỳ,hủy lịch,sau vài giây,đến hạn,đếm lùi|Giữ TimerHandle và hủy khi dọn dẹp.
+Cooldown|chờ trước khi,thời gian chờ,hồi chiêu,thời gian hồi,thời gian dùng lại|Chọn thời gian scaled hoặc unscaled.
+GameClock|dừng thời gian,dừng trận,tiếp tục trận,tạm ngưng,tạm ngừng,thời gian trong trận,đóng băng,dừng game,tua nhanh,làm chậm,thời gian thực,giờ máy chủ,ngày mới,giờ trong game,đồng hồ,slow motion|Chọn nguồn thời gian theo nghiệp vụ.
+InventoryService|túi,ngăn,hết chỗ,bình thuốc,ngăn chứa,túi đồ,kho chứa,ô đồ,nhặt vật phẩm,ba lô,balo,túi đầy,kho đầy,ô trống,kho vật phẩm,xếp chồng,gộp chồng,vật phẩm,ngăn đồ,hành trang|Kiểm tra giới hạn và kết quả trước khi ghi nhận.
+Equipment|khi mặc,khi tháo,mặc giáp,tháo đồ,trang bị,vũ khí|Kiểm tra slot và instance.
+RewardService|nhận thêm,xem hết quảng cáo,nhận quà,trao quà,tặng quà,trao thưởng,nhận quà,phát quà,phát thưởng,phần thưởng,nhận lại,nhận quà,quà tặng,nhận hai lần,cấp quà,cấp trùng,nhận trùng,thưởng bị gián đoạn|Giữ pending và kiểm tra idempotency khi recover.
+DailyLoginService|đăng nhập mỗi ngày,đăng nhập hàng ngày,chuỗi đăng nhập,quà mỗi ngày,quà hàng ngày,ngày liên tiếp,điểm danh,quà đăng nhập,đăng nhập liên tiếp|Chọn mốc ngày và tránh nhận hai lần.
+DailyTaskService|chỉ tiêu ngày,nhiệm vụ hôm nay,nhiệm vụ hằng ngày,nhiệm vụ hàng ngày,nhiệm vụ mỗi ngày,nhiệm vụ trong ngày,nhiệm vụ ngày,daily quest|Tách SaveKey từng bảng.
+BadgeService|chấm tròn,dấu chấm đỏ,dấu chấm,chấm nhỏ,dấu đỏ,chấm thông báo,báo đỏ,badge|Kiểm tra trạng thái khi hết mục có thể nhận.
+SaveService|ghi nhớ,thoát game,thoát trò chơi,thoát ứng dụng,mở lại game,lần chơi sau,lưu trạng thái,lưu lại,lưu tiến trình,bản lưu,tự lưu,lưu tự động,dữ liệu hỏng,dự phòng,hồ sơ,tệp lưu,file lưu,save game,autosave,sao lưu,dữ liệu cũ,đồng bộ đám mây,khôi phục dữ liệu,save manager|Thử migration trên bản sao và xác minh backup.
+SceneService|chuyển cảnh,đổi cảnh,màn tiếp theo,màn mới,tải màn,chuyển màn,load scene|Kiểm tra scene đích và lỗi tải.
+ResourceService|tải asset,tải prefab,giải phóng tài nguyên,tải bất đồng bộ,quản lý tài nguyên|Giải phóng lease đúng chủ sở hữu.
+ConfigStore|cấu hình,cấu hình game,config store|Kiểm tra giá trị thiếu hoặc sai kiểu.
+RewardedAds|quảng cáo,video thưởng,xem video,xem quảng cáo,quảng cáo thưởng,quảng cáo có thưởng,rewarded ads|Kiểm tra hủy, callback trùng và provider.
+PurchaseService|mua gói,giao dịch cửa hàng,mua trong ứng dụng,mua bằng tiền thật,khôi phục giao dịch,hóa đơn,iap|Kiểm tra xác nhận và giao dịch lặp bằng sandbox.
+AnalyticsService|thống kê,theo dõi sự kiện,thống kê lượt,ghi log sự kiện,gửi sự kiện,ghi nhận sự kiện,analytics|Kiểm tra provider, tránh dữ liệu cá nhân.
+RemoteConfigService|remote config,cấu hình từ xa|Dự phòng khi offline.
+LocalizationManager|lời thoại,tiếng nhật,tiếng hàn,tiếng pháp,tiếng trung,chuyển ngữ,bản địa hóa,dịch thuật,ngôn ngữ,tiếng việt,tiếng anh,bản địa hóa,đa ngữ|Kiểm tra khóa thiếu và chuyển ngôn ngữ.
+PlacementBoard|công trình,xây chồng,tháp pháo,lên lưới,xuống lưới,xoay tháp,kéo thả,xây tháp,đặt lên,đặt bẫy,ô đất,đặt nhà,đặt tháp,đặt công trình,đặt lên ô,mảnh đất,cây trồng,đặt cây,ô bị chiếm,chiếm ô,ô lưới,ô đã bị chiếm,đặt trụ,lưới xây dựng,xoay công trình|Giải phóng reservation khi thất bại.
+IndicatorTarget|hiển thị nút,nút bấm,mũi tên,chỉ hướng,ngoài khung hình,gợi ý tương tác,biểu tượng tương tác,nói chuyện,đầu npc,sau tường,giữ phím,bấm giữ,nhấn phím,giữ nút,nhấn giữ,hiện nút,tương tác gần,đến gần,tiến lại gần,đi vào vùng|Kiểm tra phạm vi và hủy giữ khi rời tầm. Xác minh riêng hành vi ngoài màn hình.
+AudioManager|âm thanh,phát tiếng,nhạc nền,tiếng động,tiếng va chạm,im lặng,tắt tiếng,phát nhạc,tiếng bước chân,tiếng súng,nhạc,âm lượng,sfx,hiệu ứng âm thanh|Dừng đúng handle và kiểm tra khi tắt âm.
+CameraShake|rung nhẹ máy quay,máy quay rung,rung khung hình,rung màn hình,rung camera,rung máy quay,camera rung,rung nhẹ camera,giật camera|Hủy hiệu ứng của chủ cũ.
+CameraAspectFitter|tỷ lệ camera,khung hình camera|Thử nhiều tỉ lệ màn hình.
+Feedback|tia sáng,pháo hoa,khói bụi,hạt sáng,tia lửa,khói,bụi,hiệu ứng va chạm,vụ nổ,hiệu ứng,va chạm,vfx,phản hồi cú đánh|Kiểm tra replay và dọn hiệu ứng.
+HapticManager|điện thoại rung,rung ngắn,rung dài,rung máy,rung trên điện thoại,rung tay,rung điện thoại,rung thiết bị,haptics|Kiểm tra trên thiết bị hỗ trợ.
+FloatingTextManager|sát thương nổi,điểm nổi,hiện chữ,số điểm,chữ nổi,hiện điểm,điểm bay,số nổi,hiện số,số damage,sát thương bay,chữ bay,số máu,số sát thương|Dọn view khi kết thúc.
+RewardFlyManager|bay lên,thu về,thanh vàng,bay về,bay vào,bay tới,bay đến,tiền bay,vàng bay,đồng xu bay|Tách trình diễn và cấp thưởng.
+LuckyWheelConfig|quay trúng,vòng quay,vòng thưởng,ô quà,vòng xoay,kim quay,quay số,vòng xoay,vòng quay,quay may mắn,quay miễn phí,lượt quay|Kiểm tra trọng số và giao dịch nhận.
+MobileSafeArea|màn hình khuyết,notch,viền an toàn,vùng hiển thị an toàn|Kiểm tra đổi hướng.
+TweenAnimator|phóng to,thu nhỏ,mờ dần,hiệu ứng ui,hoạt ảnh ui|Kiểm tra replay và disable.
+RuntimeId|id duy nhất,định danh duy nhất,mã định danh|Không cấp lại ID khi cần giữ thực thể.
+ConditionGate|chỉ mở,đạt cấp,yêu cầu đạt,đủ điều kiện,điều kiện mở,mở khoá,yêu cầu cấp|Kiểm tra khi thiếu nguồn dữ liệu.
+CommandQueue|xếp hàng lệnh,hàng đợi hành động,thực hiện lần lượt|Kiểm tra lỗi giữa chuỗi.
+AsyncWait|chờ một frame,đợi một frame,hủy tác vụ,bất đồng bộ|Hủy theo vòng đời chủ thể.
+ServiceScope|đăng ký dịch vụ,khởi động game,khởi tạo dịch vụ|Dọn theo scope.
+PrefData|playerprefs,lưu tùy chọn,cài đặt cá nhân|Kiểm tra khóa, mặc định và hành vi sau khi mở lại.
+SpineAnimationBase|spine,hoạt ảnh xương|Cần Spine và define FRAMEWORK_SPINE. Chưa có backend thì dừng ở WAIT.
+StatService|điểm tấn công,điểm cộng,chỉ số,tăng máu,cộng điểm,phần trăm|Kiểm tra thứ tự modifier, gỡ đúng nguồn.
