@@ -156,9 +156,15 @@ namespace FrameWork
 
         private bool Change(string item, int delta)
         {
-            if (item == null || !limits.ContainsKey(item)) return false;
-            long sum = (long)GetAmount(item) + delta;
+            if (item == null || !limits.TryGetValue(item, out int stackLimit)) return false;
+            int current = GetAmount(item);
+            long sum = (long)current + delta;
             if (sum < 0 || sum > int.MaxValue) return false;
+
+            // Reject an add that needs too many slots before copying the profile.
+            if (delta > 0 && UsedSlots + StackSlots((int)sum, stackLimit) - StackSlots(current, stackLimit) > Capacity)
+                return false;
+
             var next = new Dictionary<string, int>(balances);
             if (sum == 0) next.Remove(item);
             else next[item] = (int)sum;
@@ -168,9 +174,11 @@ namespace FrameWork
         private long CountSlots(Dictionary<string, int> items)
         {
             long slots = 0;
-            foreach (var item in items) slots += 1L + (item.Value - 1) / limits[item.Key];
+            foreach (var item in items) slots += StackSlots(item.Value, limits[item.Key]);
             return slots;
         }
+
+        private static long StackSlots(int amount, int stackLimit) => amount == 0 ? 0L : 1L + (amount - 1) / stackLimit;
 
         internal GrantResult Grant(string source, PendingReward pending)
         {

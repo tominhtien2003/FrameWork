@@ -144,6 +144,52 @@ namespace FrameWork.Tests
             }
         }
 
+        [Test]
+        public void InventoryCapacityRejectionPreservesSaveEventsAndPartialStacks()
+        {
+            var limits = new Dictionary<string, int> { ["wood"] = 6, ["stone"] = 3 };
+            var wallet = new InventoryService(key, 2, limits);
+            Assert.IsTrue(wallet.TryAdd("wood", 5));
+            Assert.IsTrue(wallet.TryAdd("stone", 2));
+            int events = 0;
+            wallet.Changed += () => events++;
+            string saved = PlayerPrefs.GetString(key);
+            int history = wallet.HistoryCount;
+
+            Assert.IsFalse(wallet.TryAdd("wood", 2), "Do not partially accept a batch which needs another slot.");
+            Assert.IsFalse(wallet.TryAdd("stone", 2));
+            Assert.AreEqual(saved, PlayerPrefs.GetString(key));
+            Assert.AreEqual(history, wallet.HistoryCount);
+            Assert.AreEqual(0, events);
+            Assert.AreEqual(2, wallet.UsedSlots);
+            Assert.AreEqual(5, wallet.GetAmount("wood"));
+            Assert.AreEqual(2, wallet.GetAmount("stone"));
+
+            Assert.IsTrue(wallet.TryAdd("wood", 1), "A partly filled stack still has room.");
+            Assert.IsTrue(wallet.TrySpend("stone", 2), "Spending still works in a full bag.");
+            Assert.IsTrue(wallet.TryAdd("wood", 6), "After freeing a slot, retry succeeds.");
+            Assert.AreEqual(3, events);
+            var restored = new InventoryService(key, 2, limits);
+            Assert.AreEqual(2, restored.UsedSlots);
+            Assert.AreEqual(12, restored.GetAmount("wood"));
+            Assert.AreEqual(0, restored.GetAmount("stone"));
+        }
+
+        [Test]
+        public void InventoryCapacityRejectionHandlesIntMaxWithoutOverflow()
+        {
+            var limits = new Dictionary<string, int> { ["wood"] = 1, ["stone"] = 1 };
+            var wallet = new InventoryService(key, int.MaxValue, limits);
+            Assert.IsTrue(wallet.TryAdd("wood", int.MaxValue));
+            Assert.IsFalse(wallet.TryAdd("stone", 1));
+            Assert.IsFalse(wallet.TryAdd("wood", 1));
+            Assert.AreEqual(int.MaxValue, wallet.GetAmount("wood"));
+            Assert.AreEqual(int.MaxValue, wallet.UsedSlots);
+            Assert.IsTrue(wallet.TrySpend("wood", 1));
+            Assert.IsTrue(wallet.TryAdd("stone", 1));
+            Assert.AreEqual(int.MaxValue, wallet.UsedSlots);
+        }
+
         private DailyLoginManager InterruptedLogin()
         {
             var login = Login();
