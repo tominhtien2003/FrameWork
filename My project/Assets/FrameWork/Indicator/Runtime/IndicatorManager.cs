@@ -111,11 +111,12 @@ namespace FrameWork
             if (rayBudget > 0 && requireLineOfSight)
             {
                 if (visible.Count > candidates.Count * 2 + 16) visible.Clear();
+                Vector3 sightObserverPosition = observer.position;
                 for (int n = 0; n < candidates.Count && RaysThisFrame < rayBudget; n++)
                 {
                     if (cursor >= candidates.Count) cursor = 0;
                     var item = candidates[cursor++];
-                    if (item != null && (observer.position - item.transform.position).sqrMagnitude <= item.Range * item.Range)
+                    if (item != null && (sightObserverPosition - item.RegisteredTransform.position).sqrMagnitude <= item.Range * item.Range)
                         CheckSight(item);
                 }
             }
@@ -131,7 +132,7 @@ namespace FrameWork
                 {
                     continue;
                 }
-                float distance = (observerPosition - target.transform.position).sqrMagnitude;
+                float distance = (observerPosition - target.RegisteredTransform.position).sqrMagnitude;
                 float range = target.Range;
                 // Reject distant targets before evaluating custom gameplay availability rules.
                 if (!(distance <= range * range)) continue;
@@ -323,13 +324,18 @@ namespace FrameWork
             RectTransform rect = view.RectTransform;
             Canvas canvas = view.ParentCanvas;
             RectTransform parent = rect.parent as RectTransform;
-            if (camera == null || canvas == null || !canvas.isActiveAndEnabled || parent == null ||
-                canvas.renderMode == RenderMode.WorldSpace)
+            if (camera == null || canvas == null || !canvas.isActiveAndEnabled || parent == null)
             {
                 view.SetVisible(false);
                 return;
             }
 
+            var mode = canvas.renderMode;
+            if (mode == RenderMode.WorldSpace)
+            {
+                view.SetVisible(false);
+                return;
+            }
             Vector3 screen = camera.WorldToScreenPoint(currentTarget.WorldPosition);
             Rect viewport = camera.pixelRect;
             viewport.xMin += Mathf.Max(0f, screenPadding.x);
@@ -342,8 +348,8 @@ namespace FrameWork
                 return;
             }
 
-            Camera uiCamera = canvas.renderMode == RenderMode.ScreenSpaceOverlay ? null : canvas.worldCamera;
-            if (canvas.renderMode == RenderMode.ScreenSpaceCamera && uiCamera == null)
+            Camera uiCamera = mode == RenderMode.ScreenSpaceOverlay ? null : canvas.worldCamera;
+            if (mode == RenderMode.ScreenSpaceCamera && uiCamera == null)
             {
                 view.SetVisible(false);
                 return;

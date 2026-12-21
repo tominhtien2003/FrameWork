@@ -1,8 +1,8 @@
-# Framework Hub 2.7.0
+# Framework Hub 2.8.0
 
 ## Cài FrameWork và AI một lần trên Windows
 
-Gói 2.7.0 UIUX cài skill Unity vào `.agents/skills/unity-game-uiux/` trong game qua Install.cmd hoặc Setup.ps1. Giữ thư mục Skills cạnh Setup.ps1 khi giải nén. Cài lại bổ sung tệp thiếu và giữ tệp đã có. Bộ nhớ .ai/UIUX được tạo khi cần theo từng game. Import-FrameWork.ps1 riêng chỉ cài framework.
+Gói 2.8.0 cài skill Unity vào `.agents/skills/unity-game-uiux/` trong game qua Install.cmd hoặc Setup.ps1. Giữ thư mục Skills cạnh Setup.ps1 khi giải nén. Cài lại bổ sung tệp thiếu và giữ tệp đã có. Bộ nhớ .ai/UIUX được tạo khi cần theo từng game. Import-FrameWork.ps1 riêng chỉ cài framework.
 
 Giải nén ZIP ra ngoài game. Đóng Unity của project đích, chạy **Install.cmd** và nhập thư mục chứa Assets, Packages, ProjectSettings. Cần PowerShell 7 trong PATH. Mở lại Unity và phiên Codex mới tại gốc game. Không cần vào Hub để cài AI lần nữa.
 
@@ -10,6 +10,12 @@ Giải nén ZIP ra ngoài game. Đóng Unity của project đích, chạy **Inst
 - Lần sau chỉ bổ sung phần AI còn thiếu. Giữ file bộ nhớ, .codex/config.toml, agent tùy chỉnh, .editorconfig và cấu hình coding. Nếu trùng vai trò hoặc tên file, ưu tiên bản có sẵn. AGENTS.md chỉ nối vùng thiếu. Chỉ mục agent chỉ bổ sung hash cho vai trò mới. Trang Knowledge do máy sinh có thể cập nhật khi hash xác nhận chưa sửa tay.
 - Với bản do importer quản lý, nhận diện Assets/UPM và giữ nhóm đang cài. Nếu cần nâng cấp, importer kiểm tra hash và sao lưu bản cũ. Không tự hạ cấp hay ghi đè bản chép tay. Cấu hình sai phiên bản hoặc marker hỏng làm dừng cài đặt. Nếu lỗi ghi AI sau bước cài framework, phần AI được hoàn tác theo khả năng và có thể chạy lại.
 - Xem trước bằng `pwsh -NoProfile -File ./Setup.ps1 -ProjectPath "D:\GameUnity\MyGame" -WhatIf`. Chỉ dùng Import-FrameWork.ps1 khi muốn tự chọn module và tự cài AI. Các mục dưới đây dành cho tùy chỉnh sau cài đặt.
+
+## Indicator và ArrowIndicator 2.8.0
+
+Hai module nằm trong Base. Indicator hỗ trợ Hold Events, Hold Repeat và Cooldown theo từng action. Xem Indicator/README.md. Để chỉ đường, kéo ArrowIndicator/Prefabs/ArrowIndicatorHUD.prefab vào scene, gán Styled Targets hoặc gọi Track và SetStyle. Mở ArrowIndicator/Examples/ArrowIndicator Playground.unity để thử.
+
+Trong bản Full có test, chọn nhóm IndicatorPerformance trong Play Mode. Test đo lượt quét và cập nhật HUD riêng trên main thread, không tính dựng Canvas hay GPU. Đo lại bằng Profiler trên điện thoại trước khi chọn ngân sách CPU cho game.
 
 ## Kiểm tra dữ liệu thưởng
 

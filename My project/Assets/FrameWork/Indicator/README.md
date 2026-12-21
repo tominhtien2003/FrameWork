@@ -187,3 +187,32 @@ Prefab tạo sẵn một nút mặc định. Đặt **Prewarm Buttons** bằng s
 trên một target, hoặc gọi `view.Prewarm(count)` trong loading. Các nút được dùng
 lại khi đổi target. Raycast chỉ cấp phát bộ đệm cho loại physics thực sự dùng.
 TMP vẫn có thể cấp phát khi lần đầu gặp đoạn text dài hoặc glyph từ font fallback.
+
+## Giữ lặp và hồi chiêu
+
+Bật Is Hold, đặt Hold Duration cho lượt đầu và Repeat Interval cho các lượt sau.
+Ví dụ chặt cây dùng Hold Duration 0,5 giây, tắt Auto Play và Hide On Activate,
+gọi `action.SetHoldRepeat(true, 0.5f)` và `action.SetCooldown(0.3f)`.
+Repeat mặc định tắt, Cooldown mặc định 0. Hide On Activate dừng sau lần thành công đầu.
+
+Mỗi chu kỳ phát sự kiện C# `HoldStarted`, `HoldProgress(action, fraction)` từ 0 đến 1,
+rồi `HoldCompleted` sau khi kích hoạt thành công hoặc `HoldCanceled` khi bị ngắt.
+Ba sự kiện ngoài Progress nhận một IndicatorAction. Dùng Activated cho gameplay để tránh xử lý hai lần.
+Progress có thể đạt 1 khi vẫn chờ hồi. Lúc đó thanh giữ hiển thị tiến độ hồi.
+Lượt sau chờ cả interval và cooldown, tối đa một lượt mỗi frame. Nhả, kéo ra ngoài,
+mất focus, đổi binding hoặc mất điều kiện sẽ ngắt giữ.
+
+Cooldown thuộc action, áp dụng cho TryActivate, Click, Hold và Auto. Auto vẫn chỉ chạy một lần
+mỗi lần hiển thị. IsAvailable giữ target trong lúc hồi. Dùng CanActivate, IsCoolingDown và
+CooldownRemaining cho UI riêng. SetCooldown(0) xóa hồi. Cooldown dùng thời gian game,
+bật Unscaled Cooldown để chạy khi pause. Hold và Auto theo Use Unscaled Time của view.
+Ẩn view khi mở menu pause để ngắt giữ.
+
+Xem [ArrowIndicator](../ArrowIndicator/README.md) để đánh dấu nhiều mục tiêu ngoài màn hình.
+
+## Đo hiệu năng
+
+Trong bản Full, chạy IndicatorPerformanceTests.IndicatorScan ở Play Mode để đo FindNearestTarget
+với 128 và 512 target, không bật line of sight. Benchmark bỏ qua Selection Interval và đo từng lượt quét.
+Transform được lưu khi Register. Manager vẫn chụp danh sách trước khi gọi luật tương tác để thay đổi
+đăng ký trong callback có hiệu lực từ lượt quét sau.

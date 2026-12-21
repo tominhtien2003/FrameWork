@@ -11,14 +11,15 @@ Cập nhật ngày 20/12/2026. Đọc file này khi bắt đầu phiên mới đ
 - [FrameWork Scene](My%20project/Assets/FrameWork/SceneExample/FrameWork%20Scene.unity) là scene mẫu tổng quát. [SampleScene](My%20project/Assets/Scenes/SampleScene.unity) nằm trong thư mục Scenes của project.
 - [Game Systems Playground](My%20project/Assets/FrameWork/SceneExample/Game%20Systems%20Playground.unity) dùng GameTime, Stats và Conditions. Mở Play, chọn Sang ngày, Tăng 1 cấp, Đeo giày +5 và Buff +20%. Xem README.md trong từng thư mục.
 - [Reward Playground](My%20project/Assets/FrameWork/SceneExample/Reward%20Playground.unity) dùng Inventory, Reward System, DailyLogin, DailyTask, Wheel Lucky và Indicator. Mở scene rồi bấm Play ở Game View ngang. Dùng TMP Essential Resources và Input Manager hoặc Both.
+- [ArrowIndicator Playground](My%20project/Assets/FrameWork/ArrowIndicator/Examples/ArrowIndicator%20Playground.unity) mở 4 tình huống về hướng, phía sau camera, gom nhóm và đổi icon/màu. Dùng prefab ArrowIndicatorHUD và ArrowMarker.
 - [Indicator Playground](My%20project/Assets/FrameWork/Indicator/Examples/Indicator%20Playground.unity) là scene thử riêng của Indicator. Mở scene, bấm **Play**, chọn mục trong tab **Game**. Mỗi mục có hướng dẫn, trạng thái chọn target, số lần kích hoạt và **Reset case**.
 - [Object Placement Playground](My%20project/Assets/FrameWork/ObjectPlacement/Examples/Object%20Placement%20Playground.unity) thử đặt trên lưới, xoay footprint, biên lưới, ô cấm, chồng lấn, gỡ và reset.
 
 ## Mang FrameWork sang project khác
 
-Đóng Unity của game, chạy Install.cmd và nhập đường dẫn project. Bản 2.7.0 tự cấu hình AI, giữ tùy chỉnh và bộ nhớ cũ. Mở Codex tại gốc game. Các lệnh Import-FrameWork.ps1 bên dưới dùng khi muốn cài thủ công.
+Đóng Unity của game, chạy Install.cmd và nhập đường dẫn project. Bản 2.8.0 tự cấu hình AI, giữ tùy chỉnh và bộ nhớ cũ. Mở Codex tại gốc game. Các lệnh Import-FrameWork.ps1 bên dưới dùng khi muốn cài thủ công.
 
-Xem [Framework Hub 2.7.0](FRAMEWORK_HUB.md) cho quy trình cài Assets hoặc UPM nhúng, quét project, Auto Setup, sửa reference, sinh tài liệu AI và cài 15 vai trò Codex từ tab AI Agents. Hub dùng chung Tools/Installer/Modules.json với importer. GameBootstrap.Context cung cấp ServiceScope có thể lồng nhau cho service do game sở hữu.
+Xem [Framework Hub 2.8.0](FRAMEWORK_HUB.md) cho quy trình cài Assets hoặc UPM nhúng, quét project, Auto Setup, sửa reference, sinh tài liệu AI và cài 15 vai trò Codex từ tab AI Agents. Hub dùng chung Tools/Installer/Modules.json với importer. GameBootstrap.Context cung cấp ServiceScope có thể lồng nhau cho service do game sở hữu.
 
 Mở Tools/FrameWork/Installer trên Windows với PowerShell 7 hoặc dùng script. Chọn nhóm bằng -Modules, mặc định Full có cả test. -EnableBackends thêm versionDefines. -Update dành cho bản có chỉ mục do Installer tạo, kiểm tra file sửa cục bộ và sao lưu asset cũ. Không có -Update thì script dừng nếu đã cài.
 
@@ -65,7 +66,8 @@ Hub có Game Data Editor, Config Validator, Game Generator, Module Dashboard và
 | `Movement` | `MovementController` kết hợp `NavMeshMovement` hoặc `TweenMovement`. `Waypoints` có `WaypointRoute`, `RouteFollower` và luồng checkpoint. Pause, Resume và SpeedMultiplier hỗ trợ Tween và NavMesh. |
 | `Targeting` | `TargetScanner` tìm mục tiêu gameplay qua `ScanTarget`. TryFindBest hỗ trợ khoảng cách khi hòa điểm, ưu tiên, máu và hàm tùy chỉnh. |
 | `ObjectPlacement` | `PlacementGrid` cho lưới XZ/XY, `PlacementBoard` quản lý ô, `PlacementController` điều khiển preview và đặt, `PlacementItem` cấu hình prefab/footprint. Có API reservation để nối pool. PlacementLayout quản lý di chuyển, xóa, 64 bước undo/redo và JSON theo prefab key. Xem [cách dùng](My%20project/Assets/FrameWork/ObjectPlacement/README.md). |
-| `Indicator` | `IndicatorManager` chọn target theo range, priority và độ ổn định chuyển mục tiêu. Có line of sight 2D/3D, chọn tay, UI bám điểm neo, click/hold/auto, progress, badge và cập nhật action lúc chạy. Prefab gồm System, Target, Container và Button. Button dùng mẫu 100Mile, icon mặc định, Otomanopee One, hiệu ứng nhấn và progress Hold/Auto. |
+| ArrowIndicator | HUD độc lập, Styled Targets và SetStyle chỉnh icon/màu cho từng Transform, gom điểm chồng, chỉ hướng ngoài màn hình và sau camera, hiện khoảng cách trong safe area. |
+| `Indicator` | `IndicatorManager` chọn target theo range, priority và độ ổn định chuyển mục tiêu. Có line of sight 2D/3D, chọn tay, UI bám điểm neo, click/hold/auto, Hold Events, Hold Repeat, cooldown theo action, progress, badge và cập nhật action lúc chạy. Prefab gồm System, Target, Container và Button. Button dùng mẫu 100Mile, icon mặc định, Otomanopee One, hiệu ứng nhấn và progress Hold/Auto. |
 | `DailyLogin` | Config, service, manager và state cho thưởng đăng nhập hằng ngày. Manager lưu trạng thái qua PlayerPrefs. |
 | `Tasks` | Config, định nghĩa, service và manager cho nhiệm vụ hằng ngày. Mỗi bảng có khóa lưu riêng. Xem phần bảo toàn dữ liệu và thưởng. |
 | `Badges` | Catalog và key sinh sẵn, `BadgeService`, state, view, debugger và tích hợp Daily Login/Daily Task. |
@@ -90,7 +92,7 @@ Hub có Game Data Editor, Config Validator, Game Generator, Module Dashboard và
 
 ## UI, âm thanh và hiệu ứng
 
-Skill [unity-game-uiux](Skills/unity-game-uiux/SKILL.md) dùng cho UI/UX Unity. [Installer 2.7.0 UIUX](FrameWork-2.7.0-UIUX-Installer.zip) cài vào .agents/skills/unity-game-uiux qua Install.cmd hoặc Setup.ps1. Bộ nhớ [UIUX](My%20project/.ai/UIUX/) thuộc từng game, không chuyển qua ZIP.
+Skill [unity-game-uiux](Skills/unity-game-uiux/SKILL.md) dùng cho UI/UX Unity. [Installer 2.8.0](FrameWork-2.8.0-Installer.zip) cài vào .agents/skills/unity-game-uiux qua Install.cmd hoặc Setup.ps1. Bộ nhớ [UIUX](My%20project/.ai/UIUX/) thuộc từng game, không chuyển qua ZIP.
 
 | Thư mục | Đã có và điểm vào |
 | --- | --- |
@@ -207,6 +209,16 @@ Mỗi chat mới trong repo này bắt đầu bằng việc đọc toàn bộ fi
 - Giữ lại bản build người dùng yêu cầu nhận. Giữ scene mẫu và mã nguồn test trong repo.
 
 ## Nhật ký thay đổi
+
+- 21/12/2026 — Tối ưu IndicatorManager và IndicatorTarget (lưu Transform lúc đăng ký), ArrowIndicator (chỉ cập nhật marker đại diện và thuộc tính UI thay đổi). Bổ sung IndicatorExtensionTests, tạo IndicatorPerformanceTests.cs và meta. Cập nhật hai README, KnowledgeHints, Knowledge, Modules.json, FRAMEWORK_HUB, tổng quan và .ai/TASKS. Tạo [FrameWork-2.8.0-Installer.zip](FrameWork-2.8.0-Installer.zip), giữ ZIP cũ. Đã đối chiếu 1.072 tệp nguồn và thêm README.txt trong ZIP. Test-FrameWorkImport và Test-AISetup trên bản giải nén đạt. Nâng từ 2.7.0 UIUX và cài lặp giữ .ai/PROJECT.md, 62/62 tệp hai module khớp hash.
+  - Play Mode Unity 6000.6.9f1 trên bản sao module đạt 24/24, gồm 32 vị trí dọc và ngang trước/sau camera. Chưa chạy toàn project 6000.3.29f1 hoặc đo thiết bị Android.
+  - Trung vị µs/lượt trước và sau, warm-up 100, 9 lô × 100, luồng chính Editor batchmode không đồ họa. Indicator quét 128 mục tiêu 67,486 → 27,906 và 512 mục tiêu 263,161 → 99,237. Arrow Refresh tĩnh 16 điểm 122,645 → 58,214, tĩnh 64 điểm 914,214 → 201,025, camera di chuyển 64 điểm 1.095,485 → 243,396, gom nhóm 64 điểm 324,920 → 182,464. Mỗi ca 0 byte cấp phát quản lý cả trước và sau. Không tính khởi tạo, Canvas rebuild, GPU hay raycast LOS.
+
+- 21/12/2026 — ArrowIndicator thêm Styled Targets, Track và SetStyle, ArrowMarkerView, Prefabs/ArrowIndicatorHUD và ArrowMarker, Examples/ArrowIndicator Playground và ArrowIndicatorPlayground.cs cùng meta. Cập nhật README, IndicatorExtensionTests, KnowledgeHints, Knowledge, .ai/UIUX, .ai/TASKS và tổng quan. 13/13 Play Mode trên bản sao module Unity 6000.6.9f1, gồm mở scene và kiểm tra prefab. Chưa xác minh Unity 6000.3.29f1 và hình ảnh trên thiết bị.
+
+- 21/12/2026 — Mở rộng IndicatorAction, IndicatorButtonView và README với sự kiện giữ, lặp và hồi chiêu. Thêm ArrowIndicator, ArrowGlyph, README, IndicatorExtensionTests (11 ca) và meta. Cập nhật tổng quan, .ai/TASKS, KnowledgeHints và đồng bộ Knowledge (INDEX, Indicator, ArrowIndicator, Tests). Đã biên dịch nhóm runtime và test bằng Roslyn Unity 6000.6.9f1, kiểm tra diff. Chờ Play Mode 6000.3.29f1 và HUD trên thiết bị.
+
+- 21/12/2026 — Khi tra cứu Indicator, Knowledge.ps1 đồng bộ .ai/Framework/Knowledge/Inventory.md và Tests.md. Đã kiểm tra diff chỉ đổi chỉ mục và mã băm trong hai trang này. Không sửa runtime.
 
 - 21/12/2026 — Cập nhật Initialize-FrameWorkAI.ps1, Test-AISetup.ps1, FRAMEWORK_HUB và tổng quan. Tạo FrameWork-2.7.0-UIUX-Installer.zip (1.050 tệp), giữ ZIP gốc. Test-AISetup chạy trên bản giải nén đạt cài mới, cài lặp, giữ tùy chỉnh, từ chối marker và cấu hình lỗi. Ba phiên Codex CLI mới đọc skill dùng chung và bản project cho HUD, bỏ qua khi tính sát thương. Chưa chạy Unity Editor.
 

@@ -18,7 +18,47 @@ namespace FrameWork
         [SerializeField] private bool hideOnActivate;
         [SerializeField] private UnityEvent onActivated = new UnityEvent();
 
+        [SerializeField] private bool holdRepeat;
+        [SerializeField, Min(0.01f)] private float repeatInterval = 0.5f;
+        [SerializeField, Min(0f)] private float cooldown;
+        [SerializeField] private bool unscaledCooldown;
+        private double readyAt;
         private bool activating;
+
+        private double Now => unscaledCooldown ? Time.unscaledTimeAsDouble : Time.timeAsDouble;
+        public bool HoldRepeat => isHold && holdRepeat;
+        public float RepeatInterval => Mathf.Max(0.01f, repeatInterval);
+        public float Cooldown => Mathf.Max(0f, cooldown);
+        public float CooldownRemaining => cooldown > 0f ? Mathf.Max(0f, (float)(readyAt - Now)) : 0f;
+        public bool IsCoolingDown => CooldownRemaining > 0f;
+        public bool CanActivate => !activating && !IsCoolingDown && IsAvailable;
+
+        public event Action<IndicatorAction> HoldStarted;
+        public event Action<IndicatorAction, float> HoldProgress;
+        public event Action<IndicatorAction> HoldCompleted;
+        public event Action<IndicatorAction> HoldCanceled;
+
+        internal void BeginHold() => HoldStarted?.Invoke(this);
+        internal void ReportHold(float progress) => HoldProgress?.Invoke(this, progress);
+        internal void EndHold(bool success)
+        {
+            if (success) HoldCompleted?.Invoke(this);
+            else HoldCanceled?.Invoke(this);
+        }
+
+        public void SetHoldRepeat(bool enabled, float interval)
+        {
+            holdRepeat = enabled;
+            repeatInterval = Mathf.Max(0.01f, interval);
+            Refresh();
+        }
+
+        public void SetCooldown(float seconds)
+        {
+            cooldown = Mathf.Max(0f, seconds);
+            if (cooldown == 0f) readyAt = 0;
+            Refresh();
+        }
 
         public string DisplayText => displayText;
         public Sprite Icon => icon;
@@ -42,7 +82,7 @@ namespace FrameWork
 
         public virtual bool TryActivate()
         {
-            if (activating || !IsAvailable)
+            if (!CanActivate)
             {
                 return false;
             }
@@ -52,6 +92,7 @@ namespace FrameWork
             {
                 onActivated.Invoke();
                 Activated?.Invoke(this);
+                if (cooldown > 0f) readyAt = Now + cooldown;
                 return true;
             }
             finally

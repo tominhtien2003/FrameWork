@@ -17,7 +17,8 @@ GameTime|thời gian game,tạm dừng,ngày máy chủ,game time,pause,server c
 Haptics|rung điện thoại,rung thiết bị,haptic,vibration|Kiểm tra bool của HapticManager.Light hoặc Heavy. Xác minh rung trên thiết bị thật.
 HFSM|trạng thái,đổi hành vi,trí tuệ nhân tạo,enemy ai,đuổi theo,state machine,transition|Dùng Hfsm.AddTransition với guard phù hợp và EnableHistory để truy vết. Kiểm tra trạng thái đầu khi tái sử dụng bot.
 Identity|định danh,thực thể,runtime id,entity,guid|RuntimeId.Create tạo GUID mới mỗi lần. Giữ ID đã cấp nếu cần nhận diện cùng thực thể.
-Indicator|chỉ báo,nút tương tác,nhấn giữ,tương tác gần,indicator,hold,click,line of sight|Kiểm tra tầm, ưu tiên và vật cản của IndicatorManager. Phân biệt Display thủ công với EnableAutomaticSelection.
+ArrowIndicator|mũi tên,chỉ hướng,offscreen,arrow indicator,marker,ArrowRefresh|Dùng ArrowIndicatorHUD và ArrowMarker. Styled Targets hoặc SetStyle chỉnh icon và màu từng mục tiêu. Thử ArrowIndicator Playground. Gọi Untrack trước khi trả target vào pool.
+Indicator|hold repeat,cooldown,hold events,IndicatorScan,chỉ báo,nút tương tác,nhấn giữ,tương tác gần,indicator,hold,click,line of sight|Kiểm tra tầm, ưu tiên và vật cản của IndicatorManager. Phân biệt Display thủ công với EnableAutomaticSelection.
 Integrations|quảng cáo,thanh toán,mua hàng,phân tích,ads,iap,purchase,analytics|Đối chiếu provider của PurchaseService, RewardedAds và AnalyticsService. Không coi kết quả provider giả là giao dịch thật.
 Inventory|túi đồ,vật phẩm,trang bị,kho đồ,inventory,item,equipment,stack|Tra InventoryService.ContainsDefinition và giới hạn túi trước khi cấp. Kiểm tra biên nhận khi thử lại.
 Localization|đa ngôn ngữ,bản dịch,đổi ngôn ngữ,localization,translation|Đối chiếu khóa LocalizationTable trước khi gọi LocalizedText.SetKey. ClearNumber khi bỏ tham số số.

@@ -64,6 +64,21 @@ namespace FrameWork
         private int lastActivationFrame = -1;
         private float holdElapsed;
         private float autoElapsed;
+        private IndicatorAction holding;
+        private bool repeating;
+        private bool showingCooldown;
+
+        private void CancelHold()
+        {
+            var previous = holding;
+            holding = null;
+            if (previous != null) previous.EndHold(false);
+        }
+
+        private void OnApplicationFocus(bool focused)
+        {
+            if (!focused && pointerPressed) CancelProgress();
+        }
 
         public IndicatorAction Action => action;
         public bool IsVisible => visible && isActiveAndEnabled;
@@ -104,11 +119,11 @@ namespace FrameWork
             requestClose = closeCallback;
             closeOwner = null;
             closeTarget = null;
-            CancelProgress();
             wasAvailable = false;
 
             if (actionChanged == null) actionChanged = HandleActionChanged;
             if (action != null) action.AddViewListener(actionChanged);
+            if (!ResetBindingProgress()) return;
 
             Refresh();
             OnBound();
@@ -135,7 +150,7 @@ namespace FrameWork
             closeTarget = null;
             visible = false;
             wasAvailable = false;
-            CancelProgress();
+            if (!ResetBindingProgress()) return;
             Refresh();
             OnCleared();
         }
@@ -145,7 +160,7 @@ namespace FrameWork
             if (visible == value) return;
 
             visible = value;
-            CancelProgress();
+            if (!ResetBindingProgress() || visible != value) return;
             Refresh();
             OnVisibilityChanged(value);
         }
@@ -172,9 +187,17 @@ namespace FrameWork
         {
             if (!visible || action == null) return;
             bool available = RefreshAvailability();
+            if (this == null || action == null) return;
             float deltaTime = useUnscaledTime ? Time.unscaledDeltaTime : Time.deltaTime;
             UpdateScale(deltaTime);
             if (!available || activating) return;
+            bool cooling = action.IsCoolingDown;
+            if (cooling != showingCooldown) RefreshModePresentation(true);
+            if (cooling)
+            {
+                SetFill(holdFill, 1f - action.CooldownRemaining / action.Cooldown);
+                if (!repeating || !pointerPressed) return;
+            }
 
             if (pointerPressed && holdAtPress != action.IsHold)
             {
@@ -185,17 +208,28 @@ namespace FrameWork
             // A hold wins when both timers complete in the same frame.
             if (pointerPressed && holdAtPress && !pressConsumed)
             {
+                int version = bindingVersion;
+                if (holding == null)
+                {
+                    holding = action;
+                    holding.BeginHold();
+                    if (this == null || bindingVersion != version || holding == null || !pointerPressed) return;
+                }
                 holdElapsed += deltaTime;
-                float duration = action.HoldDuration;
-                SetTimedFill(holdFill, holdElapsed / duration);
+                float duration = repeating ? action.RepeatInterval : action.HoldDuration;
+                float progress = Mathf.Clamp01(holdElapsed / duration);
+                if (!cooling) SetTimedFill(holdFill, progress);
+                holding.ReportHold(progress);
+                if (this == null || bindingVersion != version || holding == null || !pointerPressed || !CanInteract) return;
+                if (cooling) return;
                 if (holdElapsed >= duration)
                 {
-                    Activate();
+                    Activate(true);
                     return;
                 }
             }
 
-            if (!action.AutoPlay || autoConsumed) return;
+            if (cooling || !action.AutoPlay || autoConsumed) return;
             autoElapsed += deltaTime;
             float autoDuration = action.AutoDuration;
             SetTimedFill(autoFill, autoElapsed / autoDuration);
@@ -204,7 +238,7 @@ namespace FrameWork
 
         public virtual void OnPointerDown(PointerEventData eventData)
         {
-            if (eventData.button != PointerEventData.InputButton.Left || !CanInteract || pointerPressed) return;
+            if (eventData.button != PointerEventData.InputButton.Left || !CanInteract || !action.CanActivate || pointerPressed) return;
 
             pointerPressed = true;
             pointerId = eventData.pointerId;
@@ -213,6 +247,12 @@ namespace FrameWork
             clickEligible = false;
             holdElapsed = 0f;
             ResetHoldFill();
+            repeating = false;
+            if (holdAtPress)
+            {
+                holding = action;
+                holding.BeginHold();
+            }
         }
 
         public virtual void OnPointerUp(PointerEventData eventData)
@@ -225,6 +265,7 @@ namespace FrameWork
             pointerPressed = false;
             holdElapsed = 0f;
             ReleaseHoldFill();
+            CancelHold();
         }
 
         public virtual void OnPointerClick(PointerEventData eventData)
@@ -243,6 +284,7 @@ namespace FrameWork
             pointerPressed = false;
             clickEligible = false;
             holdElapsed = 0f;
+            CancelHold();
         }
 
         protected virtual void OnBound() { }
@@ -252,9 +294,9 @@ namespace FrameWork
 
         private bool CanInteract => visible && isActiveAndEnabled && action != null && action.IsAvailable;
 
-        private void Activate()
+        private void Activate(bool fromHold = false)
         {
-            if (!CanInteract || activating || lastActivationFrame == Time.frameCount) return;
+            if (!CanInteract || !action.CanActivate || activating || lastActivationFrame == Time.frameCount) return;
 
             IndicatorAction activatedAction = action;
             Action closeCallback = requestClose;
@@ -274,7 +316,9 @@ namespace FrameWork
             ResetHoldFill();
             SetFill(autoFill, 0f);
 
-            bool succeeded;
+            var cycle = holding;
+            holding = null;
+            bool succeeded = false;
             activating = true;
             try
             {
@@ -283,6 +327,7 @@ namespace FrameWork
             finally
             {
                 activating = false;
+                if (cycle != null) cycle.EndHold(fromHold && succeeded);
             }
 
             // A callback may destroy, hide, clear, or rebind this view.
@@ -291,6 +336,11 @@ namespace FrameWork
             if (!succeeded || this == null || bindingVersion != version || action != activatedAction) return;
             OnActivated(activatedAction);
             if (this == null || bindingVersion != version || action != activatedAction || !visible) return;
+            if (!hideOnActivate && fromHold && pointerPressed && activatedAction.HoldRepeat && CanInteract)
+            {
+                repeating = true;
+                pressConsumed = false;
+            }
             if (hideOnActivate)
             {
                 if (owner != null) owner.RequestClose(target, targetVersion);
@@ -308,7 +358,7 @@ namespace FrameWork
             bool available = CanInteract;
             if (wasAvailable != available)
             {
-                CancelProgress();
+                if (!ResetBindingProgress() || available != CanInteract) return false;
                 wasAvailable = available;
                 force = true;
             }
@@ -323,13 +373,16 @@ namespace FrameWork
 
         private void RefreshModePresentation(bool available)
         {
-            bool showHold = available && action.IsHold;
-            bool showAuto = available && action.AutoPlay && !autoConsumed;
+            bool wasCooling = showingCooldown;
+            showingCooldown = available && action.IsCoolingDown;
+            if (wasCooling && !showingCooldown) ResetHoldFill();
+            bool showHold = showingCooldown || (available && action.IsHold);
+            bool showAuto = available && !showingCooldown && action.AutoPlay && !autoConsumed;
             if (holdTrack != null && holdTrack.activeSelf != showHold) holdTrack.SetActive(showHold);
             if (autoTrack != null && autoTrack.activeSelf != showAuto) autoTrack.SetActive(showAuto);
 
             if (modeHint == null) return;
-            string hint = showHold ? (showAuto ? "Hold / Auto" : "Hold") : (showAuto ? "Auto" : string.Empty);
+            string hint = showingCooldown ? "Cooldown" : showHold ? (showAuto ? "Hold / Auto" : "Hold") : (showAuto ? "Auto" : string.Empty);
             if (modeHint.text != hint) modeHint.text = hint;
             modeHint.enabled = hint.Length > 0;
         }
@@ -340,6 +393,14 @@ namespace FrameWork
             canvasGroup.alpha = visible && action != null ? (available ? 1f : unavailableAlpha) : 0f;
             canvasGroup.interactable = available;
             canvasGroup.blocksRaycasts = available;
+        }
+
+        // HoldCanceled may synchronously replace the binding.
+        private bool ResetBindingProgress()
+        {
+            int version = bindingVersion;
+            CancelProgress();
+            return this != null && version == bindingVersion;
         }
 
         private void CancelProgress()
@@ -356,6 +417,8 @@ namespace FrameWork
             if (_scaleTween.isAlive) _scaleTween.Stop();
             _scaleTweenTarget = originalScale;
             if (cachedScaleRoot != null) cachedScaleRoot.localScale = originalScale;
+            repeating = false;
+            CancelHold();
         }
 
         private void ResolveReferences()

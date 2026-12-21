@@ -35,3 +35,4 @@
 20/12/2026 — Đã làm Prefab Factory 3D cho Player thụ động, Melee và Turret. Chưa có trong ZIP 2.5.0.
 20/12/2026 — Hoàn tất ZIP 2.6.0, cài mới, cài lặp và kiểm tra Prefab Factory trong Editor qua batchmode. Chưa kiểm tra giao diện bằng tay hoặc Player trên thiết bị.
 20/12/2026 — Đã chốt và kiểm thử ZIP FrameWork 2.7.0 AI-Native. Còn kiểm chứng luồng agent tự chạy trên project mới từ yêu cầu tới thay đổi và test; ưu tiên giảm gợi ý API dư trên bộ câu mới. Chưa cài 2.7.0 vào 100 Mile Down.
+- 21/12/2026 — Indicator và ArrowIndicator 2.8.0. Đạt 24/24 Play Mode trên bản sao module Unity 6000.6.9f1, đo CPU/GC sau warm-up, thử panel ngang/dọc và xác minh ZIP. Còn kiểm tra toàn project Unity 6000.3.29f1, safe area có tai thỏ, thao tác và Profiler trên Android thật.

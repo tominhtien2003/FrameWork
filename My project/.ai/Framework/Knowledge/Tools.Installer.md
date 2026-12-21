@@ -1,4 +1,4 @@
-<!-- FrameWork Knowledge v1 dbcbe9fff1dbb8deba2aa753bfe1779cd8d953425cbfa3c8e54f76adfbc6e361 -->
+<!-- FrameWork Knowledge v1 e10de7e66f878012c5a63fe8806afa38aed649e548f06ba1ea7dd858ccab61c4 -->
 # Tools.Installer
 
 Dùng Impact.ps1 hoặc Module Dashboard để tra assembly phụ thuộc và test. Hub.Root hỗ trợ Assets và UPM. So sánh Hub.Read với Hub.Catalog vì nhóm khai báo có thể chưa cài.
@@ -64,7 +64,7 @@ Dùng Impact.ps1 hoặc Module Dashboard để tra assembly phụ thuộc và te
 - Tools/Installer/Editor/Setup.cs #139944ff94ff Hub Apply
 - Tools/Installer/Impact.ps1 #98e906023761
 - Tools/Installer/Knowledge.ps1 #272d46ed2cee
-- Tools/Installer/Modules.json #b4d4287ba069
+- Tools/Installer/Modules.json #ebfaec7e4ecd
 - Tools/Installer/NativeExamples.cs.txt
 - Tools/Installer/Tests/AgentTests.cs #21c9e35cc37c
 - Tools/Installer/Tests/CodingTests.cs #e1fc18495e1b

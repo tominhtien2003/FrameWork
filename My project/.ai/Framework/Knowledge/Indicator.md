@@ -1,4 +1,4 @@
-<!-- FrameWork Knowledge v1 c3830ca699b28f1b5a7d9c5396ad047814cefe29ad6da9e3be4c4dac9ccbb8af -->
+<!-- FrameWork Knowledge v1 a96f36213a95527a5e2cfb1927099a8a4c63edf4bb5abe518a4e8e5dd9664afe -->
 # Indicator
 
 Kiểm tra tầm, ưu tiên và vật cản của IndicatorManager. Phân biệt Display thủ công với EnableAutomaticSelection.
@@ -10,14 +10,14 @@ Kiểm tra tầm, ưu tiên và vật cản của IndicatorManager. Phân biệt
 - Indicator/Prefabs/IndicatorSystem.prefab
 - Indicator/Prefabs/IndicatorTarget.prefab
 - Indicator/README.md
-- Indicator/Runtime/IndicatorAction.cs #024faf259f54 IndicatorAction TryActivate SetText SetIcon SetBadge SetAvailable Refresh
+- Indicator/Runtime/IndicatorAction.cs #83b90d3e8d50 IndicatorAction SetHoldRepeat SetCooldown TryActivate SetText SetIcon SetBadge SetAvailable Refresh
 - Indicator/Runtime/IndicatorChangeListeners.cs #b68681a11f98 Add Remove Invoke
-- Indicator/Runtime/IndicatorManager.cs #4673e55036d3 IndicatorManager Display Hide EnableAutomaticSelection
-- Indicator/Runtime/IndicatorTarget.cs #47487a8732ed IndicatorTarget CanInteract Register Unregister CollectActions AddAction RemoveAction SetAvailable SetPriority Dismiss Reopen Refresh
+- Indicator/Runtime/IndicatorManager.cs #7dab7e116f20 IndicatorManager Display Hide EnableAutomaticSelection
+- Indicator/Runtime/IndicatorTarget.cs #63694adca031 IndicatorTarget CanInteract Register Unregister CollectActions AddAction RemoveAction SetAvailable SetPriority Dismiss Reopen Refresh
 - Indicator/UI/9Sliced_2 1.png
 - Indicator/UI/ButtonClickCircle.png
 - Indicator/UI/Hand 1.png
-- Indicator/UI/IndicatorButtonView.cs #3516ba34d18b IndicatorButtonView Bind Clear SetVisible Refresh OnPointerDown OnPointerUp OnPointerClick OnPointerExit
+- Indicator/UI/IndicatorButtonView.cs #c19c057da6b6 IndicatorButtonView Bind Clear SetVisible Refresh OnPointerDown OnPointerUp OnPointerClick OnPointerExit
 - Indicator/UI/IndicatorContainerView.cs #9add20ac6ac5 IndicatorContainerView Prewarm Bind SetVisible Clear RefreshButtons
 - Indicator/UI/OtomanopeeOne-OFL.txt
 - Indicator/UI/OtomanopeeOne-Regular SDF.asset
@@ -29,6 +29,8 @@ Kiểm tra tầm, ưu tiên và vật cản của IndicatorManager. Phân biệt
 
 ## Test nhắc tên kiểu
 - Tests/Runtime/FeatureViewTests.cs
+- Tests/Runtime/IndicatorExtensionTests.cs
+- Tests/Runtime/IndicatorPerformanceTests.cs
 - Tests/Runtime/InteractionRegressionTests.cs
 - Tests/Runtime/ReviewGameplayTests.cs
 - Tests/Runtime/RewardPlaygroundTests.cs

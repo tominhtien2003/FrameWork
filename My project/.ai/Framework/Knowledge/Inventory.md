@@ -1,10 +1,10 @@
-<!-- FrameWork Knowledge v1 450e1c5278dd66a2f12c94ed50a84f9f92ef23223738718c2bf3b06da3a3ddc4 -->
+<!-- FrameWork Knowledge v1 075d9380a3e4d5305664a60ab0e0f0ff4a1bb0103aea1bc09f416f9965960843 -->
 # Inventory
 
 Tra InventoryService.ContainsDefinition và giới hạn túi trước khi cấp. Kiểm tra biên nhận khi thử lại.
 
 - Inventory/Equipment.cs #347495ab1555 ItemInstance Damage Equipment Get TryEquip Unequip
-- Inventory/InventoryService.cs #614004a811f7 InventoryService GetHistory HasReceipt ContainsDefinition GetAmount TryAdd TrySpend TryCraft LastOfflineUtc TryCreditOffline LastExchange TryExchange
+- Inventory/InventoryService.cs #e890939f28e5 InventoryService GetHistory HasReceipt ContainsDefinition GetAmount TryAdd TrySpend TryCraft LastOfflineUtc TryCreditOffline LastExchange TryExchange
 - Inventory/README.md
 
 ## API contracts

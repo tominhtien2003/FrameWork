@@ -22,6 +22,8 @@ namespace FrameWork
         [SerializeField] private UnityEvent onDeselected = new UnityEvent();
 
         internal static IEnumerable<IndicatorTarget> ActiveTargets => RegisteredTargets;
+        // Registration refreshes this even when scene/domain reload is disabled.
+        internal Transform RegisteredTransform { get; private set; }
         public IReadOnlyList<IndicatorAction> Actions => actions;
         public Vector3 WorldPosition => (anchor != null ? anchor.position : transform.position) + worldOffset;
         public float Range => Mathf.Max(0f, range);
@@ -78,6 +80,7 @@ namespace FrameWork
         {
             if (isActiveAndEnabled)
             {
+                RegisteredTransform = transform;
                 RegisteredTargets.Add(this);
             }
         }
