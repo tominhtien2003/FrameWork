@@ -6,7 +6,7 @@ $root = Join-Path $PSScriptRoot $name
 function Get-SetupSnapshot([string]$dir, [switch]$All) {
     $entries = foreach ($file in Get-ChildItem -LiteralPath $dir -Force -Recurse) {
         $path = [IO.Path]::GetRelativePath($dir, $file.FullName).Replace('\','/')
-        if (!$All -and $path -notmatch '^(\.ai/|\.codex/|AGENTS\.md$|\.editorconfig$|ProjectSettings/)') { continue }
+        if (!$All -and $path -notmatch '^(\.ai/|\.agents/|\.codex/|AGENTS\.md$|\.editorconfig$|ProjectSettings/)') { continue }
         if ($file.PSIsContainer) { "$path/" }
         else { "$path $((Get-FileHash -LiteralPath $file.FullName).Hash)" }
     }
@@ -61,7 +61,9 @@ try {
             New-Item -ItemType Directory -Path "$dir/.ai/Framework/CodingRules","$dir/.codex/agents" -Force | Out-Null
             'Keep project instructions' | Set-Content "$dir/AGENTS.md"
             "root = true`n[*]`nindent_size = 3" | Set-Content "$dir/.editorconfig"
+            New-Item -ItemType Directory "$dir/.agents/skills/unity-game-uiux/references" -Force | Out-Null
             $originals = @{
+                '.agents/skills/unity-game-uiux/references/review.md' = 'Keep custom review'
                 '.codex/config.toml' = 'model_reasoning_effort = "medium"'
                 'ProjectSettings/FrameWorkCoding.json' = '{"version":1,"reuse":true,"custom":"Keep custom standard 241"}'
                 '.ai/Framework/CodingRules/PERFORMANCE.md' = 'Preserve project performance rules'
@@ -76,6 +78,13 @@ try {
         if ((Get-SetupSnapshot $dir -All) -cne $before) { throw "Preview modified $fixture" }
         & $setup -ProjectPath $dir -Confirm:$false
         Assert-SetupFiles $dir
+        foreach ($source in Get-ChildItem "$PSScriptRoot/Skills/unity-game-uiux" -Recurse -File) {
+            $relative = [IO.Path]::GetRelativePath("$PSScriptRoot/Skills", $source.FullName).Replace('\','/')
+            $key = ".agents/skills/$relative"
+            if (!$originals.ContainsKey($key) -and [IO.File]::ReadAllText("$dir/$key") -cne [IO.File]::ReadAllText($source.FullName)) {
+                throw "Skill mismatch $key"
+            }
+        }
         if ($fixture -eq 'Existing' -and !(Get-Content "$dir/.ai/Framework/CodingRules/CODING_STANDARDS.md" -Raw).Contains('Keep custom standard 241')) {
             throw 'Generated coding standards omitted project custom text'
         }

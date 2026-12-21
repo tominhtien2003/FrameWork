@@ -24,7 +24,7 @@ Giao mục tiêu, file, quyền ghi và tiêu chí hoàn thành. Phân tích tr�
 | Cân bằng, progression và mô phỏng | game_designer → game_balance_engineer |
 | Shop, phần thưởng, IAP | game_designer → game_balance_engineer → data_engineer → gameplay_engineer → framework_reviewer → qa_engineer |
 | Save, migration, mất dữ liệu | framework_architect → data_engineer → framework_reviewer → qa_engineer |
-| Giao diện tính năng | ui_ux_designer → gameplay_engineer → qa_engineer |
+| Giao diện tính năng (chỉ dùng `unity-game-uiux` nếu có yêu cầu UI/UX và skill khả dụng) | ui_ux_designer → gameplay_engineer → qa_engineer |
 | Hiệu ứng, âm thanh, animation và cảm giác điều khiển | game_feel_designer → technical_artist → gameplay_engineer → qa_engineer |
 | Asset, shader và kích thước build | technical_artist → performance_engineer → build_engineer |
 | Refactor lớn | framework_architect → framework_reviewer → qa_engineer |

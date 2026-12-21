@@ -1,4 +1,4 @@
-<!-- FrameWork Knowledge v1 eb06f7a012eda2bb0ba7ca2bd6dd574e0dea51f24aa9ea06cf399c48366abf7c -->
+<!-- FrameWork Knowledge v1 8ae9380124d64e2f115f2def80eaeab5fe2a8c6f19635b76b9b1772dd5d869a2 -->
 # FrameWork
 
 - Async.md | chờ bất đồng bộ,đợi khung hình,async,await,delay,chờ một frame,đợi một frame,hủy tác vụ,bất đồng bộ |AsyncWait
@@ -49,10 +49,10 @@
 - Tools.SceneDiagnostics.md | kiểm tra cảnh,thiếu tham chiếu,va chạm,collider viewer,missing reference |ColliderViewerWindow,MissingReferenceScannerWindow
 - TutorialConvert.md | hướng dẫn người chơi,tân thủ,bước hướng dẫn,tutorial,onboarding |ITutorialCompletionStore,ITutorialCondition,ITutorialContinueSource,ITutorialView,PlayerPrefsTutorialCompletionStore,TutorialCompletionData,TutorialCompletionType,TutorialContinueCondition,TutorialEvent,TutorialManager,TutorialPathTarget,TutorialPathVisual,TutorialSequenceSO,TutorialSignal,TutorialSignalCondition,TutorialStepData,TutorialTarget,TutorialTargetHub,TutorialTargetID,TutorialUIView
 - Tweening.md | chuyển động nội suy,hoạt ảnh giao diện,tween,animation track,phóng to,thu nhỏ,mờ dần,hiệu ứng ui,hoạt ảnh ui |TransformTweenProperty,TransformTweenTrack,TweenAnimator,TweenPlayTrigger,TweenReplayBehaviour
-- UI.md | giao diện,cửa sổ,màn hình,thông báo,user interface,popup,view |ApplyEffectType,PopupOpenMode,UIButtonCustom,UIFade,UIFadeTransition,UIFallbackEase,UIManager,UINotify,UINotifyMess,UIPopup,UIScaleMotion,UIScaleTransition,UIService,UISlideDistanceMode,UISlideEdge,UISlideMotion,UISlideTransition,UIState,UITransition,UIView
+- UI.md | giao diện,cửa sổ,màn hình,thông báo,user interface,popup,view,uiux,ui/ux,unity-game-uiux,bố cục hud,phân cấp thị giác |ApplyEffectType,PopupOpenMode,UIButtonCustom,UIFade,UIFadeTransition,UIFallbackEase,UIManager,UINotify,UINotifyMess,UIPopup,UIScaleMotion,UIScaleTransition,UIService,UISlideDistanceMode,UISlideEdge,UISlideMotion,UISlideTransition,UIState,UITransition,UIView
 - UI.FloatingText.md | chữ nổi,số sát thương,floating text,damage number,sát thương nổi,điểm nổi,hiện chữ,số điểm,chữ nổi,hiện điểm,điểm bay,số nổi,hiện số,số damage,sát thương bay,chữ bay,số máu,số sát thương |FloatingTextManager,FloatingTextView
 - UI.RewardFly.md | bay thưởng,xu bay,coin fly,reward fly,bay lên,thu về,thanh vàng,bay về,bay vào,bay tới,bay đến,tiền bay,vàng bay,đồng xu bay |RewardFlyManager,RewardFlyView
-- UI.Setup.md | vùng an toàn,tai thỏ,co giãn màn hình,safe area,canvas scaler,màn hình khuyết,notch,viền an toàn,vùng hiển thị an toàn |CanvasScalerFitter,MobileSafeArea
+- UI.Setup.md | vùng an toàn,tai thỏ,co giãn màn hình,safe area,canvas scaler,lệch giao diện,ui bị cắt,màn hình khuyết,notch,viền an toàn,vùng hiển thị an toàn |CanvasScalerFitter,MobileSafeArea
 - UI.Tools.md | chủ đề giao diện,màu giao diện,ui theme,theme binding |Role,UITheme,UIThemeBinding,UIToolsWindow
 - UI.Wheel Lucky.md | vòng quay,quay thưởng,may mắn,lucky wheel,spin,quay trúng,vòng quay,vòng thưởng,ô quà,vòng xoay,kim quay,quay số,vòng xoay,vòng quay,quay may mắn,quay miễn phí,lượt quay |ItemWheelLuckyView,LuckyWheelConfig,LuckyWheelSlot,PopupWheelLuckySimple,WheelReward
 - _Root.md |  |

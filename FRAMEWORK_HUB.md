@@ -2,6 +2,8 @@
 
 ## Cài FrameWork và AI một lần trên Windows
 
+Gói 2.7.0 UIUX cài skill Unity vào `.agents/skills/unity-game-uiux/` trong game qua Install.cmd hoặc Setup.ps1. Giữ thư mục Skills cạnh Setup.ps1 khi giải nén. Cài lại bổ sung tệp thiếu và giữ tệp đã có. Bộ nhớ .ai/UIUX được tạo khi cần theo từng game. Import-FrameWork.ps1 riêng chỉ cài framework.
+
 Giải nén ZIP ra ngoài game. Đóng Unity của project đích, chạy **Install.cmd** và nhập thư mục chứa Assets, Packages, ProjectSettings. Cần PowerShell 7 trong PATH. Mở lại Unity và phiên Codex mới tại gốc game. Không cần vào Hub để cài AI lần nữa.
 
 - Project mới nhận sáu nhóm module không kèm test, 15 vai trò Codex, quy trình Quick/Standard/Production và Quality Gate. Bộ cài sinh Knowledge Base, 12 tài liệu Coding Rules theo preset Default, .editorconfig, AGENTS.md và tám file bộ nhớ riêng của game. Không sao chép lịch sử repo nguồn.

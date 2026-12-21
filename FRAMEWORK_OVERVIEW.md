@@ -90,6 +90,8 @@ Hub có Game Data Editor, Config Validator, Game Generator, Module Dashboard và
 
 ## UI, âm thanh và hiệu ứng
 
+Skill [unity-game-uiux](Skills/unity-game-uiux/SKILL.md) dùng cho UI/UX Unity. [Installer 2.7.0 UIUX](FrameWork-2.7.0-UIUX-Installer.zip) cài vào .agents/skills/unity-game-uiux qua Install.cmd hoặc Setup.ps1. Bộ nhớ [UIUX](My%20project/.ai/UIUX/) thuộc từng game, không chuyển qua ZIP.
+
 | Thư mục | Đã có và điểm vào |
 | --- | --- |
 | `UI` | `UIManager`, `UIService`, `UIView`, `UIPopup`, `UIButtonCustom`, thông báo và transition fade/scale/slide. |
@@ -205,6 +207,10 @@ Mỗi chat mới trong repo này bắt đầu bằng việc đọc toàn bộ fi
 - Giữ lại bản build người dùng yêu cầu nhận. Giữ scene mẫu và mã nguồn test trong repo.
 
 ## Nhật ký thay đổi
+
+- 21/12/2026 — Cập nhật Initialize-FrameWorkAI.ps1, Test-AISetup.ps1, FRAMEWORK_HUB và tổng quan. Tạo FrameWork-2.7.0-UIUX-Installer.zip (1.050 tệp), giữ ZIP gốc. Test-AISetup chạy trên bản giải nén đạt cài mới, cài lặp, giữ tùy chỉnh, từ chối marker và cấu hình lỗi. Ba phiên Codex CLI mới đọc skill dùng chung và bản project cho HUD, bỏ qua khi tính sát thương. Chưa chạy Unity Editor.
+
+- 21/12/2026 — Thêm unity-game-uiux gồm lõi, metadata và 5 tài liệu trong Skills, cài bản dùng chung trên máy. Nối AGENTS.md, ui_ux_designer và mẫu bộ cài, sửa KnowledgeHints, đồng bộ INDEX và UI. Thêm DESIGN_SYSTEM, COMPONENTS, DECISIONS trong My project/.ai/UIUX và cập nhật tổng quan. Hai bản qua quick_validate, khớp hash. Knowledge định tuyến đúng 3 truy vấn UI và 3 ngoài UI. Chưa thử tự chọn skill trong phiên Codex mới. Không đổi runtime hay đóng gói lại ZIP.
 
 - 20/12/2026 — Chốt ZIP FrameWork 2.7.0 AI-Native cùng danh mục API, định tuyến, kiểm tra tái sử dụng, ví dụ biên dịch được và Verify. Bộ cài cuối: 1.043 tệp, 879/879 hash tệp cài, đủ sáu nhóm và 15 vai trò; cài lặp không thêm file AI. Unity 6000.3.29f1: 211/211 Edit Mode có chọn lọc, 229/229 Play Mode, chạy Verify thêm 1/1. NUnit thiếu thời điểm hoặc danh sách ca vẫn WAIT. Bộ 50 câu chưa dùng để chỉnh từ khóa đạt đủ API 32/50 bằng từ khóa, 50/50 khi đưa vào lựa chọn của agent; riêng lựa chọn agent khớp đúng tập API 30/50. Đây là điểm định tuyến, không phải 50 tính năng đã triển khai. Không sửa 100 Mile Down.
 

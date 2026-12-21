@@ -62,6 +62,15 @@ function New-FrameworkAIPlan([string]$Root,[string]$Tools) {
         Add-FrameworkText ".ai/$key.md" "# $key`n`n$body`n"
     }
 
+    # Ship only the skill, never the source game's UI notes.
+    $skill = 'unity-game-uiux'
+    $files = 'SKILL.md','agents/openai.yaml','references/visual-design.md',
+        'references/mobile-layout.md','references/game-feel.md','references/performance.md','references/review.md'
+    foreach ($file in $files) {
+        $text = [IO.File]::ReadAllText("$PSScriptRoot/Skills/$skill/$file")
+        Add-FrameworkText ".agents/skills/$skill/$file" $text
+    }
+
     $registry = 'ProjectSettings/FrameWorkAgents.txt'
     $index = Get-FrameworkAIPath $Root $registry
     $known = @{}

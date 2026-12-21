@@ -1,0 +1,4 @@
+interface:
+  display_name: "Unity Game UI/UX"
+  short_description: "Thiết kế và rà soát giao diện game Unity"
+  default_prompt: "Use $unity-game-uiux to review this Unity screen for usability."

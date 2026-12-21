@@ -38,10 +38,10 @@ Timing|hẹn giờ,đếm ngược,hồi chiêu,timer,countdown,cooldown|Giữ T
 Tools|công cụ biên tập,tiện ích unity,editor tools,utility|Chọn cửa sổ theo tác vụ trong Tools. Kiểm tra assembly Editor trước khi tham chiếu Hub hoặc ToolEditorUtility.
 TutorialConvert|hướng dẫn người chơi,tân thủ,bước hướng dẫn,tutorial,onboarding|Tra TutorialManager và TutorialSequenceSO. Phân biệt bước chờ tín hiệu TutorialSignal với bước chờ nút tiếp tục.
 Tweening|chuyển động nội suy,hoạt ảnh giao diện,tween,animation track|Kiểm tra đích Transform hoặc RectTransform của TweenAnimator. Tách Preview khỏi Play và Stop khi kết thúc.
-UI|giao diện,cửa sổ,màn hình,thông báo,user interface,popup,view|Tra UIManager và UIService trước khi mở UIView hoặc UIPopup. Kiểm tra transition và callback khi đóng.
+UI|giao diện,cửa sổ,màn hình,thông báo,user interface,popup,view,uiux,ui/ux,unity-game-uiux,bố cục hud,phân cấp thị giác|Tra UIManager và UIService trước khi mở UIView hoặc UIPopup. Kiểm tra transition và callback khi đóng. Khi thiết kế hoặc rà UX, dùng unity-game-uiux nếu có.
 UI.FloatingText|chữ nổi,số sát thương,floating text,damage number|FloatingTextManager.ShowWorld cần camera thế giới. Dùng ShowScreen cho tọa độ màn hình và xử lý false.
 UI.RewardFly|bay thưởng,xu bay,coin fly,reward fly|RewardFlyManager.ShowUI nhận RectTransform, ShowWorld cần camera. Không cấp tiền dựa trên số icon đã phát.
-UI.Setup|vùng an toàn,tai thỏ,co giãn màn hình,safe area,canvas scaler|Đối chiếu MobileSafeArea và CanvasScalerFitter trên canvas. Kiểm tra khi đổi tỷ lệ và hướng màn hình.
+UI.Setup|vùng an toàn,tai thỏ,co giãn màn hình,safe area,canvas scaler,lệch giao diện,ui bị cắt|Đối chiếu MobileSafeArea và CanvasScalerFitter trên canvas. Kiểm tra khi đổi tỷ lệ và hướng màn hình.
 UI.Tools|chủ đề giao diện,màu giao diện,ui theme,theme binding|Gắn UITheme cho UIThemeBinding và kiểm tra đích trước khi Apply.
 UI.Wheel Lucky|vòng quay,quay thưởng,may mắn,lucky wheel,spin|PopupWheelLuckySimple cần một handler quảng cáo và một nơi cấp thưởng. Kiểm tra pending trước lượt tiếp theo.
 Tools.AllocationReport|báo cáo cấp phát,bộ nhớ,gc allocation,callsite|Dùng AllocationCallsiteReportWindow và AllocationReportReader. Phân biệt thread và stack khi so sánh cấp phát.
