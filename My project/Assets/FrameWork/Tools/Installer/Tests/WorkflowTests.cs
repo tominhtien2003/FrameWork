@@ -5,6 +5,16 @@ namespace FrameWork.Installer.Tests
 {
     public sealed class WorkflowTests
     {
+        [Test]
+        public void SkillCatalogUsesKnownAgentsAndUniqueHints()
+        {
+            var rows = FrameworkKnowledge.SkillRows(Hub.Root + "/Tools/Installer");
+            Assert.AreEqual(18, rows.Length);
+            Assert.IsTrue(rows.All(r => Hub.AgentNames.Contains(r[1])));
+            Assert.AreEqual(rows.Length, rows.Select(r => r[3]).Distinct().Count());
+            Assert.AreEqual(16, rows.Count(r => FrameworkKnowledge.SkillEnabled(r[0], System.Array.Empty<string>())));
+        }
+
         [TestCase("Hỏi API Movement", "Quick")]
         [TestCase("Sửa typo", "Quick")]
         [TestCase("Thêm enemy", "Standard")]

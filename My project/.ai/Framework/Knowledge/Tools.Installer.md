@@ -1,7 +1,7 @@
-<!-- FrameWork Knowledge v1 e10de7e66f878012c5a63fe8806afa38aed649e548f06ba1ea7dd858ccab61c4 -->
+<!-- FrameWork Knowledge v1 52d4675db0144ac60f125ccf6a8d9284346b39eeccb38f062aaad87dc9d5c81b -->
 # Tools.Installer
 
-Dùng Impact.ps1 hoặc Module Dashboard để tra assembly phụ thuộc và test. Hub.Root hỗ trợ Assets và UPM. So sánh Hub.Read với Hub.Catalog vì nhóm khai báo có thể chưa cài.
+Dùng Impact.ps1 hoặc Module Dashboard để tra assembly phụ thuộc và test. Hub.Root hỗ trợ Assets và UPM. AI Skills chọn tối đa 3 gợi ý. Verify.ps1 -LoopRound theo dõi tối đa 3 vòng. So sánh Hub.Read với Hub.Catalog vì nhóm khai báo có thể chưa cài.
 
 - Tools/Installer/Agents/Delegation.txt
 - Tools/Installer/Agents/Native.txt
@@ -22,7 +22,8 @@ Dùng Impact.ps1 hoặc Module Dashboard để tra assembly phụ thuộc và te
 - Tools/Installer/Agents/ui-ux-designer.toml.txt
 - Tools/Installer/Analyzer/Rules.cs.txt
 - Tools/Installer/Analyzer/Rules.csproj.txt
-- Tools/Installer/Assist.ps1 #7fed50739654
+- Tools/Installer/Assist.ps1 #0b4dc055308f
+- Tools/Installer/Context.ps1 #b0c521b24eee
 - Tools/Installer/Editor/AgentCatalog.cs #faff023a8784 Hub AgentFile AgentCatalog
 - Tools/Installer/Editor/AgentInstaller.cs #8261ed1c8c49 Hub AgentPlan Apply PreviewAgents
 - Tools/Installer/Editor/AgentPanel.cs #af46011ec173 Draw
@@ -42,14 +43,15 @@ Dùng Impact.ps1 hoặc Module Dashboard để tra assembly phụ thuộc và te
 - Tools/Installer/Editor/Documentation.cs #18173ee7eace Hub MergeRules Documents CheckUnchanged
 - Tools/Installer/Editor/EditorRules.cs #96714b8ab4b0 Hub MergeEditorConfig
 - Tools/Installer/Editor/FrameWork.Installer.Editor.asmdef #519c4cda8bd8
-- Tools/Installer/Editor/FrameworkKnowledge.cs #4a9c5c0fee90 FrameworkKnowledge Owned Build Match Find
+- Tools/Installer/Editor/FrameworkKnowledge.cs #6a8304dd710e FrameworkKnowledge Owned Build Match SkillRows SkillEnabled Skills Find
 - Tools/Installer/Editor/GameConfigValidator.cs #a7a20a2cc1dd GameConfigValidator ValidateFiles OnPreprocessBuild
 - Tools/Installer/Editor/GameDataWindow.cs #7e0e70dce433 GameDataWindow Open
 - Tools/Installer/Editor/GameGenerator.cs #c8f7bcb28f38 GameGenerator Preview Generate GameGeneratorWindow Open
 - Tools/Installer/Editor/GameTable.cs #2afd321405f4 GameTable Row Parse Csv Validate GenerateIds Diff
+- Tools/Installer/Editor/GenrePresets.cs #d6069ac34c78 GameGenrePresetId GameGenrePreset GenrePresets Get
 - Tools/Installer/Editor/Health.cs #e362e8d61d08 Hub Fix ToString Repairs RewardIssues Health
 - Tools/Installer/Editor/Hub.cs #b5b3a9ce184e Hub Catalog
-- Tools/Installer/Editor/HubWindow.cs #d9c17edde980 HubWindow Open
+- Tools/Installer/Editor/HubWindow.cs #6f5f77c75109 HubWindow Open
 - Tools/Installer/Editor/InstallerWindow.cs #47ec0610a5cf InstallerWindow Configure
 - Tools/Installer/Editor/KnowledgeHints.txt
 - Tools/Installer/Editor/KnowledgeUpdater.cs #1bbf6911ccd2
@@ -57,28 +59,33 @@ Dùng Impact.ps1 hoặc Module Dashboard để tra assembly phụ thuộc và te
 - Tools/Installer/Editor/ModuleDashboard.cs #eedf822a199d ModuleDashboard Preview Blockers Open
 - Tools/Installer/Editor/ProductionWorkflow.cs #2fcf9a3394e0 ProductionWorkflow Select Gates Evaluate Report
 - Tools/Installer/Editor/ProjectScanner.cs #29bbc58206ef Hub Scan Components
-- Tools/Installer/Editor/Recipes.cs #1bed4a53e814 Hub
+- Tools/Installer/Editor/Recipes.cs #d6315d75d82e Hub
 - Tools/Installer/Editor/ReleaseCheck.cs #2d64a4264ffd ReleaseCheck Inspect Run OnPostprocessBuild
 - Tools/Installer/Editor/ReuseResolver.cs #539d4265cdf3 Hub Entry Decide Plan
 - Tools/Installer/Editor/ScriptTemplates.cs #97c95b4a53ab Hub ScriptKind Template CreateScript
 - Tools/Installer/Editor/Setup.cs #139944ff94ff Hub Apply
+- Tools/Installer/Editor/SkillPanel.cs #ef9c313e9515 Draw
+- Tools/Installer/Editor/UnitySkills.txt
 - Tools/Installer/Impact.ps1 #98e906023761
-- Tools/Installer/Knowledge.ps1 #272d46ed2cee
-- Tools/Installer/Modules.json #ebfaec7e4ecd
+- Tools/Installer/Knowledge.ps1 #c01de842f05d
+- Tools/Installer/Modules.json #29dc49833541
 - Tools/Installer/NativeExamples.cs.txt
+- Tools/Installer/Report.ps1 #21f3cb88d691
 - Tools/Installer/Tests/AgentTests.cs #21c9e35cc37c
 - Tools/Installer/Tests/CodingTests.cs #e1fc18495e1b
+- Tools/Installer/Tests/ContextTests.ps1 #25e697261f39
 - Tools/Installer/Tests/DependencyGraphTests.cs #f4bf9501cc34
 - Tools/Installer/Tests/DevelopmentTests.cs #95bcf5e464bb
 - Tools/Installer/Tests/FrameWork.Installer.Editor.Tests.asmdef #8c131e70c546
 - Tools/Installer/Tests/GameTableTests.cs #3138886f8ff9
 - Tools/Installer/Tests/GeneratorTests.cs #8f6f0cbc07fe
 - Tools/Installer/Tests/HubTests.cs #3f50fb4f0fbb
-- Tools/Installer/Tests/KnowledgeTests.cs #0c2cc76d8e8e
+- Tools/Installer/Tests/KnowledgeTests.cs #0d33a613a428
 - Tools/Installer/Tests/ReleaseTests.cs #402a21f3f46a
-- Tools/Installer/Tests/WorkflowTests.cs #a61a0e0ff21f
-- Tools/Installer/Verify.ps1 #5911561f2791
-- Tools/Installer/Workflow.ps1 #894e802b84cf
+- Tools/Installer/Tests/UnitySkills.ps1 #af7dc42ffb7a
+- Tools/Installer/Tests/WorkflowTests.cs #59414646aa7e
+- Tools/Installer/Verify.ps1 #ba88976ffcf2
+- Tools/Installer/Workflow.ps1 #76e2d45aeb72
 
 ## Test nhắc tên kiểu
 - Tests/Runtime/ShopProgressionTests.cs

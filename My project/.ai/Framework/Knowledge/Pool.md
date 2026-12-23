@@ -1,4 +1,4 @@
-<!-- FrameWork Knowledge v1 2bca1310d528b1013a7fef3cc423752b1014e8e578345b0c0b21e6866259f777 -->
+<!-- FrameWork Knowledge v1 f37bc8975af226e5488d11929fbf023cf9270f34c9e2a82b303d8e8b16583ad8 -->
 # Pool
 
 PoolManager.CreatePreplaced dùng slot sẵn có. Xử lý hết slot, dọn callback trước khi PoolItem.ReturnToPool.
@@ -10,7 +10,7 @@ PoolManager.CreatePreplaced dùng slot sẵn có. Xử lý hết slot, dọn cal
 - Pool/README.md
 
 ## API contracts
-- @PoolManager|pool,pooling,tái sử dụng,dùng lại,trả về kho,dùng lại đạn,tái dùng,thu hồi đạn,tái chế,thu hồi đối tượng,trả lại,không tạo mới,trả đạn,tạo sẵn,không instantiate,đạn bay,viên đạn,đối tượng có sẵn,thuê lại,enemy pool manager|Chọn CreatePreplaced cho slot sẵn có. Kiểm tra hết slot.
+- @PoolManager|lấy ra dùng tiếp,dùng lại lần sau,tái dùng đối tượng,thu hồi để dùng lại,pool,pooling,tái sử dụng,dùng lại,trả về kho,dùng lại đạn,tái dùng,thu hồi đạn,tái chế,thu hồi đối tượng,trả lại,không tạo mới,trả đạn,~tạo sẵn,không instantiate,đạn bay,~viên đạn,đối tượng có sẵn,thuê lại,enemy pool manager|Chọn CreatePreplaced cho slot sẵn có. Kiểm tra hết slot.
 - @PoolItem|trả về pool,trả pool,tự trả,tự thu hồi,đạn hết hạn|Hủy lịch cũ khi đổi chủ.
 
 ## Test nhắc tên kiểu

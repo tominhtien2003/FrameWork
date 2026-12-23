@@ -13,7 +13,10 @@
         "Identity",
         "Timing",
         "Async",
-        "Commands"
+        "Commands",
+        "Contracts",
+        "GameFlow",
+        "Input"
       ],
       "assembly": "FrameWork.Core"
     },

@@ -1,0 +1,12 @@
+[
+  {"task":"Ghim mũi tên sát viền màn hình hướng về đồng đội ở xa.","expected":["ArrowIndicator"]},
+  {"task":"Đứng cạnh hòm thì hiện nút mở hòm ngay phía trên nó.","expected":["Indicator"]},
+  {"task":"Cho người chơi tạm dừng ván rồi tiếp tục từ đúng trạng thái đang chơi.","expected":["GameFlow"]},
+  {"task":"Kẻ địch có trạng thái chiến đấu gồm hai trạng thái con là áp sát và vung kiếm.","expected":["HFSM"]},
+  {"task":"Trong trình soạn thảo Unity, liệt kê các cảnh đang tham chiếu bức ảnh này.","expected":["Tools.ReferenceFinder"]},
+  {"task":"Trong cửa sổ cảnh của Unity, tô màu các khối va chạm vô hình.","expected":["Tools.SceneDiagnostics"]},
+  {"task":"Cho nhân vật lao nhanh về phía trước rồi dừng ngay trước vật cản.","expected":["Movement"]},
+  {"task":"Ghép chớp sáng và tiếng va đập thành một phản hồi khi đỡ đòn.","expected":["Feedback"]},
+  {"task":"Tính số giờ người chơi ngoại tuyến kể từ lần thoát gần nhất.","expected":["GameTime"]},
+  {"task":"Khóa kỹ năng bắn cung trong năm giây sau mỗi lần sử dụng.","expected":["Timing"]}
+]

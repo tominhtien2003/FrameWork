@@ -6,6 +6,7 @@ param(
     [string]$ProposedType,
     [string[]]$Intent = @(),
     [hashtable]$IntentByTask = @{},
+    [ValidateSet('Summary','Compact','Full')][string]$Detail='Compact',
     [switch]$Json,
     [switch]$Map
 )
@@ -39,16 +40,22 @@ foreach ($line in Get-Content -LiteralPath "$knowledge/INDEX.md") {
     $file = $file.Trim()
     $card = Get-Content -LiteralPath "$knowledge/$file"
     $contracts = @{}
+    $sources = [Collections.Generic.Dictionary[string,string]]::new([StringComparer]::Ordinal)
     foreach ($row in $card) {
+        if ($row -cmatch '^- (.+\.cs) #[0-9a-f]{12} (.+)$') {
+            $sourcePath = $Matches[1]
+            foreach ($symbol in $Matches[2].Split(' ')) {
+                [void]$sources.TryAdd($symbol,$sourcePath)
+            }
+        }
         if ($row.StartsWith('- @')) {
             $type,$terms,$rule = $row.Substring(3).Split('|')
             $contracts[$type]=@{terms=$terms; rule=$rule}
         }
     }
     $apis = foreach ($type in $names.Trim().Split(',', [StringSplitOptions]::RemoveEmptyEntries)) {
-        $decl = $card | Where-Object {$_ -match '^- .+\.cs #[0-9a-f]{12} ' -and $_.Split(' ') -ccontains $type} | Select-Object -First 1
-        if (!$decl) { continue }
-        $path = ($decl.Substring(2) -split ' #[0-9a-f]{12} ')[0]
+        if (!$sources.ContainsKey($type)) { continue }
+        $path = $sources[$type]
         $contract = $contracts[$type]
         [pscustomobject]@{type=$type; source=$path; terms=$contract.terms; constraint=$contract.rule}
     }
@@ -63,6 +70,7 @@ if ($Map) {
 }
 if (!$Task.Count) {throw 'Supply a task or use -Map.'}
 $impact = if ($Paths.Count) { & "$PSScriptRoot/Impact.ps1" -Paths $Paths }
+$guards = [Collections.Generic.Dictionary[string,string]]::new([StringComparer]::Ordinal)
 foreach ($query in $Task) {
     # Agent-proposed public types are candidates, never evidence. Do not trust unavailable or ambiguous names.
     $requested = if ($IntentByTask.ContainsKey($query)) { $IntentByTask[$query] } else { $Intent }
@@ -89,7 +97,10 @@ foreach ($query in $Task) {
         $choices = @(foreach ($item in $best) {
             if (!$item.score -and ($best[0].score -or $best.Count -gt 1)) {continue}
             $a=$item.api
-            $guard=Get-Content -LiteralPath "$fw/$($a.source)" -First 1
+            if (!$guards.ContainsKey($a.source)) {
+                $guards[$a.source] = Get-Content -LiteralPath "$fw/$($a.source)" -First 1
+            }
+            $guard=$guards[$a.source]
             $example = $examples | Where-Object { $_.Matches[0].Groups[1].Value.Split('_') -ccontains $a.type } | Select-Object -First 1
             [ordered]@{example=$(if($example){"Tools/Installer/NativeExamples.cs.txt:$($example.LineNumber)"}); type=$a.type; source=$a.source; contract=$a.constraint; match=$(if ($a.type -cin $resolved){'agent'}elseif ($item.score){'intent'}else{'module'});
                 requires=$(if($guard -match '^#if (.+)'){$Matches[1]}elseif($a.source -match '/Editor/'){'Editor'}else{''})}
@@ -112,19 +123,44 @@ foreach ($query in $Task) {
     $decision = if ($conflict) {'CONFLICT'} elseif ($reuse.Count) {'REVIEW_GAME'} elseif ($pages.Count) {'REVIEW_FRAMEWORK'} else {'UNMAPPED'}
     $result = [pscustomobject]@{task=$query; level=$level; reuse=$decision; unresolved=$unknown; game=$reuse; modules=@($suggestions); impact=$impact;
         gate='WAIT'; next=$(if ($conflict){'Inspect existing type before adding code.'}elseif (!$pages.Count){'Search game and source. Do not assume support.'}else{'Check signatures and defines, run related tests, review failure paths.'})}
+    $skills = [FrameWork.Installer.FrameworkKnowledge]::Skills($PSScriptRoot,$project,$query)
+    $result | Add-Member NoteProperty skills $skills
     if ($Json) { $result | ConvertTo-Json -Compress -Depth 9 }
     else {
         "$level | $decision | WAIT"
+        if ($Detail -eq 'Summary' -and $level -ne 'Production' -and !$unknown.Count -and $decision -eq 'REVIEW_FRAMEWORK') {
+            foreach ($m in $suggestions) {
+                $names = @(foreach ($api in $m.api) {
+                    if ($api.requires) { "$($api.type) [$($api.requires)]" } else { $api.type }
+                })
+                (@($m.module) + $names) -join ' '
+            }
+            $impact
+            continue
+        }
+        $skills
         if ($unknown.Count) { "Unresolved: $unknown. Inspect the installed sources." }
         $reuse
+        $shown = [Collections.Generic.HashSet[string]]::new()
         foreach ($m in $suggestions) {
-            "$knowledge/$($m.page)"
+            if ($Detail -eq 'Compact' -and $level -ne 'Production') {
+                $m.module
+                foreach ($api in $m.api) {
+                    $label = if ([IO.Path]::GetFileNameWithoutExtension($api.source) -cne $api.type) { $api.type }
+                    @($label,$api.source,$api.requires,$api.contract).Where({$_}) -join ' '
+                }
+                if (!$m.api.Count) { $m.guidance }
+                continue
+            }
+            ".ai/Framework/Knowledge/$($m.page)"
             foreach ($api in $m.api) { "  $($api.type) [$($api.match)] $($api.source) $($api.requires) $($api.contract) $($api.example)" }
             if (!$m.api.Count) { $m.guidance }
-            $m.prefab
-            $m.testCandidates
+            foreach ($path in $m.prefab) { if ($shown.Add($path)) { $path } }
+            foreach ($path in $m.testCandidates) {
+                if ($shown.Add($path)) { $path; break }
+            }
         }
         $impact
-        $result.next
+        if ($decision -ne 'REVIEW_FRAMEWORK') { $result.next }
     }
 }

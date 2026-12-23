@@ -1,4 +1,4 @@
-<!-- FrameWork Knowledge v1 6ea7f5141348dc97e3f74add654ff78eacd1e14702c1ee525ff1740aa9a8645f -->
+<!-- FrameWork Knowledge v1 d2d1c6bae293dab81634dd29f9a75194c050b4bd3b97381704a22822bec37b2a -->
 # Tests
 
 Tra HubScopeTests và RewardSafetyTests theo rủi ro. Xác minh đúng assembly và phân biệt đọc test với chạy test.
@@ -14,6 +14,7 @@ Tra HubScopeTests và RewardSafetyTests theo rủi ro. Xác minh đúng assembly
 - Tests/Runtime/AuthoredPoolTests.cs #4c96f10a8ec0
 - Tests/Runtime/BalanceTests.cs #04dc239d9ed8
 - Tests/Runtime/CombatInteractionTests.cs #a1acde78aeb6
+- Tests/Runtime/CoreBaseStage1Tests.cs #01cc8b854918
 - Tests/Runtime/CyclicReferenceProbe.cs #59e4a2188417
 - Tests/Runtime/DeviceBenchmarkTests.cs #a27c6ec22b30
 - Tests/Runtime/FactoryActorTests.cs #a2c246f97068
@@ -21,6 +22,7 @@ Tra HubScopeTests và RewardSafetyTests theo rủi ro. Xác minh đúng assembly
 - Tests/Runtime/FrameWork.Runtime.Tests.asmdef #a326a9222045
 - Tests/Runtime/FrameworkFeatureTests.cs #e5f3f9b3ae4f
 - Tests/Runtime/GameSystemsTests.cs #24b320d20d43
+- Tests/Runtime/GameplayStage2Tests.cs #4ee68a4df93f
 - Tests/Runtime/HubScopeTests.cs #9c2423fc80f0
 - Tests/Runtime/IndicatorExtensionTests.cs #0bd55e84c5cb
 - Tests/Runtime/IndicatorPerformanceTests.cs #38957da74584

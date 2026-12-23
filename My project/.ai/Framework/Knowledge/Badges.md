@@ -1,4 +1,4 @@
-<!-- FrameWork Knowledge v1 a4aa389294a66a2af48a5f5c1f8da18c98dd2ed38244c58c26ece60e2673f1c6 -->
+<!-- FrameWork Knowledge v1 4a0bb98a2b8693f5f88d6d75234c2f86085c1dfc81dbfc307b7aaced4d62f6c2 -->
 # Badges
 
 Đối chiếu khóa BadgeCatalog trước khi dùng Badge.SetCount. Tránh giữ số đếm cũ khi chuyển profile.
@@ -16,7 +16,7 @@
 - Badges/Resources/BadgeCatalog.asset
 
 ## API contracts
-- @BadgeService|chấm tròn,dấu chấm đỏ,dấu chấm,chấm nhỏ,dấu đỏ,chấm thông báo,báo đỏ,badge|Kiểm tra trạng thái khi hết mục có thể nhận.
+- @BadgeService|dấu báo,chưa xem,chưa đọc,dấu nhắc,chấm tròn,dấu chấm đỏ,dấu chấm,chấm nhỏ,dấu đỏ,chấm thông báo,báo đỏ,badge|Kiểm tra trạng thái khi hết mục có thể nhận.
 
 ## Test nhắc tên kiểu
 - Tests/Runtime/FeatureViewTests.cs

@@ -20,7 +20,22 @@ sealed class GameRules : DiagnosticAnalyzer
     static readonly DiagnosticDescriptor Field = Rule("FW003","Check field naming: {0}",DiagnosticSeverity.Info);
     static readonly DiagnosticDescriptor Prefix = Rule("FW004","Missing class prefix: {0}",DiagnosticSeverity.Info);
     static readonly DiagnosticDescriptor Wait = Rule("FW005","Review possible blocking wait: {0}");
-    public override ImmutableArray<DiagnosticDescriptor> SupportedDiagnostics => [Scan,Async,Field,Prefix,Wait];
+    static readonly DiagnosticDescriptor Reuse = Rule("FW006","Check FrameWork before creating custom service/manager: {0}",DiagnosticSeverity.Info);
+    static readonly DiagnosticDescriptor HotAlloc = Rule("FW007","Avoid allocation inside frame callback: {0}");
+    public override ImmutableArray<DiagnosticDescriptor> SupportedDiagnostics => [Scan,Async,Field,Prefix,Wait,Reuse,HotAlloc];
+
+    static bool LooksLikeDuplicateService(string typeName)
+    {
+        return typeName.EndsWith("PoolManager", StringComparison.Ordinal)
+            || typeName.EndsWith("ObjectPool", StringComparison.Ordinal)
+            || typeName.EndsWith("SaveManager", StringComparison.Ordinal)
+            || typeName.EndsWith("TimerManager", StringComparison.Ordinal)
+            || typeName.EndsWith("AudioManager", StringComparison.Ordinal)
+            || typeName.EndsWith("GameFlowManager", StringComparison.Ordinal)
+            || typeName.EndsWith("InputManager", StringComparison.Ordinal)
+            || typeName.EndsWith("WalletManager", StringComparison.Ordinal)
+            || typeName.EndsWith("InventoryManager", StringComparison.Ordinal);
+    }
 
     public override void Initialize(AnalysisContext ctx)
     {
@@ -32,8 +47,14 @@ sealed class GameRules : DiagnosticAnalyzer
                 context.ReportDiagnostic(Diagnostic.Create(rule,token.GetLocation(),token.ValueText));
             foreach (var node in context.Tree.GetRoot(context.CancellationToken).DescendantNodes())
             {
-                if (node is ClassDeclarationSyntax cls && !cls.Identifier.ValueText.StartsWith(Options.prefix,StringComparison.Ordinal))
-                    Report(Prefix,cls.Identifier);
+                if (node is ClassDeclarationSyntax cls)
+                {
+                    var className = cls.Identifier.ValueText;
+                    if (!className.StartsWith(Options.prefix,StringComparison.Ordinal))
+                        Report(Prefix,cls.Identifier);
+                    if (LooksLikeDuplicateService(className))
+                        Report(Reuse,cls.Identifier);
+                }
                 if (node is FieldDeclarationSyntax f && f.Parent is ClassDeclarationSyntax &&
                     !f.Modifiers.Any(m => m.IsKind(SyntaxKind.ConstKeyword) || m.IsKind(SyntaxKind.PublicKeyword) ||
                         m.IsKind(SyntaxKind.ProtectedKeyword) || m.IsKind(SyntaxKind.InternalKeyword) || m.IsKind(SyntaxKind.StaticKeyword)))
@@ -50,6 +71,19 @@ sealed class GameRules : DiagnosticAnalyzer
                 }
                 if (node is MethodDeclarationSyntax m && Options.asyncSafety && m.Modifiers.Any(SyntaxKind.AsyncKeyword)
                     && m.ReturnType.GetFirstToken().IsKind(SyntaxKind.VoidKeyword)) Report(Async,m.Identifier);
+                if (Options.performance && node is ObjectCreationExpressionSyntax creation)
+                {
+                    var hostMethod = creation.Ancestors().OfType<MethodDeclarationSyntax>().FirstOrDefault();
+                    if (hostMethod != null && hostMethod.Identifier.ValueText is ("Update" or "LateUpdate" or "FixedUpdate")
+                        && !creation.Ancestors().Any(a => a is AnonymousFunctionExpressionSyntax or LocalFunctionStatementSyntax))
+                    {
+                        var typeText = creation.Type.ToString();
+                        if (typeText.StartsWith("List<", StringComparison.Ordinal)
+                            || typeText.StartsWith("Dictionary<", StringComparison.Ordinal)
+                            || typeText.StartsWith("HashSet<", StringComparison.Ordinal))
+                            Report(HotAlloc, creation.Type.GetFirstToken());
+                    }
+                }
                 if (node is not InvocationExpressionSyntax call) continue;
                 var name = call.Expression switch
                 {
@@ -64,7 +98,9 @@ sealed class GameRules : DiagnosticAnalyzer
                 if (Options.asyncSafety && id == "Wait") Report(Wait,name.Identifier);
                 if (Options.performance && method.Identifier.ValueText is ("Update" or "LateUpdate" or "FixedUpdate")
                     && id is ("FindObjectsByType" or "FindObjectsOfType" or "FindObjectOfType" or "FindFirstObjectByType"
-                        or "GetComponent" or "Instantiate" or "Destroy" or "ToList" or "ToArray"))
+                        or "Find" or "SendMessage" or "Load"
+                        or "GetComponent" or "GetComponentInChildren" or "GetComponentInParent"
+                        or "Instantiate" or "Destroy" or "ToList" or "ToArray"))
                     Report(Scan,name.Identifier);
             }
         });

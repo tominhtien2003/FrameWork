@@ -1,4 +1,4 @@
-<!-- FrameWork Knowledge v1 234ef7f7eeb359f96a6faee29020ffd1d9bcad5a5b48865a0ca204ab4a3e6182 -->
+<!-- FrameWork Knowledge v1 98b4424ad1a2e7f7310cad672660fd4e091f919403bc1d4cc041e1bdf0a57511 -->
 # HFSM
 
 Dùng Hfsm.AddTransition với guard phù hợp và EnableHistory để truy vết. Kiểm tra trạng thái đầu khi tái sử dụng bot.
@@ -12,7 +12,7 @@ Dùng Hfsm.AddTransition với guard phù hợp và EnableHistory để truy v�
 - HFSM/Unity/BotTickManager.cs #3760794da5ee BotTickManager
 
 ## API contracts
-- @Hfsm|chuyển từ,cảnh giác,mất dấu,đổi pha,chuyển pha,chuyển trạng thái,thay đổi hành vi,hành vi,đứng yên sang,idle,state,phân cấp,hfsm,đuổi đánh|Chọn trạng thái đầu và guard trước khi chạy.
+- @Hfsm|~chuyển từ,cảnh giác,mất dấu,đổi pha,chuyển pha,chuyển trạng thái,thay đổi hành vi,hành vi,đứng yên sang,idle,state,phân cấp,hfsm,đuổi đánh,trạng thái cha,trạng thái con,trạng thái chiến đấu,về trạng thái,trạng thái phân cấp|Chọn trạng thái đầu và guard trước khi chạy.
 
 ## Test nhắc tên kiểu
 - Tests/Editor/FrameworkInspectorTests.cs

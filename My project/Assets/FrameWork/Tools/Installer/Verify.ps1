@@ -6,7 +6,8 @@ param(
     [Parameter(Mandatory)][string[]]$RequiredTests,
     [hashtable]$Evidence = @{},
     [string[]]$Paths = @(),
-    [switch]$Production
+    [switch]$Production,
+    [ValidateRange(1,3)][int]$LoopRound
 )
 $ErrorActionPreference='Stop'
 $project = (Resolve-Path "$PSScriptRoot/../../../..").Path
@@ -29,7 +30,14 @@ foreach ($arg in @('-batchmode','-nographics','-projectPath',$project,'-runTests
 }
 $p = [Diagnostics.Process]::Start($start)
 $p.WaitForExit()
-if ($p.ExitCode -ne 0) {throw "FAIL: Unity exit $($p.ExitCode). Inspect $folder/unity.log before retrying."}
+$options = @{}
+if ($LoopRound) { $options.LoopRound = $LoopRound }
+if ($p.ExitCode -ne 0) {
+    $failure = $Evidence.Clone()
+    $failure.Test = "FAIL: Unity exit $($p.ExitCode). Inspect $folder/unity.log"
+    & "$PSScriptRoot/Workflow.ps1" -Task $Task -Paths $Paths -Production:$Production -Evidence $failure @options
+    throw $failure.Test
+}
 if (!(Test-Path -LiteralPath $xml)) {throw "WAIT: no NUnit report. Check com.unity.test-framework and $folder/unity.log"}
 "Evidence: $xml"
-& "$PSScriptRoot/Workflow.ps1" -Task $Task -Paths $Paths -Production:$Production -Evidence $Evidence -TestResults $xml -RequiredTests $RequiredTests -StartedUtc $started
+& "$PSScriptRoot/Workflow.ps1" -Task $Task -Paths $Paths -Production:$Production -Evidence $Evidence -TestResults $xml -RequiredTests $RequiredTests -StartedUtc $started @options

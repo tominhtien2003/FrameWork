@@ -203,28 +203,135 @@ namespace FrameWork.Installer
         }
 
         public static int Match(string task, string terms)
+            => Score(task, terms, null, out _);
+
+        static int Score(string task, string terms, HashSet<string> evidence, out bool pairedHit)
         {
             bool fold = task.All(c => c < 128);
             string query = Normalize(task, fold);
             string compact = Normalize(task.ToLowerInvariant(), fold);
+            // A paired alias requires both concepts in one clause, in either order.
+            // Keep literal matching for ordinary terms and never interpret catalog text as regex.
+            int paired = 0;
+            if (terms.Contains(" & "))
+            {
+                var aliases = terms.Split(',');
+                var clauses = Regex.Split(task, @"[.!?;\r\n/]+").Select(s => Normalize(s, fold)).ToArray();
+                foreach (string alias in aliases.Where(a => a.Contains(" & ")))
+                {
+                    var parts = alias.Split(new[] { " & " }, StringSplitOptions.None).Select(x => Normalize(x, fold)).ToArray();
+                    if (parts.Length == 2 && parts.All(x => x.Length > 2) &&
+                        clauses.Any(c => c.Contains(parts[0]) && c.Contains(parts[1])))
+                        paired = Math.Max(paired, (parts[0].Length + parts[1].Length - 1) * 4);
+                }
+                terms = string.Join(",", aliases.Where(a => !a.Contains(" & ")));
+            }
             var hits = terms.Split(',').SelectMany(term => new[] { Normalize(term, fold), Normalize(term.ToLowerInvariant(), fold) }).Distinct()
                 .Where(t => t.Length > 2 && (query.Contains(t) || compact.Contains(t))).OrderByDescending(t => t.Length).ToArray();
-            if (hits.Length == 0) return 0;
-            return hits[0].Length * 4 + Math.Min(12, hits.Count(t => !hits[0].Contains(t)) * 4);
+            pairedHit = paired > 0;
+            evidence?.UnionWith(hits);
+            if (hits.Length == 0) return paired;
+            return Math.Max(paired, hits[0].Length * 4 + Math.Min(12, hits.Count(t => !hits[0].Contains(t)) * 4));
+        }
+
+        public const string SkillSettings = "ProjectSettings/FrameWorkSkills.txt";
+
+        public static string[][] SkillRows(string installer)
+        {
+            string file = Path.Combine(installer, "Editor/UnitySkills.txt");
+            if (!File.Exists(file)) return Array.Empty<string[]>();
+            var rows = File.ReadLines(file).Where(l => l.Length > 0 && !l.StartsWith("#"))
+                .Select(l => l.Split('|')).ToArray();
+            if (rows.Any(r => r.Length != 4 || r.Any(string.IsNullOrWhiteSpace)) ||
+                rows.GroupBy(r => r[0]).Any(g => g.Count() > 1))
+                throw new InvalidDataException("Invalid or duplicate Unity skill");
+            return rows;
+        }
+
+        public static bool SkillEnabled(string id, string[] settings)
+        {
+            string entry = settings.LastOrDefault(s => s == "+" + id || s == "-" + id);
+            return entry != null ? entry[0] == '+' : id != "unity-input-system" && id != "unity-tilemap-2d";
+        }
+
+        public static string[] Skills(string installer, string project, string task)
+        {
+            if (string.IsNullOrWhiteSpace(task)) return Array.Empty<string>();
+            string path = Path.Combine(project, SkillSettings);
+            var settings = File.Exists(path) ? File.ReadAllLines(path) : Array.Empty<string>();
+            return SkillRows(installer).Where(r => SkillEnabled(r[0], settings))
+                .Select(r => new { row = r, score = Match(task, r[0] + "," + r[2]) })
+                .Where(x => x.score > 0).OrderByDescending(x => x.score).Take(3)
+                .Select(x => x.row[0] + ": " + x.row[3]).ToArray();
         }
 
         public static string[] Find(string outputDir, string task)
         {
             string file = Path.Combine(outputDir, "INDEX.md");
             if (!File.Exists(file) || string.IsNullOrWhiteSpace(task)) return Array.Empty<string>();
-            return File.ReadLines(file).Where(l => l.StartsWith("- ", StringComparison.Ordinal))
+            var pages = File.ReadLines(file).Where(l => l.StartsWith("- ", StringComparison.Ordinal))
                 .Select(l => l.Substring(2).Split('|'))
                 .Where(p => p.Length == 3 && Path.GetFileName(p[0].Trim()) == p[0].Trim() &&
                     !p[0].Contains("\\") && p[0].Trim().EndsWith(".md", StringComparison.Ordinal))
-                .Select(p => new { File = p[0].Trim(), Score = Match(task,
-                    p[1] + "," + p[2] + "," + Path.GetFileNameWithoutExtension(p[0].Trim())) })
-                .Where(m => m.Score > 0).OrderByDescending(m => m.Score).ThenBy(m => m.File, StringComparer.Ordinal)
-                .Take(4).Select(m => m.File).ToArray();
+                .Select(p =>
+                {
+                    string page = p[0].Trim();
+                    string module = Path.GetFileNameWithoutExtension(page);
+                    var terms = p[1].Trim().Split(',');
+                    // A module name can also be a generic context word, e.g. Editor.
+                    if (!terms.Contains("~" + module, StringComparer.OrdinalIgnoreCase))
+                        terms = terms.Append(module).ToArray();
+                    return new { File = page, Terms = terms, Types = p[2].Trim() };
+                })
+                .ToArray();
+            // Consume known symbols as a unit. A word inside Type.Member is not a separate intent.
+            var byType = pages.SelectMany(p => p.Types.Split(',').Select(type => new { type, p.File }))
+                .ToLookup(x => x.type, x => x.File, StringComparer.Ordinal);
+            var owners = new List<string>();
+            string prose = Regex.Replace(task, @"\b([A-Z][A-Za-z0-9_]*)(?:\.[A-Za-z_]\w*)*\b", m =>
+            {
+                string type = m.Groups[1].Value;
+                if (!byType.Contains(type)) return m.Value;
+                foreach (string owner in byType[type])
+                    if (!owners.Contains(owner)) owners.Add(owner);
+                return " ";
+            });
+            if (owners.Count >= 4 || string.IsNullOrWhiteSpace(prose)) return owners.Take(4).ToArray();
+
+            // Generalize quantities for action patterns while retaining the original query for literal aliases.
+            string quantities = Regex.Replace(prose, @"\b(?:\d+(?:[.,]\d+)?|một|hai|ba|bốn|năm|sáu|bảy|tám|chín|mười)\b",
+                "n", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+            string query = quantities == prose ? prose : prose + " / " + quantities;
+            // ~ marks context words. Use them only when no explicit action, module or type matched.
+            foreach (bool fallback in new[] { false, true })
+            {
+                var matches = pages.Select(p =>
+                {
+                    var hits = new HashSet<string>(StringComparer.Ordinal);
+                    var terms = p.Terms.Where(t => t.StartsWith("~", StringComparison.Ordinal) == fallback);
+                    int score = Score(query, string.Join(",", terms) + (fallback ? "" : "," + p.Types), hits, out bool paired);
+                    return new { p.File, Score = score, Hits = hits, Paired = paired };
+                })
+                    .Where(m => m.Score > 0).OrderByDescending(m => m.Score).ThenBy(m => m.File, StringComparer.Ordinal)
+                    .ToArray();
+                if (matches.Length == 0 && owners.Count == 0) continue;
+                // Context alone suggests the best fallback, not every incidental noun.
+                if (fallback) return matches.Where(m => m.Score == matches[0].Score).Take(4).Select(m => m.File).ToArray();
+                bool fold = query.All(c => c < 128);
+                string normalized = Normalize(query, fold);
+                var phrases = matches.SelectMany(m => m.Hits).Distinct().ToArray();
+                bool Independent(string hit)
+                {
+                    string rest = normalized;
+                    foreach (string longer in phrases)
+                        if (longer.Length > hit.Length && longer.Contains(hit))
+                            rest = rest.Replace(longer, " ");
+                    return rest.Contains(hit) || !normalized.Contains(hit);
+                }
+                return owners.Concat(matches.Where(m => !owners.Contains(m.File) &&
+                    (m.Paired || m.Hits.Any(Independent))).Select(m => m.File)).Take(4).ToArray();
+            }
+            return Array.Empty<string>();
         }
     }
 }

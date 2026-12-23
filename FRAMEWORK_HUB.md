@@ -1,8 +1,35 @@
-# Framework Hub 2.8.0
+# Framework Hub 2.10.1
+
+## AI Skills và tra cứu module
+
+ZIP 2.10.1 giữ runtime của bản 2.8.0 và cập nhật Tools/Installer. Bộ kiểm tra gồm 120 yêu cầu tiếng Việt. Khớp chính xác khi tập module trả về bằng tập mong đợi, không thiếu hoặc thừa. Bộ 120 câu dùng 140 lượt module. Bản văn bản dùng đường dẫn tương đối từ gốc Unity, lọc đường dẫn lặp và hiện tối đa một test mới cho mỗi module. Dùng -Json khi cần danh sách đầy đủ hơn.
+
+Trong KnowledgeHints.txt và Capabilities.txt, dấu ~ đánh dấu từ chỉ bối cảnh. Find chỉ tra nhóm này khi không có hành động, module hoặc kiểu rõ ràng. Mẫu có n đại diện cho số lượng, ví dụ “chờ n giây”. Tên kiểu và phương thức đã biết được đọc liền nhau để tránh tách nhầm thành ý định khác. Nếu cần chỉ định API, dùng Assist.ps1 -Intent với tên kiểu đã cài.
+
+Mở Tools/FrameWork/Framework Hub, chọn AI Skills. Di chuột lên tên để đọc hướng dẫn. Chọn các mục cần dùng rồi bấm Áp dụng cho project. Input System và Tilemap mặc định tắt. Bật chúng khi project có đúng package và cấu hình. Hub hiển thị phiên bản Editor cùng từ khóa chung. Hai hướng dẫn cùng từ khóa vẫn có thể phục vụ hai mục đích khác nhau.
+
+Danh mục đi theo Tools/Installer khi nhập FrameWork từ mã nguồn. Chuyển tùy chọn riêng bằng Xuất cấu hình, Nhập để xem trước và Áp dụng. Hồ sơ chỉ chứa ID và trạng thái. Lưu trong ProjectSettings/FrameWorkSkills.txt để chia sẻ với nhóm. Hồ sơ sai phiên bản, ID lạ hoặc trùng bị từ chối. Đọc lại để bỏ thay đổi chưa lưu.
+
+Knowledge.ps1 giữ đầu ra đường dẫn cho script và gửi gợi ý qua luồng Information. Assist.ps1 -Json trả thêm mảng skills. Cả hai xếp hạng theo FrameworkKnowledge.Match, trả 0–3 gợi ý. Không chạy cả hai cho cùng yêu cầu. Đọc source để xác minh API.
+
+### Kiểm soát cập nhật
+
+Đã đối chiếu 9 mục Unity và 9 mục disciplines tại [bản nguồn Apache 2.0](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/tree/2edd54a2af7234030770e862b155057df79988be/skills). Editor/UnitySkills.txt chứa ghi chú viết riêng. Khi nâng phiên bản, rà diff upstream theo ID, kiểm API trên Unity đích, cập nhật ghi chú và mã commit, chạy Tests/UnitySkills.ps1 cùng WorkflowTests. Chọn Đọc lại trong Hub sau khi duyệt. Không tải hoặc thực thi script từ upstream.
+
+### Game Loop do agent điều phối
+
+Chốt hành vi và ca lỗi, tra cứu một lần, sửa và rà diff. Với gameplay chạy Verify.ps1 bằng Editor đúng phiên bản. Ví dụ từ gốc Unity để thử định tuyến trong Edit Mode
+
+```powershell
+$tools = 'Assets/FrameWork/Tools/Installer'
+& "$tools/Verify.ps1" -Unity $unityPath -Task 'test Unity skills' -Mode EditMode -LoopRound 1 -RequiredTests 'FrameWork.Installer.Tests.WorkflowTests.SkillCatalogUsesKnownAgentsAndUniqueHints'
+```
+
+Test đạt vẫn WAIT nếu thiếu bằng chứng Acceptance và Review. Với nhiều báo cáo, dùng Workflow.ps1 cùng TestResults, StartedUtc và RequiredTests đủ tên test. Thêm Risk và Regression cho Production. Ghi phép đo sau warm-up khi thay đổi hiệu năng. Khi FAIL, agent đọc lỗi đầu, sửa và chạy vòng tiếp theo. Tối đa ba vòng. Không lặp khi chưa thay đổi. WAIT cần bổ sung bằng chứng. Ghi ca còn chờ vào .ai/TASKS.md. Script không tự sửa code hoặc tự khẳng định trải nghiệm gameplay.
 
 ## Cài FrameWork và AI một lần trên Windows
 
-Gói 2.8.0 cài skill Unity vào `.agents/skills/unity-game-uiux/` trong game qua Install.cmd hoặc Setup.ps1. Giữ thư mục Skills cạnh Setup.ps1 khi giải nén. Cài lại bổ sung tệp thiếu và giữ tệp đã có. Bộ nhớ .ai/UIUX được tạo khi cần theo từng game. Import-FrameWork.ps1 riêng chỉ cài framework.
+Gói 2.10.1 cài skill Unity vào `.agents/skills/unity-game-uiux/` trong game qua Install.cmd hoặc Setup.ps1. Giữ thư mục Skills cạnh Setup.ps1 khi giải nén. Cài lại bổ sung tệp thiếu và giữ tệp đã có. Bộ nhớ .ai/UIUX được tạo khi cần theo từng game. Import-FrameWork.ps1 riêng chỉ cài framework.
 
 Giải nén ZIP ra ngoài game. Đóng Unity của project đích, chạy **Install.cmd** và nhập thư mục chứa Assets, Packages, ProjectSettings. Cần PowerShell 7 trong PATH. Mở lại Unity và phiên Codex mới tại gốc game. Không cần vào Hub để cài AI lần nữa.
 

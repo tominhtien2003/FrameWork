@@ -69,6 +69,65 @@ namespace FrameWork.Installer.Tests
         }
 
         [Test]
+        public void ContextIsFallbackAndSymbolsAreAtomic()
+        {
+            string folder = Path.Combine(source, "Display");
+            Directory.CreateDirectory(folder);
+            File.WriteAllText(Path.Combine(folder, "Panel.cs"), "public class PanelController { }");
+            WriteHints("Pool|thuê vật|Pool", "Display|~ánh sáng,glow,hiện sau n giây|Display");
+            Build();
+            string[] Find(string query) => FrameworkKnowledge.Find(output, query);
+            CollectionAssert.AreEqual(new[] { "Display.md" }, Find("ánh sáng"));
+            CollectionAssert.AreEqual(new[] { "Pool.md" }, Find("thuê vật phát ánh sáng"));
+            CollectionAssert.AreEqual(new[] { "Pool.md" }, Find("RentalService.Glow()"));
+            CollectionAssert.AreEquivalent(new[] { "Pool.md", "Display.md" }, Find("thuê vật rồi hiện sau 27 giây"));
+            CollectionAssert.AreEquivalent(new[] { "Pool.md", "Display.md" }, Find("PanelController và RentalService"));
+        }
+
+        [Test]
+        public void ContextOnlyModuleNameDoesNotOverrideAnActionOrExplicitApi()
+        {
+            string folder = Path.Combine(source, "Studio");
+            Directory.CreateDirectory(folder);
+            File.WriteAllText(Path.Combine(folder, "Layout.cs"), "public class LayoutTool { }");
+            WriteHints("Pool|thuê vật|Pool", "Studio|~studio,bố trí|Studio");
+            Build();
+            string[] Find(string query) => FrameworkKnowledge.Find(output, query);
+            CollectionAssert.AreEqual(new[] { "Studio.md" }, Find("Studio"));
+            CollectionAssert.AreEqual(new[] { "Pool.md" }, Find("thuê vật trong Studio"));
+            CollectionAssert.AreEqual(new[] { "Pool.md" }, Find("Studio RentalService.RentItem"));
+            CollectionAssert.AreEquivalent(new[] { "Pool.md", "Studio.md" }, Find("LayoutTool và thuê vật"));
+            CollectionAssert.AreEquivalent(new[] { "Pool.md", "Studio.md" }, Find("thuê vật và bố trí trong Studio"));
+        }
+
+        [Test]
+        public void PairedTermsRequireBothConceptsInOneClause()
+        {
+            const string terms = "ánh sáng & phản chiếu,glow";
+            Assert.Greater(FrameworkKnowledge.Match("phản chiếu một vùng ánh sáng", terms), 0);
+            Assert.Greater(FrameworkKnowledge.Match("anh sang dang phan chieu", terms), 0);
+            Assert.Greater(FrameworkKnowledge.Match("glow", terms), 0);
+            Assert.Zero(FrameworkKnowledge.Match("ánh sáng", terms));
+            Assert.Zero(FrameworkKnowledge.Match("ánh sáng. Không cần phản chiếu", terms));
+            Assert.Zero(FrameworkKnowledge.Match("ánh sáng phản chiếux", terms));
+        }
+
+        [Test]
+        public void SpecificPhrasesShadowOnlyEmbeddedOccurrencesAndKeepIndependentActions()
+        {
+            var folder = Path.Combine(source, "Toolshed");
+            Directory.CreateDirectory(folder);
+            File.WriteAllText(Path.Combine(folder, "Tool.cs"), "public class ToolRack { }");
+            WriteHints("Pool|thuê,~vật phẩm|Pool", "Toolshed|thuê máy,~một máy cũ|Toolshed");
+            Build();
+            string[] Find(string task) => FrameworkKnowledge.Find(output, task);
+            CollectionAssert.AreEqual(new[] { "Toolshed.md" }, Find("thuê máy"));
+            CollectionAssert.AreEquivalent(new[] { "Pool.md", "Toolshed.md" }, Find("thuê máy rồi thuê xe"));
+            CollectionAssert.AreEquivalent(new[] { "Pool.md", "Toolshed.md" }, Find("RentalService thuê máy"));
+            CollectionAssert.AreEqual(new[] { "Toolshed.md" }, Find("vật phẩm là một máy cũ"));
+        }
+
+        [Test]
         public void LookupCapsSharedKeywordAtFourPages()
         {
             var rows = new string[5];

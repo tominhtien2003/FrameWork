@@ -1,4 +1,4 @@
-<!-- FrameWork Knowledge v1 9ce7de75aab65013707e4e044809b499b1a68d4d39cfc12960b487a2ea2d2677 -->
+<!-- FrameWork Knowledge v1 d9960e89642657505f5169ecd78e9bee06a99ea1b61b55bc0074f93de5e80283 -->
 # Stats
 
 Định nghĩa khóa và giới hạn trong StatBlock trước khi SetBase. Kiểm tra modifier còn hiệu lực khi tính giá trị.
@@ -10,7 +10,7 @@
 
 ## API contracts
 - @StatBlock|thuộc tính cơ bản,tốc độ tối đa,tốc đánh,sức mạnh,tốc độ đánh,sát thương cơ bản,máu tối đa,chỉ số gốc,chỉ số nhân vật,cộng dồn,bổ trợ|Định nghĩa khóa trước SetBase.
-- @StatService|điểm tấn công,điểm cộng,chỉ số,tăng máu,cộng điểm,phần trăm|Kiểm tra thứ tự modifier, gỡ đúng nguồn.
+- @StatService|điểm tấn công,điểm cộng,chỉ số,tăng máu,cộng điểm,~phần trăm|Kiểm tra thứ tự modifier, gỡ đúng nguồn.
 
 ## Test nhắc tên kiểu
 - Tests/Runtime/GameSystemsTests.cs

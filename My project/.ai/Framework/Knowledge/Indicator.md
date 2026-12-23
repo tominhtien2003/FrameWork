@@ -1,7 +1,7 @@
-<!-- FrameWork Knowledge v1 a96f36213a95527a5e2cfb1927099a8a4c63edf4bb5abe518a4e8e5dd9664afe -->
+<!-- FrameWork Knowledge v1 8cd412083505532f46f79f8386ec5b0a64dfe93f99979dbef62617fa5fa356c6 -->
 # Indicator
 
-Kiểm tra tầm, ưu tiên và vật cản của IndicatorManager. Phân biệt Display thủ công với EnableAutomaticSelection.
+Kiểm tra tầm, ưu tiên và vật cản của IndicatorManager. Ngoài camera ẩn nút, dùng ArrowIndicator để chỉ hướng.
 
 - Indicator/Examples/Indicator Playground.unity
 - Indicator/Examples/IndicatorDemo.cs #d7a057baeb84 IndicatorDemo
@@ -25,7 +25,7 @@ Kiểm tra tầm, ưu tiên và vật cản của IndicatorManager. Phân biệt
 - Indicator/UI/red notice ad 1.png
 
 ## API contracts
-- @IndicatorTarget|hiển thị nút,nút bấm,mũi tên,chỉ hướng,ngoài khung hình,gợi ý tương tác,biểu tượng tương tác,nói chuyện,đầu npc,sau tường,giữ phím,bấm giữ,nhấn phím,giữ nút,nhấn giữ,hiện nút,tương tác gần,đến gần,tiến lại gần,đi vào vùng|Kiểm tra phạm vi và hủy giữ khi rời tầm. Xác minh riêng hành vi ngoài màn hình.
+- @IndicatorTarget|hiện lời nhắc,lời nhắc tương tác,nhắc mở rương,hiển thị nút,nút bấm,~mũi tên,~chỉ hướng,ngoài khung hình,gợi ý tương tác,biểu tượng tương tác,nói chuyện,đầu npc,~sau tường,giữ phím,bấm giữ,nhấn phím,giữ nút,nhấn giữ,hiện nút,tương tác gần,đến gần,tiến lại gần,đi vào vùng,nhắc tương tác|Rời tầm thì hủy giữ. Mũi tên ngoài camera dùng ArrowIndicator.
 
 ## Test nhắc tên kiểu
 - Tests/Runtime/FeatureViewTests.cs

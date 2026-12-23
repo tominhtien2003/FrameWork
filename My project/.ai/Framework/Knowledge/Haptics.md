@@ -1,4 +1,4 @@
-<!-- FrameWork Knowledge v1 e9d16d49364fa61adf66cb71c1614e0fe0d5505194c1b931bb9a491af9971af4 -->
+<!-- FrameWork Knowledge v1 09a4e753a6c88ba7e3899fb84ff4a196d9437d2b38c77ecb2f0d8160b20eddda -->
 # Haptics
 
 Kiểm tra bool của HapticManager.Light hoặc Heavy. Xác minh rung trên thiết bị thật.
@@ -7,4 +7,4 @@ Kiểm tra bool của HapticManager.Light hoặc Heavy. Xác minh rung trên thi
 - Haptics/HapticManager.md
 
 ## API contracts
-- @HapticManager|điện thoại rung,rung ngắn,rung dài,rung máy,rung trên điện thoại,rung tay,rung điện thoại,rung thiết bị,haptics|Kiểm tra trên thiết bị hỗ trợ.
+- @HapticManager|điện thoại rung,rung ngắn,rung dài,rung máy,rung trên điện thoại,~rung tay,rung điện thoại,rung thiết bị,haptics|Kiểm tra trên thiết bị hỗ trợ.

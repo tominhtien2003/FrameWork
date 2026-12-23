@@ -1,7 +1,7 @@
-<!-- FrameWork Knowledge v1 7eedae04df0b00ce522f6d37e4215a83903266762d273639200c66065a629d4f -->
+<!-- FrameWork Knowledge v1 7952164c8dd0ab8e037bf428ae298e59611749e870cbefdedf582fde0fb05346 -->
 # UI
 
-Tra UIManager và UIService trước khi mở UIView hoặc UIPopup. Kiểm tra transition và callback khi đóng. Khi thiết kế hoặc rà UX, dùng unity-game-uiux nếu có.
+Tra UIManager, UIService và UI/Widgets (CurrencyBarWidget, LoadingScreenWidget, SettingsPopupWidget) trước khi mở UIView hoặc UIPopup. Kiểm tra transition và callback khi đóng. Khi thiết kế hoặc rà UX, dùng unity-game-uiux nếu có.
 
 - UI/BGNotìy.png
 - UI/ButtonPrefabCustom.prefab
@@ -28,3 +28,4 @@ Tra UIManager và UIService trước khi mở UIView hoặc UIPopup. Kiểm tra 
 - UI.Setup.md
 - UI.Tools.md
 - UI.Wheel Lucky.md
+- UI.Widgets.md

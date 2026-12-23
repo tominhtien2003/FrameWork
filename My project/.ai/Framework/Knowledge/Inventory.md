@@ -1,4 +1,4 @@
-<!-- FrameWork Knowledge v1 075d9380a3e4d5305664a60ab0e0f0ff4a1bb0103aea1bc09f416f9965960843 -->
+<!-- FrameWork Knowledge v1 f9f96d69793d8e66a667d002b0d068c506e26e91b8183372eac83b5291871c50 -->
 # Inventory
 
 Tra InventoryService.ContainsDefinition và giới hạn túi trước khi cấp. Kiểm tra biên nhận khi thử lại.
@@ -8,7 +8,7 @@ Tra InventoryService.ContainsDefinition và giới hạn túi trước khi cấp
 - Inventory/README.md
 
 ## API contracts
-- @InventoryService|túi,ngăn,hết chỗ,bình thuốc,ngăn chứa,túi đồ,kho chứa,ô đồ,nhặt vật phẩm,ba lô,balo,túi đầy,kho đầy,ô trống,kho vật phẩm,xếp chồng,gộp chồng,vật phẩm,ngăn đồ,hành trang|Kiểm tra giới hạn và kết quả trước khi ghi nhận.
+- @InventoryService|túi,~ngăn,hết chỗ,bình thuốc,ngăn chứa,túi đồ,kho chứa,ô đồ,nhặt vật phẩm,ba lô,balo,túi đầy,kho đầy,ô trống,kho vật phẩm,xếp chồng,gộp chồng,~vật phẩm,ngăn đồ,hành trang,giao dịch vật phẩm,lịch sử giao dịch,biên nhận giao dịch,tra giao dịch|Kiểm tra giới hạn và kết quả trước khi ghi nhận.
 - @Equipment|khi mặc,khi tháo,mặc giáp,tháo đồ,trang bị,vũ khí|Kiểm tra slot và instance.
 
 ## Test nhắc tên kiểu

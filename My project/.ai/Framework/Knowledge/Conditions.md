@@ -1,4 +1,4 @@
-<!-- FrameWork Knowledge v1 f09305faa50cd05f0799d6491279c6a869839ae72ef510067e1408214318e1ab -->
+<!-- FrameWork Knowledge v1 b732691b2055298e31c81b630670c021336fd07e09d8af57fe0ba3a9b8a0f1ea -->
 # Conditions
 
 Gắn túi qua ConditionGate.BindInventory và cập nhật khóa qua SetValue. Kiểm tra nguồn trước khi Refresh.
@@ -8,7 +8,7 @@ Gắn túi qua ConditionGate.BindInventory và cập nhật khóa qua SetValue. 
 - Conditions/README.md
 
 ## API contracts
-- @ConditionGate|chỉ mở,đạt cấp,yêu cầu đạt,đủ điều kiện,điều kiện mở,mở khoá,yêu cầu cấp|Kiểm tra khi thiếu nguồn dữ liệu.
+- @ConditionGate|~chỉ mở,đạt cấp,yêu cầu đạt,đủ điều kiện,điều kiện mở,mở khoá,yêu cầu cấp|Kiểm tra khi thiếu nguồn dữ liệu.
 
 ## Test nhắc tên kiểu
 - Tests/Runtime/GameSystemsTests.cs

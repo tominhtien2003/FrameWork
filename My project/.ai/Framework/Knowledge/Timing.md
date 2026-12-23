@@ -1,4 +1,4 @@
-<!-- FrameWork Knowledge v1 3b1ccd3ba10dbf0f21dfcfa0c7a199e24c8b731f4f2a18687cde55fe3a53953c -->
+<!-- FrameWork Knowledge v1 94553a89e34f96b091ba41fb6542c230c5d9858e371e03b26d8dc2ce138ca8f8 -->
 # Timing
 
 Giữ TimerHandle để Cancel khi chủ sở hữu kết thúc. Chọn thời gian scaled hoặc unscaled khi dùng Cooldown.TryStart.
@@ -12,7 +12,7 @@ Giữ TimerHandle để Cancel khi chủ sở hữu kết thúc. Chọn thời g
 - Timing/TimerServiceRunner.cs #dd78307aa0a1
 
 ## API contracts
-- @TimerService|giây,thời hạn,bộ hẹn giờ,giới hạn thời gian,cứ mỗi,đếm giờ,hẹn giờ,bộ đếm,định kỳ,hủy lịch,sau vài giây,đến hạn,đếm lùi|Giữ TimerHandle và hủy khi dọn dẹp.
+- @TimerService|~giây,thời hạn,bộ hẹn giờ,giới hạn thời gian,cứ mỗi,đếm giờ,hẹn giờ,bộ đếm,định kỳ,~hủy lịch,sau vài giây,đến hạn,đếm lùi,hết hạn,hẹn sau,dừng n giây,chờ n giây,~trong n giây,sau n giây,mỗi n giây,cách nhau n giây,hết n giây,đếm ngược n giây,hủy lịch gọi,đặt bộ đếm,đặt thời gian|Giữ TimerHandle và hủy khi dọn dẹp.
 - @Cooldown|chờ trước khi,thời gian chờ,hồi chiêu,thời gian hồi,thời gian dùng lại|Chọn thời gian scaled hoặc unscaled.
 
 ## Test nhắc tên kiểu

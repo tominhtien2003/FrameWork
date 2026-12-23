@@ -11,6 +11,7 @@ namespace FrameWork.Installer
         Hub.Entry[] plan;
         int tab;
         readonly AgentPanel agents = new AgentPanel();
+        readonly SkillPanel skills = new SkillPanel();
         readonly DevelopmentPanel development = new DevelopmentPanel();
         readonly CodingPanel coding = new CodingPanel();
         string report;
@@ -33,7 +34,8 @@ namespace FrameWork.Installer
 
         void OnGUI()
         {
-            tab = GUILayout.Toolbar(tab,new[] { "Project", "Coding Rules", "AI Agents", "AI Development" });
+            tab = GUILayout.Toolbar(tab,new[] { "Project", "Coding Rules", "AI Agents", "AI Development", "AI Skills" });
+            if (tab == 4) { skills.Draw(); return; }
             if (tab == 3) { development.Draw(); return; }
             if (tab == 2) { agents.Draw(); return; }
             if (tab == 1) { coding.Draw(); return; }

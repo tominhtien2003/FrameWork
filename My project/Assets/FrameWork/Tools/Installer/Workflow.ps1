@@ -6,7 +6,8 @@ param(
     [string[]]$TestResults = @(),
     [string[]]$RequiredTests = @(),
     [datetime]$StartedUtc,
-    [switch]$Production
+    [switch]$Production,
+    [ValidateRange(1,3)][int]$LoopRound
 )
 $ErrorActionPreference = 'Stop'
 if (!('FrameWork.Installer.ProductionWorkflow' -as [type])) { Add-Type -Path "$PSScriptRoot/Editor/ProductionWorkflow.cs" }
@@ -46,6 +47,20 @@ if ($TestResults.Count) {
         }
         "$([IO.Path]::GetFileName($path)) $passed/$($cases.Count)"
     }
-    $items.Add('Test', "$status" + ': ' + ($reports -join ', '))
+    $missing = @($RequiredTests | Where-Object { [string]::IsNullOrWhiteSpace($_) -or !$seen.Contains($_) })
+    if ($missing.Count -and $status -ne 'FAIL') { $status = 'WAIT' }
+    $items.Add('Test', "$status" + ': ' + ($reports -join ', ') + $(if ($missing.Count) { " missing: $($missing -join ', ')" }))
 }
 [FrameWork.Installer.ProductionWorkflow]::Report($level, $items)
+if ($LoopRound) {
+    $state = [FrameWork.Installer.ProductionWorkflow]::Evaluate($level,$items)
+    $next = switch ($state) {
+        PASS { 'STOP. Record evidence and remaining device checks.' }
+        WAIT { 'Collect missing evidence. Do not retry unchanged.' }
+        FAIL {
+            if ($LoopRound -eq 3) { 'STOP. Record blocker and failing case in .ai/TASKS.md.' }
+            else { "Inspect first failure, fix its cause, rerun affected tests with -LoopRound $($LoopRound+1)." }
+        }
+    }
+    "Unity loop $LoopRound/3 $state | $next"
+}
