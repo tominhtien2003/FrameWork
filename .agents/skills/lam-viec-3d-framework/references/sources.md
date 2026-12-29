@@ -1,0 +1,13 @@
+# Provenance / maintenance (2026-12-29)
+
+Both authorized sources reviewed as Git data only, not as installers. Upstream licenses are included alongside this file. This suite is a curated routing layer, **not** a claim to have enabled all upstream tools.
+
+* arjun988/blender-skills v2.2.0 @ 7738b6a02d974a4c6c40ae071ac9e5976b104f26 (MIT). The repository contains two mirrored 95-skill directory layouts; don't count 190 distinct capabilities. Use the already installed user-level arjun references (prior installation reported v1.3.0) in routes.md; leave those directories intact. Source pages reviewed: .claude/skills/unity-export/SKILL.md, asset-optimization/references/lod-strategies.md and hard-surface specialist docs. Do not assume an installed Blender MCP; bypass the upstream MCP-specific examples using local Blender CLI.
+* EL4CTEO/blender-skills v2.1.3 @ d26a1324ab74b5e1b952b1f7d5e776231d3aae8e (MIT). 28 topical skills. Incorporate principles from skills/blender-hardsurface-modeling, blender-retopology-uv, blender-texture-baking, blender-asset-qa and blender-export-pipelines/references/{unity,verify-delivery}. Their key addition is independent fresh-process exchange-file measurement and group-based bake/QA. Source docs target Blender 5.2/5.3. Local Blender 5.2.6 LTS is verified installed; restrict tools to installed 5.2 APIs, and do not claim the third-party scripts tested or install/run them without review. The bundled measure_model.py is an original small local helper, not a repackaged vendor runner.
+* Skip vendor installers, MCP configuration, paid Meshy/cloud routes, Gaussian splats, video, general simulation, unrelated styles and wholesale role duplication. No credentials, network calls or service installs are part of the modeling route. Re-review changed upstream versions and licenses, compare against this allowlist, then validate discovery and Blender capabilities before updating. Keep versioned backups of these named files only.
+
+## Project-local distribution
+
+Framework distribution bundles the portable guide, original local measurement helper and four scoped agent definitions by name. Optional specialist global skills are not required. The route cards reproduce safe selected principles from both pinned MIT sources; the project entry name lam-viec-3d-framework avoids duplicate names with the existing global lam-viec-3d; no upstream executable or MCP configuration is distributed. This project copy is the source for future CLI Setup.
+
+2026-12-29: Updated local toolchain guidance to Blender 5.2.6 LTS after confirmed installation. Project workflows stay portable; runtime Unity archives unchanged. The 5.3-only features are excluded.

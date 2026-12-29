@@ -19,7 +19,10 @@ function Assert-SetupFiles([string]$dir) {
         if ($body -notmatch '(?m)^\s*name\s*=\s*"([^"]+)"') { throw "Missing role in $file" }
         $Matches[1]
     }
-    if ($roles.Count -ne 15 -or ($roles | Sort-Object -Unique).Count -ne 15) { throw "Unexpected roles: $roles" }
+    if ($roles.Count -ne 19 -or ($roles | Sort-Object -Unique).Count -ne 19) { throw "Unexpected roles: $roles" }
+    foreach ($id in 'model3d_lead','model3d_modeler','model3d_surface','model3d_delivery') {
+        if ($id -notin $roles) { throw "Missing model desk role $id" }
+    }
     foreach ($memory in 'PROJECT','ARCHITECTURE','CONVENTIONS','DECISIONS','PROGRESS','TASKS','BUGS','LESSONS') {
         if (!(Test-Path -LiteralPath "$dir/.ai/$memory.md" -PathType Leaf)) { throw "Missing $memory.md" }
     }
@@ -32,6 +35,15 @@ function Assert-SetupFiles([string]$dir) {
     $guide = Get-Content -LiteralPath "$dir/AGENTS.md" -Raw
     if (!$guide.Contains('Quick') -or [regex]::Matches($guide, 'FRAMEWORK_AGENTS_START').Count -ne 1) {
         throw 'Missing or duplicate agent routing'
+    }
+    if ([regex]::Matches($guide, 'FRAMEWORK_MODEL3D_START').Count -ne 1 -or
+        [regex]::Matches($guide, 'FRAMEWORK_MODEL3D_END').Count -ne 1 -or
+        !$guide.Contains('model3d_lead')) { throw 'Missing or duplicate model desk routing' }
+    foreach ($source in Get-ChildItem -LiteralPath "$PSScriptRoot/.agents/skills/lam-viec-3d-framework" -File -Recurse) {
+        $key = [IO.Path]::GetRelativePath($PSScriptRoot,$source.FullName)
+        if ([IO.File]::ReadAllText((Join-Path $dir $key)) -cne [IO.File]::ReadAllText($source.FullName)) {
+            throw "Model desk skill mismatch: $key"
+        }
     }
 }
 

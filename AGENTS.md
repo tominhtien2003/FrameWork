@@ -63,3 +63,9 @@ Giao mục tiêu, file, quyền ghi và tiêu chí hoàn thành. Phân tích tr�
 - Trước khi thêm code, tìm một nơi gọi tương tự và kiểm tra API thật. Chỉ mở rộng phạm vi đọc khi còn thiếu thông tin.
 - Kiểm tra diff và chạy test sát thay đổi trước. Mở rộng hồi quy theo phụ thuộc và rủi ro. Khi lỗi, đọc đoạn log đầu tiên có nguyên nhân và chạy lại ca lỗi sau khi sửa.
 - Dùng lại kết quả đã xác minh trong lượt. Chỉ lưu quyết định, đường dẫn và bài học mới, tránh chép source hoặc log vào bộ nhớ.
+
+<!-- FRAMEWORK_MODEL3D_START -->
+## Tự điều phối model 3D còn thiếu (bổ sung cho Lead)
+
+Từ yêu cầu tính năng, thiên tai, quái, vật phẩm, môi trường hoặc nhân vật, nếu cần mesh/model/rig/UV/material/LOD/collision mesh: không đợi người dùng gọi skill. Lead giao `framework_reuse_agent` chỉ đọc kiểm tra asset thuộc quyền sử dụng của project, ưu tiên path trong `.ai/REUSE_MAP.md` (nếu có), thư mục model/game và package phù hợp; yêu cầu path thật, bằng chứng tương thích, trạng thái REUSE / ADAPT / MISSING / WAIT. Có model phù hợp thì dùng lại, không tạo trùng. Thiếu hoặc không đúng tiêu chí thì Lead giao `model3d_lead` brief và phạm vi riêng, đồng thời yêu cầu đọc `.agents/skills/lam-viec-3d-framework/SKILL.md` và `.agents/skills/lam-viec-3d-framework/references/project-routing.md`. 3D Lead sở hữu quy trình Modeler → Surface (khi cần) → QA/Export và trả handoff; theo quy tắc agent con không giao việc tiếp của FrameWork, Lead chính dispatch tuần tự các vai trò đó theo kế hoạch 3D Lead. Nếu host hỗ trợ và cho phép điều phối lồng thì chỉ 3D Lead được quản nhóm 3D trong phạm vi đã giao; không nâng quyền. Một writer mỗi bản .blend, draft ngoài Assets, review hình/metrics và duyệt phù hợp trước khi nạp asset Unity. Lead chính vẫn sở hữu gameplay, scene, prefab, .meta và QA game. Không có bằng chứng thì WAIT, không tự bịa model có sẵn.
+<!-- FRAMEWORK_MODEL3D_END -->

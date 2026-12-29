@@ -17,6 +17,8 @@ Cập nhật ngày 23/12/2026. Đọc phần liên quan khi cần để biết f
 
 ## Mang FrameWork sang project khác
 
+- **Model Desk AI (29/12/2026):** CLI `Setup.ps1` từ source hoặc `FrameWork-2.11.1-Model3D-Installer.zip` tự cài thêm 4 role project-local và skill `lam-viec-3d-framework` cùng luật Lead → Reuse → 3D Lead nếu thiếu model; giữ 15 role cơ sở và config cũ. Đây là add-on AI của runtime 2.11.1, không đổi runtime Unity; bản ZIP gốc giữ nguyên. Tab AI Agents trong Unity vẫn quản 15 role cơ sở; dùng CLI Setup để lấy bộ 3D. Xem `.agents/skills/lam-viec-3d-framework/references/project-routing.md`.
+
 Đóng Unity của game, chạy Install.cmd và nhập đường dẫn project. Bản 2.10.1 tự cấu hình AI, giữ tùy chỉnh và bộ nhớ cũ. Mở Codex tại gốc game. Các lệnh Import-FrameWork.ps1 bên dưới dùng khi muốn cài thủ công.
 
 Xem [Framework Hub 2.8.0](FRAMEWORK_HUB.md) cho quy trình cài Assets hoặc UPM nhúng, quét project, Auto Setup, sửa reference, sinh tài liệu AI và cài 15 vai trò Codex từ tab AI Agents. Hub dùng chung Tools/Installer/Modules.json với importer. GameBootstrap.Context cung cấp ServiceScope có thể lồng nhau cho service do game sở hữu.
@@ -217,6 +219,10 @@ Phạm vi là rà soát tĩnh theo module và đo một số luồng trong Unity
 - Giữ lại bản build người dùng yêu cầu nhận. Giữ scene mẫu và mã nguồn test trong repo.
 
 ## Nhật ký thay đổi
+
+- 2026-12-29 | Model Desk | Global skill lam-viec-3d giữ nguyên, bản project-local lam-viec-3d-framework tránh trùng discovery. Hướng dẫn Blender 5.2.6 LTS đã cập nhật cho môi trường local/portable, chỉ dùng API được kiểm tra, giữ helper đo mesh local; không chạy vendor/MCP. ZIP 2.11.1-Model3D giữ nguyên runtime.
+
+- 2026-12-29 | FrameWork Model Desk AI + Survive Your Idea | Thêm 4 role `model3d_*`, skill portable `lam-viec-3d-framework` (checklist, provenance, helper QA local), route ngoài các block FRAMEWORK_ cũ trong AGENTS.md; chỉ CLI AI installer: Initialize-FrameWorkAI.ps1 và kỳ vọng Test-AISetup.ps1, ZIP mới 2.11.1-Model3D, giữ ZIP gốc. SYI thêm bản project-local, AGENTS.md và ghi đường dẫn trong REUSE_MAP + PROGRESS. Lead kiểm asset bằng Reuse trước khi yêu cầu 3D Lead, không bắt buộc gọi skill thủ công. Không sửa Unity runtime/scene/prefab/.meta hoặc game khác; kiểm tra cấu hình tĩnh, không phải model/gameplay QA.
 
 - 23/12/2026 — Rà 33 câu định tuyến. Cập nhật FrameworkKnowledge.cs, Capabilities.txt, KnowledgeHints.txt và đồng bộ My project/.ai/Framework/Knowledge. Thêm kiểm thử KnowledgeTests.cs cho cụm từ đi cùng nhau và tên module dùng làm từ bối cảnh. Cập nhật .ai/TASKS.md, tổng quan và [báo cáo](CONTEXT_VERIFICATION.md). Khớp chính xác 120/120 và 100/100, giữ 46 ca Production. Token Compact giảm từ 11.425 xuống 10.629. Agent 50/50, UnitySkills 34/34, Context 16/16, Edit Mode 35/35 trên bản sao Installer Unity 6000.6.9f1. Mười câu thăm dò khác khớp đúng 7/10, cả 10 đúng module đầu. Chưa kiểm tra Unity 6000.3.29f1. Giữ nguyên runtime, bộ đề và ZIP.
 

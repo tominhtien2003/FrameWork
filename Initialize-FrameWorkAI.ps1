@@ -112,11 +112,33 @@ function New-FrameworkAIPlan([string]$Root,[string]$Tools) {
         }
     }
     if ($rows.Count) { Add-FrameworkText $registry (($rows -join "`n") + "`n") -Append }
+    # Portable model desk; separate from the managed 15-role registry (IDs include digits).
+    # Canonical sources live alongside this installer at the framework root.
+    foreach ($id in 'model3d_lead','model3d_modeler','model3d_surface','model3d_delivery') {
+        $name = "$id.toml"
+        $key = ".codex/agents/$name"
+        $path = Get-FrameworkAIPath $Root $key
+        $text = [IO.File]::ReadAllText((Get-FrameworkAIPath $PSScriptRoot $key))
+        if (!$text.StartsWith('name = "' + $id + '"')) { throw "Invalid template: $name" }
+        if ($roles.ContainsKey($id)) {
+            Write-Verbose "Preserved local model desk role: $id"
+            continue
+        }
+        if ([IO.File]::Exists($path)) { throw "Conflicting model desk role path: $key" }
+        Add-FrameworkText $key $text
+    }
+    foreach ($file in 'SKILL.md','references/routes.md','references/delivery.md','references/sources.md',
+        'references/LICENSE-arjun988.txt','references/LICENSE-EL4CTEO.txt','references/lead-rule.md',
+        'references/project-routing.md','scripts/measure_model.py') {
+        $key = ".agents/skills/lam-viec-3d-framework/$file"
+        Add-FrameworkText $key ([IO.File]::ReadAllText((Get-FrameworkAIPath $PSScriptRoot $key)))
+    }
+
     $guide = Get-FrameworkAIPath $Root 'AGENTS.md'
     $old = if ([IO.File]::Exists($guide)) { [IO.File]::ReadAllText($guide) } else { '' }
     $blocks = @()
     $ranges = @()
-    foreach ($tag in 'FRAMEWORK_AGENTS','FRAMEWORK_RULES','FRAMEWORK_MEMORY','FRAMEWORK_NATIVE') {
+    foreach ($tag in 'FRAMEWORK_AGENTS','FRAMEWORK_RULES','FRAMEWORK_MEMORY','FRAMEWORK_NATIVE','FRAMEWORK_MODEL3D') {
         $start = "<!-- $($tag)_START -->"
         $end = "<!-- $($tag)_END -->"
         if ($old.Contains($start) -or $old.Contains($end)) {
@@ -134,6 +156,7 @@ function New-FrameworkAIPlan([string]$Root,[string]$Tools) {
         }
         $body = switch ($tag) {
             FRAMEWORK_AGENTS { "## Điều phối agent game`n`n" + [IO.File]::ReadAllText("$Tools/Agents/Delegation.txt").TrimEnd() }
+            FRAMEWORK_MODEL3D { [IO.File]::ReadAllText((Get-FrameworkAIPath $PSScriptRoot '.agents/skills/lam-viec-3d-framework/references/lead-rule.md')).TrimEnd() }
             FRAMEWORK_NATIVE { [IO.File]::ReadAllText("$Tools/Agents/Native.txt").TrimEnd() }
             FRAMEWORK_RULES { 'Ưu tiên quy tắc riêng của game. Đọc .ai/Framework/CodingRules/CODING_STANDARDS.md và chỉ mở quy tắc liên quan. Tôn trọng ProjectSettings/FrameWorkCoding.json.' }
             FRAMEWORK_MEMORY { 'Đầu phiên đọc .ai/PROJECT.md và mục mới nhất trong .ai/PROGRESS.md. Đọc TASKS.md khi tiếp tục việc cũ. Tìm một nơi gọi tương tự, kiểm tra API thật. Rà diff, chạy test sát thay đổi trước, mở rộng theo rủi ro. Chỉ đọc đoạn log có nguyên nhân. Cập nhật tiến độ và file bộ nhớ liên quan sau việc có ý nghĩa. Chỉ lưu thông tin đã xác minh, không chép source, log hoặc bí mật.' }
